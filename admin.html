@@ -1808,7 +1808,7 @@ function _referralLink(){
   if(!_schoolId) return '';
   const href=window.location.href.split('?')[0].split('#')[0];
   const base=href.substring(0,href.lastIndexOf('/')+1);
-  return base+'registration.html?ref='+_schoolId;
+  return base+'register?ref='+_schoolId;
 }
 function _renderReferralLink(){
   const inp=el('refLinkText');if(!inp)return;
