@@ -993,8 +993,24 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
             <button class="ref-wa-btn" onclick="shareReferralWhatsApp()">💬 WhatsApp</button>
           </div>
         </div>
-            <input class="minp" type="tel" id="refMpesaInput" placeholder="e.g. 0712345678">
-<button onclick="saveReferralMpesa()">💾 Save Number</button>
+              <div class="panel" style="margin-bottom:16px">
+  <div class="panel-head">
+    <div class="panel-title">💰 Payout M-Pesa Number</div>
+  </div>
+  <div class="panel-body">
+    <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.6">
+      This is the number that receives your referral rewards when a school you referred subscribes. Keep it up to date.
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div class="mfield" style="flex:1;min-width:200px;margin-bottom:0">
+        <label>M-Pesa Number</label>
+        <input class="minp" type="tel" id="refMpesaInput" placeholder="+254712345678">
+      </div>
+      <button class="btn btn-primary" id="refMpesaSaveBtn" onclick="saveReferralMpesaNumber()">💾 Save</button>
+    </div>
+    <div id="refMpesaStatus" style="font-size:11.5px;margin-top:8px;color:var(--text3)"></div>
+  </div>
+</div>
         <div class="ref-tiers">
           <div class="ref-tier-card">
             <div class="ref-tier-plan">Monthly Plan</div>
@@ -1826,11 +1842,46 @@ function shareReferralWhatsApp(){
   const msg=encodeURIComponent(`Hello! I'm using CBE Mark Sheet System at ${schoolName} and thought your school might benefit too. Sign up using my referral link:\n\n${link}\n\nYou'll get set up quickly, and it helps our school earn a referral reward. 🎁`);
   window.open(`https://wa.me/?text=${msg}`,'_blank');
 }
+async function loadReferralMpesaNumber(){
+  if(!_schoolId) return;
+  try{
+    const snap = await db.collection('settings').doc(_schoolId).get();
+    const num = snap.exists ? (snap.data().referralMpesaNumber || '') : '';
+    const inp = el('refMpesaInput'); if(inp) inp.value = num;
+    const status = el('refMpesaStatus');
+    if(status) status.innerHTML = num
+      ? `Currently set to <strong>${num}</strong>`
+      : `⚠️ No M-Pesa number set — rewards can't be paid out until you add one.`;
+  }catch(e){ log('warn','Load referral mpesa number failed',e.message); }
+}
 
+async function saveReferralMpesaNumber(){
+  if(!_schoolId){toast('Not authenticated — please refresh','err');return;}
+  const inp = el('refMpesaInput');
+  const raw = inp.value.trim();
+  if(!raw){toast('Enter a phone number first','err');return;}
+  let digits = raw.replace(/\D/g,'');
+  if(digits.startsWith('0')) digits = '254'+digits.slice(1);
+  if(!digits.startsWith('254')) digits = '254'+digits;
+  if(digits.length !== 12){toast('Enter a valid Kenyan phone number (e.g. 0712345678)','err');return;}
+  const btn = el('refMpesaSaveBtn'); btn.disabled=true; btn.textContent='Saving…';
+  try{
+    const formatted = '+'+digits;
+    await db.collection('settings').doc(_schoolId).set({
+      referralMpesaNumber: formatted,
+      referralMpesaUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+    inp.value = formatted;
+    el('refMpesaStatus').innerHTML = `Currently set to <strong>${formatted}</strong>`;
+    toast('✅ M-Pesa number saved');
+  }catch(e){ toast('Save failed: '+e.message,'err'); }
+  btn.disabled=false; btn.textContent='💾 Save';
+}
 function loadReferrals(){
   if(!_schoolId)return;
   if(_referralsUnsub){_referralsUnsub();_referralsUnsub=null;}
   _renderReferralLink();
+  loadReferralMpesaNumber(); 
   el('referralsTbody').innerHTML=`<tr class="empty-row"><td colspan="6"><div style="font-size:30px;margin-bottom:8px">⏳</div><div>Loading referrals…</div></td></tr>`;
   _referralsUnsub=db.collection('referrals').where('referrerSchoolId','==',_schoolId).onSnapshot(snap=>{
     allReferrals=[];
