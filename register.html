@@ -628,6 +628,7 @@ const initTimeout = setTimeout(()=>{
   }
 }, 8000);
 
+const BACKEND    = 'https://instasend-backend.onrender.com';
 const NOTIFY_URL = 'https://instasend-backend.onrender.com/api/notify';
 const NOTIFY_KEY = 'bett254';
 function sendTelegramAlert(text){
@@ -768,6 +769,33 @@ async function _recordReferral(newSchoolId, schoolName, plan){
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
     log('info','Referral recorded (pending owner approval) for referrer', referrerSchoolId);
+
+    // ── Ask the backend to promote/credit it now ─────────────────────────
+    // The client can create the 'pending' doc above, but Firestore rules
+    // correctly forbid it from promoting its own referral to active/rewarded
+    // (that must happen server-side). Also, the normal payment-webhook path
+    // never sees a real userId for brand-new registrations (userId is null
+    // when /api/stk-push fires, before this Firebase Auth account existed),
+    // so the webhook's creditReferralReward() call never runs for signups.
+    // This call closes that gap: we already know the real uid + plan here.
+    try{
+      const res = await fetch(`${BACKEND}/api/referrals/credit`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ schoolId:newSchoolId, plan })
+      });
+      const data = await res.json().catch(()=>({}));
+      if(data.success){
+        log('info','Referral reward credited via backend for', referrerSchoolId);
+      }else{
+        log('warn','Referral credit call did not report success', data);
+      }
+    }catch(creditErr){
+      // Non-fatal — the referral doc still exists as 'pending' and can be
+      // credited later (e.g. via the owner debug route) if this call fails.
+      log('error','Referral credit request failed', creditErr.message);
+    }
+
     localStorage.removeItem(REFERRAL_KEY);
     const banner = el('referralBanner');
     if(banner) banner.classList.remove('show');
