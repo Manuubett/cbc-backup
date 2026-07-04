@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>CBE Admin | Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
@@ -31,9 +31,10 @@
   --r:12px;--r2:7px;
 }
 
+html,body{width:100%;min-height:100vh}
 body{
   font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
-  font-size:13px;min-height:100vh;display:flex;
+  font-size:13px;min-height:100vh;display:flex;overflow-x:hidden;
 }
 
 /* ── SIDEBAR ── */
@@ -109,7 +110,7 @@ body{
 /* ── MAIN AREA ── */
 #main{
   margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;
-  min-height:100vh;
+  min-height:100vh;width:calc(100% - var(--sidebar-w));min-width:0;
 }
 
 /* ── TOPBAR ── */
@@ -134,7 +135,7 @@ body{
 .theme-toggle:hover{background:var(--bg);color:var(--text);border-color:var(--accent)}
 
 /* ── CONTENT ── */
-.outer{padding:20px 24px;flex:1}
+.outer{padding:20px 24px;flex:1;max-width:1440px;margin:0 auto;width:100%}
 .page-view{display:none}
 .page-view.active{display:block}
 
@@ -147,11 +148,11 @@ body{
 #screenDash.show{display:block}
 
 /* ── STAT CARDS ── */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px;width:100%}
 .stat-card{
   background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
   padding:14px 16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:4px;
-  animation:fadeUp .3s ease both;
+  animation:fadeUp .3s ease both;min-width:0;
 }
 .stat-card:nth-child(2){animation-delay:.05s}
 .stat-card:nth-child(3){animation-delay:.1s}
@@ -175,9 +176,9 @@ body{
 .btn:disabled{opacity:.5;cursor:not-allowed}
 
 /* ── DASHBOARD GRID ── */
-.dash-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px}
+.dash-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px;width:100%}
 @media (max-width:980px){.dash-grid{grid-template-columns:1fr}}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;animation:fadeUp .3s ease both}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;animation:fadeUp .3s ease both;min-width:0}
 .panel-head{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:7px}
 .panel-body{padding:16px 18px}
@@ -215,7 +216,7 @@ body{
 .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .bar-row:last-child{margin-bottom:0}
 .bar-label{font-size:11.5px;color:var(--text2);font-weight:600;width:64px;flex-shrink:0}
-.bar-track{flex:1;height:18px;background:var(--surf2);border-radius:5px;overflow:hidden;position:relative}
+.bar-track{flex:1;height:18px;background:var(--surf2);border-radius:5px;overflow:hidden;position:relative;min-width:0}
 .bar-fill{height:100%;border-radius:5px;transition:width .5s ease}
 .bar-count{font-size:11.5px;font-weight:700;color:var(--text);width:24px;text-align:right;flex-shrink:0}
 
@@ -230,8 +231,8 @@ body{
 .fsel{height:32px;padding:0 9px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:12.5px;color:var(--text);background:var(--surface);cursor:pointer;outline:none}
 .fsel:focus{border-color:var(--accent)}
 
-.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;animation:fadeUp .35s .1s ease both}
-.tbl-scroll{overflow-x:auto}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;animation:fadeUp .35s .1s ease both;width:100%}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;min-width:820px}
 thead th{background:#1e2d4d;color:#c8d8f8;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:0 14px;text-align:left;height:34px;white-space:nowrap;border-bottom:1px solid #2d3e61}
 thead th.tc{text-align:center}
@@ -341,7 +342,7 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
 /* ── TOASTS ── */
 #renewalDetectedBanner{display:none;position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#064e3b;color:#ecfdf5;border:1.5px solid #10b981;border-radius:10px;padding:12px 24px;font-size:13px;font-weight:700;z-index:900;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:slideDown .3s ease}
 @keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-#tc{position:fixed;top:62px;right:16px;z-index:999;display:flex;flex-direction:column;gap:6px}
+#tc{position:fixed;top:62px;right:16px;z-index:999;display:flex;flex-direction:column;gap:6px;max-width:calc(100vw - 32px)}
 .t{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:500;box-shadow:var(--sh2);animation:tin .25s ease;min-width:210px}
 .t.ok{background:#064e3b;color:#ecfdf5;border-left:3px solid #10b981}
 .t.err{background:#7f1d1d;color:#fef2f2;border-left:3px solid #ef4444}
@@ -377,7 +378,7 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
 [data-theme="dark"] select.minp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235e6b8a'/%3E%3C/svg%3E")}
 
 /* ── REFERRAL PROGRAM ── */
-.ref-hero{background:linear-gradient(135deg,#0f172a,#1e3a8a 55%,#2563eb);border-radius:var(--r);padding:22px 24px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:var(--sh2)}
+.ref-hero{background:linear-gradient(135deg,#0f172a,#1e3a8a 55%,#2563eb);border-radius:var(--r);padding:22px 24px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:var(--sh2);width:100%}
 .ref-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 0%,rgba(147,197,253,.22),transparent 60%)}
 .ref-hero-top{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .ref-hero-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:800;margin-bottom:4px}
@@ -387,12 +388,12 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
 .ref-copy-btn,.ref-wa-btn{padding:7px 14px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .14s;white-space:nowrap}
 .ref-copy-btn{background:#fff;color:#1e3a8a}.ref-copy-btn:hover{background:#dbeafe}
 .ref-wa-btn{background:#16a34a;color:#fff}.ref-wa-btn:hover{background:#15803d}
-.ref-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.ref-tier-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);text-align:center}
+.ref-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;width:100%}
+.ref-tier-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);text-align:center;min-width:0}
 .ref-tier-plan{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
 .ref-tier-amt{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:800;color:var(--green)}
 .ref-tier-note{font-size:10.5px;color:var(--text3);margin-top:2px}
-.ref-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.ref-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px;width:100%}
 .rbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700}
 .rbadge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
 .rbadge.pending{background:var(--amber-bg);color:var(--amber-tx)}.rbadge.pending::before{background:var(--amber)}
@@ -410,14 +411,17 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
 .topbar-more-menu button:hover{background:var(--surf2)}
 
 /* ── RESPONSIVE BREAKPOINTS ── */
+@media (max-width:1500px){
+  .outer{max-width:100%}
+}
 @media (max-width:860px){
   :root{--sidebar-w:240px}
   #sidebar{transform:translateX(-100%);transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.35)}
   #sidebar.open{transform:translateX(0)}
-  #main{margin-left:0}
+  #main{margin-left:0;width:100%}
   .mobile-menu-btn{display:inline-flex}
   #topbar{padding:0 14px;gap:8px}
-  .outer{padding:14px}
+  .outer{padding:14px;max-width:100%}
   .topbar-title{font-size:13px}
   .topbar-school{display:none}
   .topbar-actions-full{display:none !important}
@@ -425,21 +429,27 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
   #subStatusBar{left:0}
 }
 @media (max-width:640px){
-  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+  body{overflow-x:hidden}
+  .outer{padding:12px;width:100%;max-width:100%}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px;width:100%}
   .stat-card{padding:11px 12px}
   .stat-val{font-size:22px}
-  .qa-grid{grid-template-columns:1fr}
-  .dash-grid{gap:12px}
+  .qa-grid{grid-template-columns:1fr;width:100%}
+  .dash-grid{gap:12px;grid-template-columns:1fr !important;width:100%}
+  .panel{width:100%}
   .sec-head{flex-direction:column;align-items:stretch}
   .sec-tools{width:100%}
   .search-wrap{flex:1;width:auto}
   .search-wrap input{width:100%}
   .fsel{flex:1}
   .modal{max-width:94vw !important;max-height:88vh;overflow-y:auto}
-  .ref-tiers{grid-template-columns:1fr}
+  .ref-hero{padding:18px 16px;width:100%}
+  .ref-tiers{grid-template-columns:1fr;width:100%}
+  .ref-stats{grid-template-columns:repeat(2,1fr);width:100%}
   .ref-link-text{width:100%}
   .pb-card{flex-wrap:wrap}
   .pb-actions{width:100%;justify-content:flex-end}
+  .table-card{width:100%}
 }
 @media (max-width:420px){
   .stats{grid-template-columns:1fr 1fr}
@@ -993,24 +1003,26 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
             <button class="ref-wa-btn" onclick="shareReferralWhatsApp()">💬 WhatsApp</button>
           </div>
         </div>
-              <div class="panel" style="margin-bottom:16px">
-  <div class="panel-head">
-    <div class="panel-title">💰 Payout M-Pesa Number</div>
-  </div>
-  <div class="panel-body">
-    <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.6">
-      This is the number that receives your referral rewards when a school you referred subscribes. Keep it up to date.
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-      <div class="mfield" style="flex:1;min-width:200px;margin-bottom:0">
-        <label>M-Pesa Number</label>
-        <input class="minp" type="tel" id="refMpesaInput" placeholder="+254712345678">
-      </div>
-      <button class="btn btn-primary" id="refMpesaSaveBtn" onclick="saveReferralMpesaNumber()">💾 Save</button>
-    </div>
-    <div id="refMpesaStatus" style="font-size:11.5px;margin-top:8px;color:var(--text3)"></div>
-  </div>
-</div>
+
+        <div class="panel" style="margin-bottom:16px">
+          <div class="panel-head">
+            <div class="panel-title">💰 Payout M-Pesa Number</div>
+          </div>
+          <div class="panel-body">
+            <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.6">
+              This is the number that receives your referral rewards when a school you referred subscribes. Keep it up to date.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+              <div class="mfield" style="flex:1;min-width:200px;margin-bottom:0">
+                <label>M-Pesa Number</label>
+                <input class="minp" type="tel" id="refMpesaInput" placeholder="+254712345678">
+              </div>
+              <button class="btn btn-primary" id="refMpesaSaveBtn" onclick="saveReferralMpesaNumber()">💾 Save</button>
+            </div>
+            <div id="refMpesaStatus" style="font-size:11.5px;margin-top:8px;color:var(--text3)"></div>
+          </div>
+        </div>
+
         <div class="ref-tiers">
           <div class="ref-tier-card">
             <div class="ref-tier-plan">Monthly Plan</div>
@@ -1137,9 +1149,6 @@ function _applySchoolName(name, logoUrl){
 }
 
 async function _loadSchoolNameFallback(schoolId){
-  // Always try settings/{schoolId} directly so the name shows even if
-  // applySchoolSettings() (from school-settings.js) targets different elements
-  // or hasn't finished yet.
   try{
     const snap = await db.collection('settings').doc(schoolId).get();
     if(snap.exists){
@@ -1231,7 +1240,6 @@ auth.onAuthStateChanged(async u=>{
     loadReferrals();
     _loadSchoolNameFallback(_schoolId);
     applySchoolSettings(db).then(()=>{
-      // school-settings.js may populate window.schoolSettings — sync name from there too
       if(window.schoolSettings?.name) _applySchoolName(window.schoolSettings.name, window.schoolSettings.logoUrl||window.schoolSettings.logo);
     }).catch(()=>{});
     _patchTeachersSchoolId(_schoolId).catch(()=>{});
