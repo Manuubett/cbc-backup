@@ -68,6 +68,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-
 .term-sel select{height:32px;padding:0 9px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:12px;color:var(--text);background:var(--surf2);cursor:pointer;outline:none}
 .theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;font-size:15px;transition:all .14s;flex-shrink:0}
 .theme-toggle:hover{background:var(--bg);color:var(--text);border-color:var(--accent)}
+.refresh-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 11px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;font-size:12px;font-weight:600;transition:all .14s;flex-shrink:0}
+.refresh-toggle:hover{background:var(--bg);color:var(--text);border-color:var(--accent)}
+.refresh-toggle.spinning span{display:inline-block;animation:sp .7s linear infinite}
 
 .outer{padding:20px 24px;flex:1;max-width:1440px;margin:0 auto;width:100%}
 .page-view{display:none}
@@ -300,6 +303,7 @@ tbody td.tc{text-align:center}
         <select class="minp" id="fyYear" onchange="onPeriodChange()"><option>2025</option><option selected>2026</option><option>2027</option></select>
         <select class="minp" id="fyTerm" onchange="onPeriodChange()"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
       </div>
+      <button class="refresh-toggle" id="refreshStudentsBtn" onclick="manualRefreshStudents()" title="Re-fetch students from Admissions"><span id="refreshIcon">🔄</span> Refresh</button>
       <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
     </div>
 
@@ -655,7 +659,7 @@ function doLogout(){ auth.signOut().then(()=>window.location.href='admin.html');
 ══════════════════════════════════════════════════════════ */
 const NAV_TITLES={overview:'Finance Overview',fees:'Fee Structure',receipts:'Receipts & Payments',accounts:'School Accounts',capitation:'Capitation'};
 let _currentNav='overview';
-function navTo(page,btn){
+async function navTo(page,btn){
   _currentNav=page;
   document.querySelectorAll('#sidebar .sb-item[onclick^="navTo"]').forEach(b=>b.classList.remove('active'));
   if(btn) btn.classList.add('active');
@@ -663,6 +667,13 @@ function navTo(page,btn){
   el('page-'+page).classList.add('active');
   el('topbarTitle').textContent=NAV_TITLES[page]||page;
   closeMobileMenu();
+  // Always pull the freshest student roster before rendering a page that
+  // depends on it — otherwise students admitted after this session's initial
+  // load (e.g. from another tab / the Admissions page) never show up here
+  // until a full page refresh.
+  if(page==='overview'||page==='fees'||page==='receipts'){
+    await loadStudents();
+  }
   if(page==='overview') renderOverview();
   if(page==='fees'){ renderFeeStructure(); renderBalances(); }
   if(page==='receipts'){ renderPayments(); }
@@ -675,6 +686,21 @@ function navToBtn(page){
 }
 function openMobileMenu(){el('sidebar').classList.add('open');el('sidebarBackdrop').classList.add('show');}
 function closeMobileMenu(){el('sidebar').classList.remove('open');el('sidebarBackdrop').classList.remove('show');}
+
+async function manualRefreshStudents(){
+  const btn=el('refreshStudentsBtn');
+  btn.classList.add('spinning'); btn.disabled=true;
+  try{
+    await loadStudents();
+    await Promise.all([loadPayments(), loadAccounts(), loadCapitation()]);
+    if(_currentNav==='overview') renderOverview();
+    if(_currentNav==='fees'){ renderFeeStructure(); renderBalances(); }
+    if(_currentNav==='receipts'){ renderPayments(); }
+    if(_currentNav==='capitation'){ renderCapHistory(); updateCapStats(); }
+    toast('Student & finance data refreshed');
+  }catch(e){ toast('Refresh failed: '+e.message,'err'); }
+  btn.classList.remove('spinning'); btn.disabled=false;
+}
 
 /* ══════════════════════════════════════════════════════════
    PERIOD (Year / Term) SELECTOR
@@ -695,16 +721,42 @@ function onPeriodChange(){
 }
 
 /* ══════════════════════════════════════════════════════════
+   GRADE SORT HELPER — grades are strings like "Grade 10", so a
+   plain .sort() puts "Grade 10" before "Grade 2" (lexicographic).
+   Sort numerically by the grade number instead.
+══════════════════════════════════════════════════════════ */
+function gradeSortKey(g){ const n=parseInt(String(g||'').replace(/\D/g,''),10); return isNaN(n)?9999:n; }
+function sortGrades(arr){ return arr.slice().sort((a,b)=>gradeSortKey(a)-gradeSortKey(b)); }
+
+/* ══════════════════════════════════════════════════════════
+   ACTIVE STUDENTS — students who have graduated have left the
+   school, so they should not count toward expected/collected
+   fees, outstanding balances, or the balances table. They are
+   still kept in allStudents (e.g. for historical receipts).
+══════════════════════════════════════════════════════════ */
+function activeStudents(){ return allStudents.filter(s=>!s.graduated); }
+
+/* ══════════════════════════════════════════════════════════
    STUDENTS (read from existing CBE 'students' collection)
 ══════════════════════════════════════════════════════════ */
 async function loadStudents(){
   try{
     const snap=await db.collection('students').where('schoolId','==',_schoolId).get();
     allStudents=[]; snap.forEach(d=>allStudents.push({id:d.id,...d.data()}));
-    const grades=[...new Set(allStudents.map(s=>s.grade).filter(Boolean))].sort();
+    const grades=sortGrades([...new Set(activeStudents().map(s=>s.grade).filter(Boolean))]);
     const gsel=el('balFilterGrade');
-    gsel.innerHTML='<option value="">All grades</option>'+grades.map(g=>`<option>${g}</option>`).join('');
-  }catch(e){ toast('Failed to load students: '+e.message,'err'); }
+    if(gsel){
+      const cur=gsel.value;
+      gsel.innerHTML='<option value="">All grades</option>'+grades.map(g=>`<option>${esc(g)}</option>`).join('');
+      if(cur && grades.includes(cur)) gsel.value=cur;
+    }
+  }catch(e){
+    toast('Failed to load students: '+e.message,'err');
+    // Surface the failure in the UI instead of leaving spinners running forever
+    ['ovGradeTbody'].forEach(id=>{ const t=el(id); if(t) t.innerHTML=`<tr class="empty-row"><td colspan="5">⚠️ Could not load students: ${esc(e.message)}</td></tr>`; });
+    const balT=el('balTbody'); if(balT) balT.innerHTML=`<tr class="empty-row"><td colspan="8">⚠️ Could not load students: ${esc(e.message)}</td></tr>`;
+    throw e;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -714,8 +766,8 @@ function fsDocId(grade,year,term){ return `${_schoolId}__${grade}__${year}__${te
 
 async function renderFeeStructure(){
   const wrap=el('feeStructureWrap');
-  const grades=[...new Set(allStudents.map(s=>s.grade).filter(Boolean))].sort();
-  if(!grades.length){ wrap.innerHTML='<div class="empty-row" style="padding:24px">No students admitted yet — grades will appear once students exist.</div>'; return; }
+  const grades=sortGrades([...new Set(activeStudents().map(s=>s.grade).filter(Boolean))]);
+  if(!grades.length){ wrap.innerHTML='<div class="empty-row" style="padding:24px">No active admitted students yet — grades will appear once students exist.</div>'; return; }
   const year=curYear(), term=curTerm();
   wrap.innerHTML='<div class="empty-row" style="padding:24px"><span class="spin-sm"></span> Loading fee structure…</div>';
   feeStructureMap={};
@@ -724,7 +776,7 @@ async function renderFeeStructure(){
       const snap=await db.collection('feeStructure').doc(fsDocId(g,year,term)).get();
       feeStructureMap[g]=snap.exists?snap.data():{examFee:0,ptaFee:0,activityFee:0,maintenanceFee:0,otherFee:0};
     }));
-  }catch(e){ toast('Error loading fee structure: '+e.message,'err'); }
+  }catch(e){ toast('Error loading fee structure: '+e.message,'err'); wrap.innerHTML=`<div class="empty-row" style="padding:24px">⚠️ ${esc(e.message)}</div>`; return; }
 
   wrap.innerHTML=`<table id="feeEditTable"><thead><tr><th>Grade</th><th>Exam Fee</th><th>PTA Fee</th><th>Activity</th><th>Maintenance</th><th>Other</th><th>Total</th></tr></thead><tbody>`+
     grades.map(g=>{
@@ -820,7 +872,7 @@ function rSearchStudents(q){
   const dd=el('rDropdown');
   if(!q||q.length<2){ dd.innerHTML=''; dd.classList.remove('open'); return; }
   const lq=q.toLowerCase();
-  const hits=allStudents.filter(s=>(s.name||'').toLowerCase().includes(lq)||(s.admissionNumber||'').toLowerCase().includes(lq)).slice(0,8);
+  const hits=activeStudents().filter(s=>(s.name||'').toLowerCase().includes(lq)||(s.admissionNumber||'').toLowerCase().includes(lq)).slice(0,8);
   if(!hits.length){ dd.classList.remove('open'); return; }
   dd.innerHTML=hits.map(s=>`<div class="ac-item" onclick='rSelectStudent(${JSON.stringify(s.id)})'><strong>${esc(s.name)}</strong><span>${esc(s.admissionNumber)} · ${esc(s.grade)}</span></div>`).join('');
   dd.classList.add('open');
@@ -913,7 +965,7 @@ function renderBalances(){
   const gradeF=el('balFilterGrade')?.value||'';
   const statusF=el('balFilterStatus')?.value||'';
   const year=curYear(), term=curTerm();
-  const rows=allStudents.map(s=>{
+  const rows=activeStudents().map(s=>{
     const fee=feeForGrade(s.grade);
     const paid=totalPaidFor(s.id,year,term);
     const balance=fee.totalFee-paid;
@@ -926,6 +978,7 @@ function renderBalances(){
     if(statusF==='unpaid' && r.paid>0) return false;
     return true;
   });
+  rows.sort((a,b)=>gradeSortKey(a.s.grade)-gradeSortKey(b.s.grade) || (a.s.name||'').localeCompare(b.s.name||''));
   el('balCount').textContent=`${rows.length} students`;
   const tbody=el('balTbody');
   if(!rows.length){ tbody.innerHTML='<tr class="empty-row"><td colspan="8">No students match.</td></tr>'; return; }
@@ -999,20 +1052,21 @@ async function submitModalPayment(){
 ══════════════════════════════════════════════════════════ */
 function renderOverview(){
   const year=curYear(), term=curTerm();
-  const grades=[...new Set(allStudents.map(s=>s.grade).filter(Boolean))].sort();
+  const studs=activeStudents();
+  const grades=sortGrades([...new Set(studs.map(s=>s.grade).filter(Boolean))]);
   let expected=0, collected=0;
   const byGrade=grades.map(g=>{
-    const studs=allStudents.filter(s=>s.grade===g);
+    const gStuds=studs.filter(s=>s.grade===g);
     const fee=feeForGrade(g);
-    const gExpected=fee.totalFee*studs.length;
-    const gCollected=studs.reduce((s,st)=>s+totalPaidFor(st.id,year,term),0);
+    const gExpected=fee.totalFee*gStuds.length;
+    const gCollected=gStuds.reduce((s,st)=>s+totalPaidFor(st.id,year,term),0);
     expected+=gExpected; collected+=gCollected;
     return {grade:g,expected:gExpected,collected:gCollected,balance:gExpected-gCollected};
   });
   el('ovExpected').textContent=ksh(expected);
   el('ovCollected').textContent=ksh(collected);
   el('ovOutstanding').textContent=ksh(Math.max(0,expected-collected));
-  el('ovMeta').textContent=`${year} · ${term}`;
+  el('ovMeta').textContent=`${year} · ${term} · ${fmt(studs.length)} active students`;
 
   const capTotal=Object.values(allCapGrants).filter(g=>g.academicYear===year).reduce((s,g)=>s+(g.totalAmount||0),0);
   el('ovCapitation').textContent=ksh(capTotal);
@@ -1020,7 +1074,7 @@ function renderOverview(){
   el('ovAccounts').textContent=ksh(acctTotal);
 
   const tbody=el('ovGradeTbody');
-  if(!byGrade.length){ tbody.innerHTML='<tr class="empty-row"><td colspan="5">No students admitted yet.</td></tr>'; return; }
+  if(!byGrade.length){ tbody.innerHTML='<tr class="empty-row"><td colspan="5">No active admitted students yet.</td></tr>'; return; }
   tbody.innerHTML=byGrade.map(r=>{
     const pct=r.expected>0?Math.round(r.collected/r.expected*100):0;
     const color=pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
@@ -1197,7 +1251,7 @@ function capUpdateRateHint(){
 }
 function capCalcAllocation(){
   const rate=parseFloat(el('capRate').value)||0;
-  const pupils=parseInt(el('capPupils').value)||allStudents.length||0;
+  const pupils=parseInt(el('capPupils').value)||activeStudents().length||0;
   const grant=el('capGrant').value;
   const total=rate*pupils;
   if(!rate){ el('capAllocBox').style.display='none'; return; }
@@ -1209,7 +1263,7 @@ function capCalcAllocation(){
 async function saveCapGrant(){
   const grant=el('capGrant').value, rate=parseFloat(el('capRate').value)||0;
   if(!rate){ toast('Enter amount per pupil','err'); return; }
-  const pupils=parseInt(el('capPupils').value)||allStudents.length||0;
+  const pupils=parseInt(el('capPupils').value)||activeStudents().length||0;
   const total=rate*pupils;
   const year=curYear(), term=curTerm();
   const docId=`${_schoolId}__${year}__${term}__${grant}`.replace(/\s+/g,'_');
@@ -1231,7 +1285,7 @@ function updateCapStats(){
   const pct=totalRec>0?Math.round(totalSpent/totalRec*100):0;
   el('capStatCards').innerHTML=`
     <div class="stat-card s-green"><div class="stat-icon">🏛️</div><div class="stat-val">${ksh(totalRec)}</div><div class="stat-lbl">Total Received</div></div>
-    <div class="stat-card s-blue"><div class="stat-icon">🎓</div><div class="stat-val">${fmt(allStudents.length)}</div><div class="stat-lbl">Total Enrollment</div></div>
+    <div class="stat-card s-blue"><div class="stat-icon">🎓</div><div class="stat-val">${fmt(activeStudents().length)}</div><div class="stat-lbl">Total Enrollment</div></div>
     <div class="stat-card s-amber"><div class="stat-icon">💸</div><div class="stat-val">${ksh(totalSpent)}</div><div class="stat-lbl">Total Spent (${pct}%)</div></div>
     <div class="stat-card s-red"><div class="stat-icon">📊</div><div class="stat-val">${ksh(Math.max(0,totalRec-totalSpent))}</div><div class="stat-lbl">Unspent Balance</div></div>`;
 }
