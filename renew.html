@@ -313,7 +313,9 @@ firebase.initializeApp({
   appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
 });
 const db   = firebase.firestore();
+
 const auth = firebase.auth();
+
 const el   = id => document.getElementById(id);
 
 const BACKEND    = 'https://instasend-backend.onrender.com';
@@ -335,6 +337,14 @@ const urlParams    = new URLSearchParams(window.location.search);
 const fromRegister = urlParams.get('from') === 'register';
 const fromGuard    = urlParams.get('from') === 'guard';
 const uidFromUrl    = urlParams.get('uid');
+
+console.log('[Renew DEBUG] Page loaded with:', {
+  uidFromUrl,
+  fromGuard,
+  fromRegister,
+  fullUrl: window.location.href
+});
+
 
 el('modeBadge').innerHTML   = fromRegister ? '🏫 New School Registration' : '🔄 Subscription Renewal';
 el('pageSubtitle').textContent = fromRegister
@@ -518,12 +528,14 @@ async function onPaymentConfirmed(){
   // ── Write to Firestore (this is what makes the gate disappear) ───────────
   let firestoreOk = false;
   let uid = null;
+  
 
   try{
     // Get the currently logged-in user's UID
     const user = auth.currentUser;
     uid = uidFromUrl || user?.uid || sessionStorage.getItem('cbe_school_id') || localStorage.getItem('cbe_reg_uid');
-
+console.log('[Renew DEBUG] Final resolved uid:', uid);
+    console.log('[Renew DEBUG] auth.currentUser at write time:', user ? user.uid : 'NULL — writing while unauthenticated!');
     if(uid){
       const batch = db.batch();
 
@@ -553,8 +565,17 @@ async function onPaymentConfirmed(){
         approved: true,
         suspended:false
       }, { merge: true });
+      console.log('[Renew DEBUG] About to commit batch write to:', {
+        approvedSchoolsPath: `approvedSchools/${uid}`,
+        usersPath: `users/${uid}`,
+        newStatus: 'approved',
+        newExpiry: expiry.toISOString()
+      });
 
       await batch.commit();
+
+      await batch.commit();
+
       firestoreOk = true;
       console.log('[Renew] Firestore updated. New expiry:', expiry.toISOString());
 
@@ -571,7 +592,9 @@ async function onPaymentConfirmed(){
     }
 
   }catch(e){
-    console.error('[Renew] Firestore write failed:', e.message);
+    console.error('[Renew DEBUG] Firestore write FAILED. Full error:', e);
+    console.error('[Renew DEBUG] Error code:', e.code, '| Error message:', e.message);
+
     // Don't block the user — localStorage is the fallback
     el('firestoreStatus').classList.add('err');
     el('firestoreStatusMsg').textContent = '⚠️ Could not activate automatically — admin will approve shortly.';
