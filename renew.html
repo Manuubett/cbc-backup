@@ -334,6 +334,7 @@ let pollCount      = 0;
 const urlParams    = new URLSearchParams(window.location.search);
 const fromRegister = urlParams.get('from') === 'register';
 const fromGuard    = urlParams.get('from') === 'guard';
+const uidFromUrl    = urlParams.get('uid');
 
 el('modeBadge').innerHTML   = fromRegister ? '🏫 New School Registration' : '🔄 Subscription Renewal';
 el('pageSubtitle').textContent = fromRegister
@@ -521,7 +522,7 @@ async function onPaymentConfirmed(){
   try{
     // Get the currently logged-in user's UID
     const user = auth.currentUser;
-    uid = user?.uid || sessionStorage.getItem('cbe_school_id') || localStorage.getItem('cbe_reg_uid');
+    uid = uidFromUrl || user?.uid || sessionStorage.getItem('cbe_school_id') || localStorage.getItem('cbe_reg_uid');
 
     if(uid){
       const batch = db.batch();
