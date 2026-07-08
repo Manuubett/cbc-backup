@@ -431,7 +431,7 @@ async function initiatePayment(){
     const res  = await fetch(`${BACKEND}/api/stk-push`,{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ amount:plan.amount, phone, userId:null, plan:selectedPlanId, type:fromRegister?'registration':'renewal' })
+      body:JSON.stringify({ amount:plan.amount, phone, userId: fromRegister ? null : (uidFromUrl || auth.currentUser?.uid || null), plan:selectedPlanId, type:fromRegister?'registration':'renewal' })
     });
     const data = await res.json();
     if(!data.success) throw new Error(data.message||'STK push failed');
