@@ -297,13 +297,17 @@
           </div>
         </div>
 
-     <div class="__cbe-actions" id="__cbe_card_actions">
-  <a class="__cbe-wa"
-     href="https://wa.me/${WA_NUMBER}?text=Hello%2C+I+need+help+renewing+my+CBE+Mark+Sheet+subscription."
-     target="_blank" rel="noopener">
-    💬 WhatsApp Support
-  </a>
-</div>
+        <div class="__cbe-actions" id="__cbe_card_actions">
+          <a class="__cbe-wa"
+             href="https://wa.me/${WA_NUMBER}?text=Hello%2C+I+need+help+renewing+my+CBE+Mark+Sheet+subscription."
+             target="_blank" rel="noopener">
+            💬 WhatsApp Support
+          </a>
+          <button class="__cbe-signout" onclick="__cbeSignOut()">Sign Out</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
 
     // Warning bar
     const bar = document.createElement('div');
@@ -324,14 +328,14 @@
     document.body.appendChild(bn);
 
     // Global helpers
-   window.__cbeSignOut = async function(){
-  try{
-    const auth = _getAuth();
-    _cleanup();
-    if(auth) await auth.signOut();
-    window.location.href = 'registration.html';      // ✅ fixed
-  }catch(e){ window.location.href = 'registration.html'; }  // ✅ fixed
-};
+    window.__cbeSignOut = async function(){
+      try{
+        const auth = _getAuth();
+        _cleanup();
+        if(auth) await auth.signOut();
+        window.location.href = 'registration.html';
+      }catch(e){ window.location.href = 'registration.html'; }
+    };
     window.__cbeDismissBar = function(){
       const b = document.getElementById(STATUSBAR_ID);
       if(b){ b.classList.remove('cbe-show','cbe-warn','cbe-urgent'); }
@@ -366,6 +370,8 @@
 
     const mg = _el('__cbe_msg');
     if(mg && message) mg.textContent = message;
+    const rb = _el('__cbe_renew_btn');
+    if(rb && _schoolId) rb.href = `${RENEW_PATH}?from=guard&uid=${encodeURIComponent(_schoolId)}`;
 
     const ov = _ov();
     if(ov && !ov.classList.contains('cbe-show')){
