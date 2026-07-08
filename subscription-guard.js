@@ -651,6 +651,7 @@
           _stopLiveCountdown();
           _hideBar();
           _showGate(d, 'Your account has been suspended. Contact the administrator to reactivate.');
+          _startRenewalPoll(); // fallback in case a live snapshot event is ever missed
           return;
         }
 
