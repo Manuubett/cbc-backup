@@ -260,6 +260,32 @@ body{
 .t.info{background:#1e3a5f;color:#dbeafe;border-left:3px solid var(--accent)}
 @keyframes tin{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
 @keyframes tout{to{transform:translateX(110%);opacity:0}}
+/* ── Mobile responsive ─────────────────────────── */
+.sb-toggle{display:none;background:none;border:1.5px solid var(--border);border-radius:var(--r2);
+  width:32px;height:32px;align-items:center;justify-content:center;font-size:16px;
+  cursor:pointer;color:var(--text2);flex-shrink:0}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99}
+.sb-overlay.open{display:block}
+
+@media (max-width:768px){
+  .sb-toggle{display:flex}
+  .cbe-sidebar{
+    position:fixed;top:0;left:-260px;height:100vh;width:250px;
+    transition:left .22s ease;z-index:100;box-shadow:none;
+  }
+  .cbe-sidebar.open{left:0;box-shadow:8px 0 24px rgba(0,0,0,.25)}
+  .cbe-main{width:100%}
+  .cbe-topbar{
+    flex-wrap:wrap;height:auto;min-height:50px;padding:8px 10px;row-gap:6px;
+  }
+  .cat-tabs-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .cbe-content{padding:12px}
+  .stat-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .student-grid{grid-template-columns:1fr}
+  .fsel{font-size:12px;height:30px}
+  .analysis-card{overflow-x:auto}
+  .analysis-card table{min-width:600px}
+}
 
 /* Dark mode */
 body.dark{
@@ -454,6 +480,8 @@ body.dark .sw-lbl{color:#6ee7b7}
   <div class="cbe-main">
 
     <!-- Slim topbar: selectors + exam tabs -->
+     <div class="sb-overlay" id="sbOverlay" onclick="_sbToggle()"></div>
+     <button class="sb-toggle" onclick="_sbToggle()">☰</button>
     <div class="cbe-topbar">
       <span class="tb-lbl">Grade</span>
       <select class="fsel" id="selGrade" onchange="onGradeChange()">
@@ -603,6 +631,17 @@ window._openWallet = function() {
     CBE_SMS.openWalletModal(schoolId);
   }
 };
+window._sbToggle = function() {
+  document.getElementById('mainContent') && document.querySelector('.cbe-sidebar').classList.toggle('open');
+  document.getElementById('sbOverlay').classList.toggle('open');
+};
+// auto-close drawer after tapping a nav link on mobile
+document.querySelectorAll('.sb-link').forEach(l => l.addEventListener('click', () => {
+  if(window.innerWidth <= 768){
+    document.querySelector('.cbe-sidebar').classList.remove('open');
+    document.getElementById('sbOverlay').classList.remove('open');
+  }
+}));
 
 /* Wallet balance in sidebar */
 window._refreshWallet = function() {
