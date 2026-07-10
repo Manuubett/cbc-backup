@@ -96,6 +96,20 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .payout-badge.paid{background:var(--green-bg);color:var(--green-tx)}
 .empty-state{text-align:center;padding:30px 10px;color:var(--text3);font-size:12.5px}
 
+/* ── Referrals table ── */
+.tbl-wrap{overflow-x:auto}
+.ref-table{width:100%;border-collapse:collapse;min-width:480px}
+.ref-table thead th{background:var(--surf2);color:var(--text3);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:8px 10px;text-align:left;border-bottom:1.5px solid var(--border)}
+.ref-table thead th.tc{text-align:center}
+.ref-table tbody td{padding:9px 10px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.ref-table tbody td.tc{text-align:center}
+.ref-table tbody tr:last-child td{border-bottom:none}
+.rbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.rbadge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.rbadge.pending{background:var(--amber-bg);color:var(--amber-tx)}.rbadge.pending::before{background:var(--amber)}
+.rbadge.active{background:var(--green-bg);color:var(--green-tx)}.rbadge.active::before{background:var(--green)}
+.rbadge.rewarded{background:#ede9fe;color:#5b21b6}.rbadge.rewarded::before{background:#7c3aed}
+
 #tc{position:fixed;top:16px;right:16px;z-index:999;display:flex;flex-direction:column;gap:6px}
 .t{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:500;box-shadow:var(--sh2);animation:tin .25s ease;min-width:210px}
 .t.ok{background:#064e3b;color:#ecfdf5;border-left:3px solid #10b981}
@@ -219,6 +233,23 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <div class="stat-box"><div class="stat-icon">✅</div><div class="stat-val" id="stSubscribed">0</div><div class="stat-lbl">Subscribed</div></div>
       <div class="stat-box"><div class="stat-icon">⏳</div><div class="stat-val" id="stPending">0</div><div class="stat-lbl">Pending</div></div>
       <div class="stat-box earned"><div class="stat-icon">💰</div><div class="stat-val" id="stEarned">0</div><div class="stat-lbl">Total Earned</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-title">🏫 Your Referred Schools</div>
+        <div class="card-head-sub">Every school that signed up with your link</div>
+      </div>
+      <div class="card-body">
+        <div class="tbl-wrap">
+          <table class="ref-table">
+            <thead><tr><th>School</th><th>Plan</th><th class="tc">Status</th><th>Reward</th><th>Date</th></tr></thead>
+            <tbody id="referralsTbody">
+              <tr><td colspan="5"><div class="empty-state">⏳ Loading…</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -370,6 +401,8 @@ async function saveMpesa(){
   }
 }
 
+const REFERRAL_REWARDS = { monthly: 170, termly: 500, annual: 1000 };
+
 function renderStats(referrals){
   const referred   = referrals.length;
   const subscribed = referrals.filter(r => r.status === 'active').length;
@@ -379,6 +412,33 @@ function renderStats(referrals){
   el('stSubscribed').textContent = subscribed;
   el('stPending').textContent    = pending;
   el('stEarned').textContent     = 'KES ' + earned.toLocaleString();
+}
+
+function renderReferralsTable(referrals){
+  const tbody = el('referralsTbody');
+  if(!tbody) return;
+  if(!referrals.length){
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">🎯 No referrals yet — share your link to start earning</div></td></tr>';
+    return;
+  }
+  const sorted = [...referrals].sort((a,b) => (b.createdAt?.toMillis?.()??0) - (a.createdAt?.toMillis?.()??0));
+  tbody.innerHTML = sorted.map(r => {
+    const date       = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+    const status     = r.status || 'pending';
+    const statusLbl  = status.charAt(0).toUpperCase() + status.slice(1);
+    const plan       = r.plan ? r.plan.charAt(0).toUpperCase() + r.plan.slice(1) : '—';
+    const rewardAmt  = r.rewardAmount || (r.plan && REFERRAL_REWARDS[r.plan]) || 0;
+    const rewardCell = r.rewardGranted
+      ? `<strong style="color:var(--green-tx)">KES ${rewardAmt.toLocaleString()} ✓</strong>`
+      : (rewardAmt ? `KES ${rewardAmt.toLocaleString()} (pending)` : '—');
+    return `<tr>
+      <td style="font-weight:700">${r.referredSchoolName || r.referredSchoolId || '—'}</td>
+      <td>${plan}</td>
+      <td class="tc"><span class="rbadge ${r.rewardGranted ? 'rewarded' : status}">${r.rewardGranted ? 'Rewarded' : statusLbl}</span></td>
+      <td>${rewardCell}</td>
+      <td>${date}</td>
+    </tr>`;
+  }).join('');
 }
 
 function renderPayouts(payouts){
@@ -415,7 +475,12 @@ function loadDashboard(uid){
     .onSnapshot(snap => {
       const referrals = snap.docs.map(d => d.data());
       renderStats(referrals);
-    }, err => console.warn('[Marketer] referrals listener error:', err.message));
+      renderReferralsTable(referrals);
+    }, err => {
+      console.warn('[Marketer] referrals listener error:', err.message);
+      const tbody = el('referralsTbody');
+      if(tbody) tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">Could not load referrals</div></td></tr>';
+    });
 
   db.collection('marketerPayouts').where('marketerId', '==', uid)
     .orderBy('createdAt', 'desc')
