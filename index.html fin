@@ -1,1369 +1,1190 @@
+<!--
+  CBE Mark Sheet System
+  Copyright © 2026 Bett KE Tech Ltd — https://bett.website
+  All rights reserved. Unauthorized copying, modification or distribution
+  of this software is strictly prohibited.
+  Contact: wa.me/254112190574
+-->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-KE">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-<title>Finance | CBE Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="53F9D4CBAF293FA83D71044AB6B7898F">
+<title>CBE Mark Sheet — Kenya CBC Digital School Management System</title>
+<meta name="description" content="The fastest way to manage CBC mark sheets for Kenya Primary &amp; Junior Schools (Grades 1–9). Automatic EE, ME, AE, BE level calculation, class analysis, branded report cards and real-time cloud sync.">
+<meta name="keywords" content="...Grade 1 2 3 4 5 6 7 8 9 10 11 12, CBC report card, senior school CBC, Kenya school management, competency based curriculum, digital mark sheet">
+<meta name="author" content="CBE Mark Sheet System">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://bett.website/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bett.website/">
+<meta property="og:title" content="CBE Mark Sheet — Kenya CBC Digital School Management">
+<meta property="og:description" content="Digital CBC mark sheets with automatic level calculation (EE–BE), class analysis, branded report cards and real-time sync. Built for Kenya Primary &amp; Junior Schools, Grades 1–9.">
+<meta property="og:image" content="https://bett.website/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="CBE Mark Sheet System">
+<meta property="og:locale" content="en_KE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://bett.website/">
+<meta name="twitter:title" content="CBE Mark Sheet — Kenya CBC Digital School Management">
+<meta name="twitter:description" content="Digital CBC mark sheets with automatic level calculation, class analysis and branded report cards for Kenya Junior Schools.">
+<meta name="twitter:image" content="https://bett.website/og-image.png">
+<meta name="geo.region" content="KE">
+<meta name="geo.country" content="Kenya">
+<meta name="ICBM" content="-1.286389, 36.817223">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0b1427">
+<meta name="msapplication-TileColor" content="#1553d4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CBE Mark Sheet System","applicationCategory":"EducationApplication","operatingSystem":"Web Browser","url":"https://bett.website/","description":"Digital CBC mark sheet management system for Kenya Primary and Junior Schools.","offers":{"@type":"Offer","price":"1499","priceCurrency":"KES"},"audience":{"@type":"EducationalAudience","educationalRole":"teacher administrator"},"educationalLevel":"Primary, Junior and Senior Secondary School","countryOfOrigin":"KE","inLanguage":"en-KE"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://www.google.com/recaptcha/enterprise.js?render=6Ldd1q4sAAAAADga6Ediw118NWAhCHZSl-pmL2Pc"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#f0f2f7;--sidebar-bg:#0f1b35;--sidebar-w:232px;--sidebar-border:rgba(255,255,255,.07);
-  --surface:#fff;--surf2:#f6f8fc;--border:#e3e8f2;--text:#111827;--text2:#4b5675;--text3:#9ba8be;
-  --accent:#2563eb;--ah:#1d4ed8;--alight:#eff6ff;
-  --green:#059669;--green-bg:#d1fae5;--green-tx:#065f46;
-  --amber:#d97706;--amber-bg:#fef3c7;--amber-tx:#92400e;
-  --red:#dc2626;--red-bg:#fee2e2;--red-tx:#991b1b;
-  --purple:#7c3aed;--purple-bg:#ede9fe;--purple-tx:#5b21b6;
-  --sh:0 1px 3px rgba(0,0,0,.06);--sh2:0 8px 32px rgba(0,0,0,.14);--r:12px;--r2:7px;
+  --ink:#0b1427;--ink2:#2d3e56;--ink3:#5e758f;
+  --page:#f8f9fc;--card:#fff;--card2:#f1f4f9;
+  --sky:#1553d4;--sky2:#0f40b0;--sky-soft:#e8eeff;--sky-glow:rgba(21,83,212,.18);
+  --gold:#c47f0a;--gold-bg:#fefce8;--gold-bd:#fde68a;--gold-light:#f59e0b;
+  --green:#047857;--green-bg:#ecfdf5;--green-bd:#a7f3d0;--green-glow:#10b981;
+  --red:#b91c1c;--red-bg:#fef2f2;--red-bd:#fecaca;
+  --amber:#d97706;
+  --border:#e2e8f2;--border2:#cdd5e2;
+  --sh:0 1px 3px rgba(10,20,50,.06),0 4px 16px rgba(10,20,50,.06);
+  --sh2:0 4px 24px rgba(10,20,50,.1),0 20px 60px rgba(10,20,50,.1);
+  --sh3:0 0 0 1.5px var(--sky),0 8px 32px var(--sky-glow);
+  --r:14px;--r2:8px;
 }
-html,body{width:100%;min-height:100vh}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:13px;min-height:100vh;display:flex;overflow-x:hidden}
-[data-theme="dark"]{
-  --bg:#0b1120;--sidebar-bg:#070b16;--sidebar-border:rgba(255,255,255,.06);
-  --surface:#131b2e;--surf2:#1a2438;--border:#232f48;--text:#e5e9f3;--text2:#9aa6c4;--text3:#5e6b8a;
-  --accent:#3b82f6;--ah:#60a5fa;--alight:#152038;
-  --green:#34d399;--green-bg:#0f2e23;--green-tx:#6ee7b7;
-  --amber:#fbbf24;--amber-bg:#3a2a0c;--amber-tx:#fcd34d;
-  --red:#f87171;--red-bg:#3a1414;--red-tx:#fca5a5;
-  --purple:#a78bfa;--purple-bg:#241a3d;--purple-tx:#c4b5fd;
-  --sh:0 1px 3px rgba(0,0,0,.4);--sh2:0 8px 32px rgba(0,0,0,.55);
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--page);color:var(--ink);font-size:15px;line-height:1.65;overflow-x:hidden}
+
+/* ── APP-WRAPPER HIDE (Median/GoNative) ── */
+body.is-native-app .app-only-hide{display:none !important}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:500;
+  background:rgba(248,249,252,.94);
+  backdrop-filter:blur(20px) saturate(1.3);
+  -webkit-backdrop-filter:blur(20px) saturate(1.3);
+  border-bottom:1px solid var(--border);
+  padding:0 36px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:box-shadow .25s;
 }
-[data-theme="dark"] thead th{background:#0d1526;color:#9fb4dd;border-bottom:1px solid #1f2c47}
-[data-theme="dark"] select.minp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235e6b8a'/%3E%3C/svg%3E")}
+nav.scrolled{box-shadow:0 4px 28px rgba(10,20,50,.08)}
+.nav-brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0}
+.nav-icon{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--sky),var(--sky2));display:grid;place-items:center;font-size:17px;flex-shrink:0;box-shadow:0 2px 10px rgba(21,83,212,.28)}
+.nav-name{font-size:14.5px;font-weight:800;color:var(--ink);letter-spacing:-.3px;line-height:1.2}
+.nav-tagline{font-size:10px;color:var(--ink3);font-weight:500;letter-spacing:.2px}
+.nav-center{display:flex;align-items:center;gap:2px}
+.nav-link{font-size:13px;font-weight:500;color:var(--ink2);text-decoration:none;padding:6px 12px;border-radius:var(--r2);transition:all .15s}
+.nav-link:hover{background:var(--card2);color:var(--ink)}
+.nav-link.demo{color:var(--green);font-weight:700;background:var(--green-bg);padding:6px 14px;border-radius:20px;border:1px solid var(--green-bd)}
+.nav-link.demo:hover{background:rgba(16,185,129,.15)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.nav-btn{font-size:13px;font-weight:700;padding:8px 20px;border-radius:var(--r2);background:linear-gradient(135deg,var(--sky),var(--sky2));color:#fff;text-decoration:none;transition:all .15s;box-shadow:0 2px 10px rgba(21,83,212,.25);white-space:nowrap}
+.nav-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(21,83,212,.35)}
 
-/* SIDEBAR (identical shell to admin.html) */
-#sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);height:100vh;background:var(--sidebar-bg);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:300;overflow:hidden}
-.sb-logo{padding:18px 18px 14px;border-bottom:1px solid var(--sidebar-border);display:flex;align-items:center;gap:10px;flex-shrink:0}
-.sb-logo-icon{width:34px;height:34px;background:#2563eb;border-radius:9px;display:grid;place-items:center;font-size:16px;flex-shrink:0;overflow:hidden}
-.sb-logo-icon img{width:100%;height:100%;object-fit:cover}
-.sb-logo-text{font-family:'Space Grotesk',sans-serif;font-size:14.5px;font-weight:800;color:#fff;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
-.sb-logo-sub{font-size:10px;color:rgba(255,255,255,.38);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-admin-row{padding:12px 18px;border-bottom:1px solid var(--sidebar-border);display:flex;align-items:center;gap:9px;flex-shrink:0}
-.sb-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#6366f1);display:grid;place-items:center;font-size:13px;flex-shrink:0;color:#fff;font-weight:700}
-.sb-admin-name{font-size:11.5px;font-weight:600;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.sb-admin-badge{background:rgba(37,99,235,.3);color:#93c5fd;border:1px solid rgba(147,197,253,.2);font-size:9px;font-weight:800;padding:1px 6px;border-radius:12px;letter-spacing:.4px;flex-shrink:0}
-.sb-nav{flex:1;overflow-y:auto;padding:10px 10px;display:flex;flex-direction:column;gap:2px}
-.sb-nav::-webkit-scrollbar{width:3px}
-.sb-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
-.sb-section-label{font-size:9.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:rgba(255,255,255,.25);padding:10px 8px 4px}
-.sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;text-decoration:none;color:rgba(255,255,255,.55);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .14s;border:none;background:none;font-family:inherit;width:100%;text-align:left;position:relative}
-.sb-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.88)}
-.sb-item.active{background:rgba(37,99,235,.25);color:#93c5fd;border:1px solid rgba(37,99,235,.3)}
-.sb-item-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
-.sb-item-label{flex:1}
-.sb-divider{height:1px;background:var(--sidebar-border);margin:6px 10px}
-.sb-footer{padding:14px;border-top:1px solid var(--sidebar-border);flex-shrink:0}
-.sb-logout{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:rgba(239,68,68,.7);font-size:12px;font-weight:600;cursor:pointer;border:none;background:none;font-family:inherit;width:100%;transition:all .14s}
-.sb-logout:hover{background:rgba(239,68,68,.1);color:#f87171}
+/* ── NAV DROPDOWN ── */
+.nav-dropdown{position:relative}
+.nav-dropdown-toggle{font-size:13px;font-weight:500;color:var(--ink2);text-decoration:none;padding:6px 12px;border-radius:var(--r2);transition:background .14s;cursor:pointer;display:flex;align-items:center;gap:5px;background:none;border:none;font-family:'Outfit',sans-serif;white-space:nowrap}
+.nav-dropdown-toggle:hover{background:var(--card2)}
+.nav-dropdown-toggle svg{width:10px;height:10px;transition:transform .2s;opacity:.6}
+.nav-dropdown.open .nav-dropdown-toggle svg{transform:rotate(180deg)}
+.nav-dropdown-menu{position:absolute;top:calc(100%+8px);left:0;min-width:200px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh2);padding:6px;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s;z-index:600}
+.nav-dropdown.open .nav-dropdown-menu{opacity:1;pointer-events:all;transform:none}
+.nav-dropdown-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r2);text-decoration:none;color:var(--ink2);font-size:13px;font-weight:500;transition:background .12s}
+.nav-dropdown-item:hover{background:var(--card2);color:var(--ink)}
+.nav-dropdown-item-ico{font-size:14px;width:20px;text-align:center;flex-shrink:0;opacity:.75}
+.nav-dropdown-sep{height:1px;background:var(--border);margin:4px 0}
 
-#main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;width:calc(100% - var(--sidebar-w));min-width:0}
-#topbar{background:var(--surface);border-bottom:1px solid var(--border);height:52px;display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:200;box-shadow:var(--sh);flex-shrink:0}
-.topbar-title-wrap{flex:1;min-width:0;display:flex;align-items:baseline;gap:9px;overflow:hidden}
-.topbar-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:800;color:var(--text);white-space:nowrap}
-.topbar-school{font-size:11.5px;color:var(--text3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topbar-school::before{content:'·';margin-right:9px;color:var(--border)}
-.term-sel{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.term-sel select{height:32px;padding:0 9px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:12px;color:var(--text);background:var(--surf2);cursor:pointer;outline:none}
-.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;font-size:15px;transition:all .14s;flex-shrink:0}
-.theme-toggle:hover{background:var(--bg);color:var(--text);border-color:var(--accent)}
-.refresh-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 11px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;font-size:12px;font-weight:600;transition:all .14s;flex-shrink:0}
-.refresh-toggle:hover{background:var(--bg);color:var(--text);border-color:var(--accent)}
-.refresh-toggle.spinning span{display:inline-block;animation:sp .7s linear infinite}
+/* ── BELL ── */
+.notif-bell-btn{position:relative;width:36px;height:36px;border-radius:var(--r2);border:1.5px solid var(--border2);background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:16px;transition:all .14s;flex-shrink:0}
+.notif-bell-btn:hover{border-color:var(--sky);background:var(--sky-soft)}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:10px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--page);line-height:1}
+.notif-badge.show{display:flex}
 
-.outer{padding:20px 24px;flex:1;max-width:1440px;margin:0 auto;width:100%}
-.page-view{display:none}
-.page-view.active{display:block}
+/* ── MOBILE ── */
+.nav-menu-btn{display:none;width:36px;height:36px;border-radius:var(--r2);border:1.5px solid var(--border2);background:var(--card);cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:4px;flex-shrink:0}
+.nav-menu-btn span{display:block;width:16px;height:2px;background:var(--ink2);border-radius:2px;transition:all .2s}
+.mobile-nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--card);border-bottom:1px solid var(--border);box-shadow:var(--sh2);z-index:490;padding:12px 16px 16px;flex-direction:column;gap:4px;max-height:calc(100vh - 60px);overflow-y:auto}
+.mobile-nav.open{display:flex}
+.mobile-nav-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r2);text-decoration:none;color:var(--ink2);font-size:14px;font-weight:500;transition:background .12s}
+.mobile-nav-link:hover{background:var(--card2)}
+.mobile-nav-link-ico{font-size:15px;width:22px;text-align:center}
+.mobile-nav-sep{height:1px;background:var(--border);margin:6px 0}
+.mobile-nav-btn{display:flex;align-items:center;justify-content:center;padding:12px;border-radius:var(--r2);background:linear-gradient(135deg,var(--sky),var(--sky2));color:#fff;font-size:14px;font-weight:700;text-decoration:none;margin-top:4px;box-shadow:0 2px 10px rgba(21,83,212,.25)}
 
-/* stat cards */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px;width:100%}
-.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:4px;min-width:0}
-.stat-icon{font-size:20px;margin-bottom:2px}
-.stat-val{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.stat-lbl{font-size:10.5px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
-.s-green .stat-val{color:var(--green)}.s-red .stat-val{color:var(--red)}.s-amber .stat-val{color:var(--amber)}.s-blue .stat-val{color:var(--accent)}.s-purple .stat-val{color:var(--purple)}
+/* ── ANNOUNCEMENT BANNERS ── */
+#ann-banner-zone{display:flex;flex-direction:column;gap:0}
+.ann-banner{display:flex;align-items:flex-start;gap:14px;padding:11px 36px;font-size:14px;border-bottom:1px solid rgba(0,0,0,.06);position:relative;animation:annSlide .3s ease}
+@keyframes annSlide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.ann-banner.info   {background:#e8eeff;border-left:4px solid #1553d4}
+.ann-banner.warning{background:#fefce8;border-left:4px solid #b45309}
+.ann-banner.success{background:#ecfdf5;border-left:4px solid #047857}
+.ann-banner.alert  {background:#fef2f2;border-left:4px solid #b91c1c}
+.ann-banner-ico{font-size:15px;flex-shrink:0;margin-top:2px}
+.ann-banner-body{flex:1}
+.ann-banner-title{font-weight:700;color:#0b1427;line-height:1.3}
+.ann-banner-msg{font-size:13px;color:#2d3e56;margin-top:2px;line-height:1.5}
+.ann-banner-link{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+.ann-banner.info .ann-banner-link{color:#1553d4}
+.ann-banner.warning .ann-banner-link{color:#b45309}
+.ann-banner.success .ann-banner-link{color:#047857}
+.ann-banner.alert .ann-banner-link{color:#b91c1c}
+.ann-banner-close{margin-left:auto;font-size:18px;color:#5e758f;cursor:pointer;padding:0 4px;background:none;border:none;font-family:inherit;line-height:1;flex-shrink:0;align-self:flex-start;transition:color .14s}
+.ann-banner-close:hover{color:#0b1427}
 
-.btn{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:var(--r2);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border:none;transition:all .14s;white-space:nowrap;height:32px}
-.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--ah)}
-.btn-outline{background:none;border:1.5px solid var(--border);color:var(--text2)}.btn-outline:hover{background:var(--bg);color:var(--text)}
-.btn-success{background:var(--green-bg);color:var(--green-tx);border:1px solid var(--green)}.btn-success:hover{background:var(--green);color:#fff}
-.btn-danger{background:var(--red-bg);color:var(--red-tx);border:1px solid var(--red)}.btn-danger:hover{background:var(--red);color:#fff}
-.btn-sm{padding:3px 9px;font-size:11.5px;height:26px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
+/* ── POPUP ── */
+#ann-popup-zone{position:fixed;inset:0;z-index:9000;background:rgba(10,15,30,.5);display:none;align-items:center;justify-content:center;padding:20px;animation:annFade .25s ease}
+@keyframes annFade{from{opacity:0}to{opacity:1}}
+#ann-popup-zone.open{display:flex}
+.ann-popup-box{background:#fff;border-radius:14px;padding:30px;max-width:420px;width:100%;box-shadow:0 20px 64px rgba(10,20,50,.28);animation:annPop .28s ease}
+@keyframes annPop{from{transform:scale(.93);opacity:0}to{transform:none;opacity:1}}
+.ann-popup-badge{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+.ann-popup-badge.info{background:#e8eeff;color:#1553d4}
+.ann-popup-badge.warning{background:#fefce8;color:#b45309}
+.ann-popup-badge.success{background:#ecfdf5;color:#047857}
+.ann-popup-badge.alert{background:#fef2f2;color:#b91c1c}
+.ann-popup-title{font-size:21px;font-weight:800;color:#0b1427;margin-bottom:10px;letter-spacing:-.3px;line-height:1.2}
+.ann-popup-msg{font-size:14px;color:#2d3e56;line-height:1.65;margin-bottom:20px}
+.ann-popup-actions{display:flex;gap:10px;align-items:center}
+.ann-popup-link-btn{padding:9px 22px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:'Outfit',sans-serif;text-decoration:none;display:inline-block}
+.ann-popup-link-btn.info{background:#1553d4;color:#fff}
+.ann-popup-link-btn.warning{background:#b45309;color:#fff}
+.ann-popup-link-btn.success{background:#047857;color:#fff}
+.ann-popup-link-btn.alert{background:#b91c1c;color:#fff}
+.ann-popup-dismiss{padding:9px 18px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid var(--border2);background:transparent;color:var(--ink2);font-family:'Outfit',sans-serif}
+.ann-popup-dismiss:hover{background:var(--card2)}
 
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:16px;min-width:0}
-.panel-head{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.panel-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:7px}
-.panel-body{padding:16px 18px}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.form-group{display:flex;flex-direction:column;gap:5px}
-.form-group.full{grid-column:1/-1}
-label.fl{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
-.minp{width:100%;height:34px;padding:0 10px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:13px;color:var(--text);background:var(--surface);outline:none;transition:border-color .14s}
-.minp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
-select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239ba8be'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px}
-.btn-row{display:flex;gap:9px;margin-top:14px;align-items:center;flex-wrap:wrap}
+/* ── TOAST ── */
+#ann-toast-zone{position:fixed;bottom:24px;left:24px;z-index:9100;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.ann-toast{background:#0b1427;color:#fff;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;max-width:340px;pointer-events:all;box-shadow:0 4px 24px rgba(10,20,50,.25);animation:annToastIn .3s ease;transition:opacity .3s,transform .3s}
+@keyframes annToastIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+.ann-toast.hiding{opacity:0;transform:translateX(-20px)}
+.ann-toast-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ann-toast-dot.info{background:#60a5fa}.ann-toast-dot.warning{background:#fbbf24}.ann-toast-dot.success{background:#34d399}.ann-toast-dot.alert{background:#f87171}
+.ann-toast-text{font-size:13px;font-weight:600;flex:1;line-height:1.35}
+.ann-toast-link{font-size:12px;color:#93c5fd;text-decoration:underline;white-space:nowrap;cursor:pointer}
+.ann-toast-close{font-size:15px;cursor:pointer;margin-left:4px;background:none;border:none;color:rgba(255,255,255,.4);line-height:1;padding:0}
+.ann-toast-close:hover{color:#fff}
 
-/* tabs */
-.tabbar{display:flex;gap:2px;margin-bottom:16px;background:var(--surface);border-radius:10px;padding:4px;border:1px solid var(--border);flex-wrap:wrap}
-.tab-btn{flex:1;min-width:120px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--text2);border-radius:7px;background:none;border:none;font-family:inherit;transition:all .15s;text-align:center}
-.tab-btn:hover{color:var(--text)}
-.tab-btn.active{background:var(--alight);color:var(--accent)}
-.tab-pane{display:none}
-.tab-pane.active{display:block}
+/* ── NOTIFICATION DRAWER ── */
+.notif-overlay{position:fixed;inset:0;z-index:8000;background:rgba(10,15,30,.3);opacity:0;pointer-events:none;transition:opacity .2s}
+.notif-overlay.open{opacity:1;pointer-events:all}
+.notif-drawer{position:fixed;top:0;right:0;height:100%;width:360px;max-width:95vw;background:var(--card);border-left:1px solid var(--border);z-index:8001;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:-4px 0 32px rgba(10,20,50,.1)}
+.notif-drawer.open{transform:none}
+.notif-drawer-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.notif-drawer-title{font-size:15px;font-weight:800;color:var(--ink)}
+.notif-drawer-actions{display:flex;align-items:center;gap:8px}
+.notif-mark-all{font-size:12px;font-weight:600;color:var(--sky);cursor:pointer;background:none;border:none;font-family:'Outfit',sans-serif;padding:4px 8px;border-radius:5px;transition:background .14s}
+.notif-mark-all:hover{background:var(--sky-soft)}
+.notif-close-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border2);background:none;cursor:pointer;font-size:16px;color:var(--ink3);display:grid;place-items:center;transition:all .14s}
+.notif-close-btn:hover{background:var(--card2);color:var(--ink)}
+.notif-drawer-body{flex:1;overflow-y:auto;padding:8px 0}
+.notif-empty{text-align:center;padding:48px 20px;color:var(--ink3);font-size:14px}
+.notif-empty-ico{font-size:32px;display:block;margin-bottom:12px}
+.notif-item{display:flex;gap:12px;padding:14px 20px;cursor:pointer;transition:background .12s;border-bottom:1px solid var(--border);position:relative}
+.notif-item:last-child{border-bottom:none}
+.notif-item:hover{background:var(--card2)}
+.notif-item.unread{background:#fafbff}
+.notif-item.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0 2px 2px 0}
+.notif-item.unread.info::before{background:var(--sky)}
+.notif-item.unread.warning::before{background:var(--amber)}
+.notif-item.unread.success::before{background:var(--green)}
+.notif-item.unread.alert::before{background:var(--red)}
+.notif-item-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.notif-item-dot.info{background:var(--sky)}.notif-item-dot.warning{background:var(--amber)}.notif-item-dot.success{background:var(--green)}.notif-item-dot.alert{background:var(--red)}.notif-item-dot.read{background:var(--border2)}
+.notif-item-body{flex:1;min-width:0}
+.notif-item-title{font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:3px;line-height:1.3}
+.notif-item.read .notif-item-title{font-weight:500;color:var(--ink2)}
+.notif-item-msg{font-size:12.5px;color:var(--ink3);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.notif-item-footer{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.notif-item-time{font-size:11px;color:var(--ink3)}
+.notif-item-link{font-size:12px;font-weight:700;color:var(--sky);text-decoration:none}
+.notif-item-link:hover{text-decoration:underline}
+.notif-item-dismiss{font-size:11px;color:var(--ink3);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:4px;font-family:'Outfit',sans-serif;transition:all .12s}
+.notif-item-dismiss:hover{background:var(--red-bg);color:var(--red)}
+.notif-drawer-foot{padding:12px 20px;border-top:1px solid var(--border);flex-shrink:0;text-align:center}
+.notif-foot-note{font-size:11.5px;color:var(--ink3)}
 
-/* toolbar / search */
-.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surf2)}
-.search{display:flex;align-items:center;gap:7px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r2);padding:6px 11px;min-width:210px;transition:border-color .14s;flex:1}
-.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
-.search input{border:none;background:none;outline:none;font-family:inherit;font-size:13px;color:var(--text);width:100%}
-.fsel{height:32px;padding:0 9px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:12.5px;color:var(--text);background:var(--surface);cursor:pointer;outline:none}
-.rec-count{font-size:11.5px;color:var(--text3);margin-left:auto;white-space:nowrap;font-family:'JetBrains Mono',monospace}
+/* ── HERO ── */
+.hero-wrap{
+  background:linear-gradient(180deg,#0b1427 0%,#0e1d3a 100%);
+  position:relative;overflow:hidden;
+}
+.hero-wrap::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% -5%,rgba(21,83,212,.3) 0%,transparent 60%),
+    radial-gradient(ellipse 45% 40% at 5% 85%,rgba(4,120,87,.14) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 40% at 95% 75%,rgba(196,127,10,.11) 0%,transparent 55%);
+  pointer-events:none;
+}
+.hero-wrap::after{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:52px 52px;
+  mask-image:radial-gradient(ellipse 90% 80% at 50% 50%,black 20%,transparent 75%);
+  pointer-events:none;
+}
+.hero{max-width:720px;margin:0 auto;padding:84px 32px 72px;text-align:center;position:relative;z-index:1}
+.hero-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.65);font-size:12px;font-weight:600;padding:5px 15px;border-radius:20px;margin-bottom:28px;letter-spacing:.3px}
+.hero-tag-dot{width:6px;height:6px;border-radius:50%;background:var(--green-glow);box-shadow:0 0 8px var(--green-glow);flex-shrink:0}
+h1{font-size:clamp(36px,5.5vw,58px);font-weight:800;line-height:1.07;letter-spacing:-.8px;color:#fff;margin-bottom:22px;animation:fadeUp .55s .1s both}
+h1 i{font-family:'Libre Baskerville',serif;font-style:italic;font-weight:400;color:#fbbf24}
+.hero-sub{font-size:17px;color:rgba(255,255,255,.5);line-height:1.75;max-width:520px;margin:0 auto 40px;font-weight:400;animation:fadeUp .55s .18s both}
+.hero-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:56px;animation:fadeUp .55s .26s both}
+.btn-primary{display:inline-flex;align-items:center;gap:7px;padding:13px 28px;border-radius:var(--r2);background:linear-gradient(135deg,var(--sky),var(--sky2));color:#fff;font-size:14.5px;font-weight:700;text-decoration:none;transition:all .15s;box-shadow:0 4px 20px rgba(21,83,212,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(21,83,212,.45)}
+.btn-outline{display:inline-flex;align-items:center;gap:7px;padding:13px 24px;border-radius:var(--r2);background:rgba(255,255,255,.07);color:rgba(255,255,255,.75);font-size:14.5px;font-weight:600;text-decoration:none;border:1.5px solid rgba(255,255,255,.18);transition:all .15s}
+.btn-outline:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.32)}
+.btn-demo{display:inline-flex;align-items:center;gap:7px;padding:13px 24px;border-radius:var(--r2);background:rgba(16,185,129,.12);color:#34d399;font-size:14.5px;font-weight:700;text-decoration:none;border:1.5px solid rgba(16,185,129,.3);transition:all .15s}
+.btn-demo:hover{background:rgba(16,185,129,.2);border-color:rgba(16,185,129,.5)}
+.btn-app{display:inline-flex;align-items:center;gap:7px;padding:13px 24px;border-radius:var(--r2);background:rgba(196,127,10,.14);color:#fbbf24;font-size:14.5px;font-weight:700;text-decoration:none;border:1.5px solid rgba(196,127,10,.35);transition:all .15s}
+.btn-app:hover{background:rgba(196,127,10,.24);border-color:rgba(196,127,10,.55)}
 
-/* table */
-.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;min-width:720px}
-thead th{background:#1e2d4d;color:#c8d8f8;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:0 14px;text-align:left;height:34px;white-space:nowrap;border-bottom:1px solid #2d3e61}
-thead th.tc{text-align:center}
-tbody td{padding:9px 14px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:middle}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover td{background:var(--surf2)}
-tbody td.tc{text-align:center}
-.t-strong{font-weight:700;color:var(--text)}
-.num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
-.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700}
-.pill::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
-.pill.green{background:var(--green-bg);color:var(--green-tx)}.pill.green::before{background:var(--green)}
-.pill.amber{background:var(--amber-bg);color:var(--amber-tx)}.pill.amber::before{background:var(--amber)}
-.pill.red{background:var(--red-bg);color:var(--red-tx)}.pill.red::before{background:var(--red)}
-.pill.blue{background:var(--alight);color:var(--accent)}.pill.blue::before{background:var(--accent)}
-.pill.purple{background:var(--purple-bg);color:var(--purple-tx)}.pill.purple::before{background:var(--purple)}
-.prog-wrap{display:flex;align-items:center;gap:8px;min-width:90px}
-.prog-bar{flex:1;height:5px;background:rgba(128,128,128,.18);border-radius:3px;overflow:hidden}
-.prog-fill{height:100%;border-radius:3px}
-.prog-pct{font-size:10.5px;color:var(--text3);font-family:'JetBrains Mono',monospace;width:32px;text-align:right}
-.act-wrap{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
-.act-btn{padding:3px 10px;border-radius:5px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;border:none;transition:all .12s;white-space:nowrap;background:var(--surf2);color:var(--text2);border:1px solid var(--border)}
-.act-btn:hover{background:var(--alight);color:var(--accent);border-color:var(--accent)}
-.empty-row td{text-align:center;padding:40px;color:var(--text3)}
-.fee-input{width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:5px;font-size:12px;text-align:right;background:var(--surf2);color:var(--text);font-family:'JetBrains Mono',monospace}
-.fee-input:focus{outline:none;border-color:var(--accent)}
-.over{color:var(--red) !important}
+/* ── STAT BAR ── */
+.stats-strip{display:inline-flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);overflow:hidden;animation:fadeUp .55s .34s both}
+.stat{padding:18px 30px;text-align:center;position:relative}
+.stat:not(:last-child)::after{content:'';position:absolute;right:0;top:20%;height:60%;width:1px;background:rgba(255,255,255,.1)}
+.stat-val{font-size:23px;font-weight:800;color:#fff;letter-spacing:-.5px;line-height:1;margin-bottom:4px}
+.stat-lbl{font-size:10.5px;color:rgba(255,255,255,.4);font-weight:500;letter-spacing:.4px;text-transform:uppercase}
 
-/* autocomplete */
-.ac-wrap{position:relative}
-.ac-dropdown{position:absolute;top:calc(100% + 2px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--sh2);z-index:60;max-height:220px;overflow-y:auto;display:none}
-.ac-dropdown.open{display:block}
-.ac-item{padding:8px 12px;cursor:pointer;font-size:12.5px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px}
-.ac-item:last-child{border-bottom:none}
-.ac-item:hover{background:var(--alight)}
-.ac-item span{color:var(--text3);font-size:11px}
+/* ── MOCK BROWSER ── */
+.dash-wrap{max-width:860px;margin:0 auto;padding:0 32px;position:relative;z-index:1;transform:translateY(56px)}
+.dash-frame{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 -4px 40px rgba(0,0,0,.24),0 40px 80px rgba(10,20,50,.18);overflow:hidden;animation:fadeUp .65s .42s both}
+.dash-topbar{background:#1a2540;padding:10px 16px;display:flex;align-items:center;gap:7px}
+.dash-dot{width:9px;height:9px;border-radius:50%}
+.dash-dot.r{background:#ef4444}.dash-dot.y{background:#f59e0b}.dash-dot.g{background:#22c55e}
+.dash-url{margin-left:10px;flex:1;background:rgba(255,255,255,.07);border-radius:4px;padding:3px 10px;font-size:10px;color:rgba(255,255,255,.3);font-family:monospace}
+.dash-body{padding:20px;background:#f8f9fc}
+.mock-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.mock-school{font-size:12.5px;font-weight:700;color:var(--ink)}
+.mock-class{font-size:11px;color:var(--ink3);margin-top:1px}
+.mock-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.mock-table-wrap{overflow-x:auto;margin-bottom:14px}
+.mock-table{width:100%;border-collapse:collapse;font-size:11px}
+.mock-table th{background:#1a2540;color:rgba(255,255,255,.6);padding:6px 8px;text-align:center;font-weight:600;font-size:9.5px;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap}
+.mock-table th:first-child{text-align:left;padding-left:10px}
+.mock-table td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--border);color:var(--ink2)}
+.mock-table td:first-child{text-align:left;font-weight:600;color:var(--ink);padding-left:10px}
+.mock-table tr:last-child td{border-bottom:none}
+.mk-inp{display:inline-block;width:34px;height:22px;border-radius:4px;border:1.5px solid var(--border2);font-size:11px;font-weight:700;color:var(--ink);text-align:center;line-height:22px;background:#fff}
+.mk-inp.f{border-color:var(--sky);background:#eff4ff;color:var(--sky)}
+.mk-lv{display:inline-block;padding:2px 7px;border-radius:4px;font-size:9px;font-weight:800}
+.mk-lv.ee{background:#d1fae5;color:#065f46}.mk-lv.me{background:#fef3c7;color:#92400e}.mk-lv.ae{background:#ffedd5;color:#9a3412}
+.mock-saved{font-size:10px;color:var(--green);font-weight:700}
+.mock-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mock-kpi{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.mock-kpi-val{font-size:18px;font-weight:800;color:var(--ink);line-height:1;margin-bottom:3px}
+.mock-kpi-lbl{font-size:9.5px;color:var(--ink3);font-weight:500;text-transform:uppercase;letter-spacing:.3px}
 
-/* modals */
-.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;padding:20px}
-.overlay.open{display:flex}
-.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh2);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;animation:modalIn .2s ease both}
-@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
-.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.modal-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:800}
-.modal-close{background:none;border:none;cursor:pointer;font-size:18px;color:var(--text3);line-height:1}
-.modal-close:hover{color:var(--text)}
-.modal-body{padding:18px 20px}
-.modal-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
-.fee-breakdown{background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:14px}
-.fee-line{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);padding:3px 0}
-.fee-line.total{font-weight:700;color:var(--text);border-top:1px solid var(--border);margin-top:6px;padding-top:8px}
-.owed{color:var(--red)}
-.quick-fill{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
-.quick-btn{padding:3px 10px;font-size:11px;border-radius:20px;border:1px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;font-weight:600;font-family:inherit}
-.quick-btn:hover{border-color:var(--accent);color:var(--accent)}
-.pay-total-bar{background:var(--green-bg);border:1px solid var(--green);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin:14px 0}
+/* ── SECTION DIVIDER ── */
+.sdiv{max-width:700px;margin:0 auto;padding:0 32px 52px;display:flex;align-items:center;gap:16px}
+.sdiv-line{flex:1;height:1px;background:var(--border)}
+.sdiv-lbl{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
 
-/* toasts */
-#tc{position:fixed;top:62px;right:16px;z-index:999;display:flex;flex-direction:column;gap:6px;max-width:calc(100vw - 32px)}
-.t{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:500;box-shadow:var(--sh2);animation:tin .25s ease;min-width:210px}
-.t.ok{background:#064e3b;color:#ecfdf5;border-left:3px solid #10b981}
-.t.err{background:#7f1d1d;color:#fef2f2;border-left:3px solid #ef4444}
-.t.info{background:#1e3a5f;color:#dbeafe;border-left:3px solid var(--accent)}
-@keyframes tin{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
-@keyframes tout{to{transform:translateX(110%);opacity:0}}
+/* ── HOW IT WORKS ── */
+.how-section{max-width:700px;margin:0 auto;padding:0 32px 72px}
+.sec-eyebrow{font-size:11px;font-weight:700;color:var(--sky);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.sec-heading{font-size:clamp(24px,3.5vw,34px);font-weight:800;color:var(--ink);letter-spacing:-.4px;margin-bottom:10px;line-height:1.18}
+.sec-sub{font-size:15px;color:var(--ink3);line-height:1.7;margin-bottom:40px}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;align-items:flex-start;gap:22px;padding:26px 0;border-bottom:1px solid var(--border)}
+.step:first-child{padding-top:0}.step:last-child{border-bottom:none;padding-bottom:0}
+.step-num{width:38px;height:38px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--sky),var(--sky2));color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800;margin-top:2px;box-shadow:0 2px 10px rgba(21,83,212,.25)}
+.step-title{font-size:15.5px;font-weight:700;color:var(--ink);margin-bottom:5px;letter-spacing:-.2px}
+.step-desc{font-size:14px;color:var(--ink3);line-height:1.65}
+.step-tag{display:inline-block;margin-top:9px;font-size:11px;font-weight:600;padding:3px 11px;border-radius:20px;background:var(--sky-soft);color:var(--sky)}
 
-/* receipt (printable) */
-.receipt-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:900}
-.receipt-overlay.show{display:flex}
-.receipt-modal{background:#fff;border-radius:12px;width:580px;max-width:95vw;max-height:92vh;overflow-y:auto}
-#receiptContent{padding:32px;font-family:Arial,sans-serif;color:#0f172a}
-.receipt-header{text-align:center;margin-bottom:20px;border-bottom:2px solid #1e293b;padding-bottom:14px}
-.receipt-school-name{font-size:18px;font-weight:700}
-.receipt-school-sub{font-size:11px;color:#64748b;margin-top:2px}
-.receipt-title-label{font-size:13px;font-weight:700;color:#1e293b;margin-top:8px;letter-spacing:2px;text-transform:uppercase}
-.receipt-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px;font-size:12px}
-.receipt-meta .rl{color:#64748b}.receipt-meta .rv{font-weight:600;color:#0f172a}
-.receipt-table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:12px}
-.receipt-table th{background:#1e293b;color:#fff;padding:7px 10px;text-align:left}
-.receipt-table td{padding:7px 10px;border-bottom:1px solid #f1f5f9;color:#334155}
-.receipt-table tr.total-row td{font-weight:700;background:#f8fafc}
-.receipt-table tr.balance-row td{color:#dc2626;font-weight:700}
-.receipt-footer{text-align:center;font-size:10px;color:#94a3b8;border-top:1px dashed #e2e8f0;padding-top:14px;margin-top:14px}
-.receipt-stamp{display:inline-block;border:2px solid #16a34a;color:#16a34a;padding:5px 18px;border-radius:5px;font-weight:700;font-size:12px;transform:rotate(-5deg);margin-top:10px}
-.receipt-actions{padding:14px 32px 20px;display:flex;gap:10px;border-top:1px solid #f1f5f9}
-.receipt-btn{padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:none}
-.receipt-btn-print{background:#1e293b;color:#fff}
-.receipt-btn-close{background:#f1f5f9;color:#475569}
-@media print{
-  body *{visibility:hidden !important}
-  #receiptContent,#receiptContent *{visibility:visible !important}
-  #receiptContent{position:fixed !important;left:0;top:0;width:100%;padding:20mm;font-size:11pt}
+/* ── FEATURES ── */
+.feat-section{background:var(--ink);padding:80px 32px}
+.feat-inner{max-width:940px;margin:0 auto}
+.feat-section .sec-eyebrow{color:rgba(255,255,255,.35)}
+.feat-section .sec-heading{color:#fff}
+.feat-section .sec-sub{color:rgba(255,255,255,.4);margin-bottom:40px}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:var(--r);overflow:hidden}
+.feat-card{padding:30px 26px;background:var(--ink);transition:background .18s;position:relative;overflow:hidden}
+.feat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--sky),rgba(21,83,212,0));opacity:0;transition:opacity .2s}
+.feat-card:hover{background:#111c30}
+.feat-card:hover::after{opacity:1}
+.feat-ico{font-size:22px;margin-bottom:14px;display:block}
+.feat-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:8px;letter-spacing:-.2px}
+.feat-body{font-size:13.5px;color:rgba(255,255,255,.45);line-height:1.65}
+.feat-tag{display:inline-block;margin-top:14px;font-size:10.5px;font-weight:600;padding:2px 10px;border-radius:20px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.1)}
+
+/* ── CTA ── */
+.cta-section{max-width:720px;margin:0 auto;padding:80px 32px;text-align:center}
+.cta-tag{display:inline-flex;align-items:center;gap:7px;background:var(--gold-bg);border:1px solid var(--gold-bd);color:var(--gold);font-size:12px;font-weight:600;padding:4px 14px;border-radius:20px;margin-bottom:24px}
+.cta-heading{font-size:clamp(26px,4vw,40px);font-weight:800;color:var(--ink);letter-spacing:-.5px;margin-bottom:12px;line-height:1.12}
+.cta-heading i{font-family:'Libre Baskerville',serif;font-style:italic;font-weight:400;color:var(--sky)}
+.cta-sub{font-size:15px;color:var(--ink3);margin-bottom:40px;line-height:1.7;max-width:480px;margin-left:auto;margin-right:auto}
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+.role-card{background:var(--card);border:1.5px solid var(--border2);border-radius:var(--r);padding:28px 24px;text-align:left;text-decoration:none;transition:all .18s;display:block;position:relative;overflow:hidden}
+.role-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2.5px;background:linear-gradient(90deg,var(--sky),var(--sky2));transform:scaleX(0);transition:transform .22s;transform-origin:left}
+.role-card:hover{border-color:var(--sky);box-shadow:var(--sh3);transform:translateY(-3px)}
+.role-card:hover::before{transform:scaleX(1)}
+.role-card.teacher::before{background:linear-gradient(90deg,var(--green),var(--green-glow))}
+.role-card.teacher:hover{border-color:var(--green);box-shadow:0 0 0 1.5px var(--green),0 8px 32px rgba(4,120,87,.15)}
+.rc-icon{font-size:26px;margin-bottom:16px}
+.rc-title{font-size:15.5px;font-weight:800;color:var(--ink);margin-bottom:7px;letter-spacing:-.2px}
+.rc-desc{font-size:13px;color:var(--ink3);line-height:1.6;margin-bottom:18px}
+.rc-arrow{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--sky)}
+.role-card.teacher .rc-arrow{color:var(--green)}
+.cta-note{font-size:13.5px;color:var(--ink3)}
+.cta-note a{color:var(--sky);font-weight:600;text-decoration:none}
+.cta-note a:hover{text-decoration:underline}
+/* ── MARKETER BANNER ── */
+.mkt-banner{max-width:960px;margin:0 auto;padding:0 32px 72px}
+.mkt-card{
+  background:linear-gradient(135deg,#0b1427,#152a52 60%,#1553d4);
+  border-radius:var(--r);padding:36px 40px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;
+}
+.mkt-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 70% at 85% 20%,rgba(196,127,10,.22),transparent 60%);pointer-events:none}
+.mkt-left{position:relative;z-index:1;max-width:520px}
+.mkt-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(196,127,10,.16);border:1px solid rgba(196,127,10,.4);color:#fbbf24;font-size:12px;font-weight:700;padding:4px 14px;border-radius:20px;margin-bottom:16px}
+.mkt-title{font-size:clamp(20px,3vw,28px);font-weight:800;color:#fff;letter-spacing:-.4px;line-height:1.2;margin-bottom:10px}
+.mkt-desc{font-size:14px;color:rgba(255,255,255,.55);line-height:1.7}
+.mkt-rates{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.mkt-rate-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:5px 14px;font-size:12px;color:rgba(255,255,255,.7)}
+.mkt-rate-chip b{color:#fff}
+.mkt-right{position:relative;z-index:1;flex-shrink:0}
+.mkt-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 30px;border-radius:var(--r2);background:linear-gradient(135deg,#c47f0a,#f59e0b);color:#0b1427;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 20px rgba(196,127,10,.35);transition:all .16s;white-space:nowrap}
+.mkt-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(196,127,10,.45)}
+@media(max-width:640px){
+  .mkt-banner{padding:0 20px 52px}
+  .mkt-card{padding:28px 24px;flex-direction:column;text-align:center}
+  .mkt-left{max-width:none}
+  .mkt-rates{justify-content:center}
 }
 
-/* mobile */
-.mobile-menu-btn{display:none;align-items:center;justify-content:center;width:34px;height:34px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;font-size:16px;flex-shrink:0}
-#sidebarBackdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:290}
-#sidebarBackdrop.show{display:block}
-@media (max-width:860px){
-  #sidebar{transform:translateX(-100%);transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.35)}
-  #sidebar.open{transform:translateX(0)}
-  #main{margin-left:0;width:100%}
-  .mobile-menu-btn{display:inline-flex}
-  #topbar{padding:0 14px;gap:8px}
-  .outer{padding:14px}
-  .topbar-school{display:none}
+/* ── APP DOWNLOAD BANNER ── */
+.app-banner{max-width:960px;margin:0 auto;padding:0 32px 72px}
+.app-card{
+  background:linear-gradient(135deg,#052e19,#0a3d24 55%,#047857);
+  border-radius:var(--r);padding:36px 40px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;
 }
-@media (max-width:640px){
-  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
-  .stat-card{padding:11px 12px}
-  .stat-val{font-size:20px}
-  .tabbar{overflow-x:auto}
-  .modal{max-width:94vw}
+.app-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 70% at 15% 20%,rgba(16,185,129,.28),transparent 60%);pointer-events:none}
+.app-left{position:relative;z-index:1;max-width:540px}
+.app-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.4);color:#6ee7b7;font-size:12px;font-weight:700;padding:4px 14px;border-radius:20px;margin-bottom:16px}
+.app-title{font-size:clamp(20px,3vw,28px);font-weight:800;color:#fff;letter-spacing:-.4px;line-height:1.2;margin-bottom:10px}
+.app-desc{font-size:14px;color:rgba(255,255,255,.6);line-height:1.7}
+.app-meta{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.app-meta-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:5px 14px;font-size:12px;color:rgba(255,255,255,.75)}
+.app-meta-chip b{color:#fff}
+.app-right{position:relative;z-index:1;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.app-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 30px;border-radius:var(--r2);background:linear-gradient(135deg,#10b981,#047857);color:#fff;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 20px rgba(16,185,129,.35);transition:all .16s;white-space:nowrap}
+.app-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(16,185,129,.45)}
+.app-note{font-size:11.5px;color:rgba(255,255,255,.4)}
+@media(max-width:640px){
+  .app-banner{padding:0 20px 52px}
+  .app-card{padding:28px 24px;flex-direction:column;text-align:center}
+  .app-left{max-width:none}
+  .app-meta{justify-content:center}
+  .app-right{align-items:center;width:100%}
 }
 
-#screenLoad{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:900}
-#screenLoad .spin{width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .65s linear infinite}
-#screenLoad p{font-size:12px;color:var(--text3);font-weight:600;letter-spacing:.3px}
-@keyframes sp{to{transform:rotate(360deg)}}
-.spin-sm{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .6s linear infinite;display:inline-block}
-#screenDash{display:none}
-#screenDash.show{display:block;width:100%}
+/* ── DEMO BAND ── */
+.demo-band{background:#0d1117;padding:72px 24px;text-align:center;position:relative;overflow:hidden}
+.demo-band::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 70% at 50% 50%,rgba(21,83,212,.12) 0%,transparent 65%);pointer-events:none}
+.demo-band-inner{max-width:640px;margin:0 auto;position:relative;z-index:1}
+.demo-band-eyebrow{font-size:11px;font-weight:700;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:16px}
+.demo-band-h{font-family:'Libre Baskerville',serif;font-size:clamp(25px,4vw,38px);font-weight:700;color:#fff;line-height:1.18;margin-bottom:14px}
+.demo-band-h i{font-style:italic;color:#fbbf24}
+.demo-band-p{font-size:15px;color:rgba(255,255,255,.42);line-height:1.75;margin-bottom:32px;max-width:440px;margin-left:auto;margin-right:auto}
+.demo-pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+.demo-pill{padding:5px 14px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:12px;color:rgba(255,255,255,.55)}
+.demo-btns{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.demo-btn-main{display:inline-flex;align-items:center;gap:8px;padding:13px 30px;border-radius:var(--r2);background:#10b981;color:#fff;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 18px rgba(16,185,129,.35);transition:all .16s}
+.demo-btn-main:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(16,185,129,.45)}
+.demo-btn-reg{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:var(--r2);border:1.5px solid rgba(255,255,255,.2);color:rgba(255,255,255,.72);font-size:14px;font-weight:700;text-decoration:none;transition:all .15s}
+.demo-btn-reg:hover{border-color:rgba(255,255,255,.36);background:rgba(255,255,255,.07)}
+.demo-note{font-size:12px;color:rgba(255,255,255,.24)}
+.demo-note a{color:#fbbf24;font-weight:700;text-decoration:none}
+
+/* ── FOOTER ── */
+footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
+.foot-inner{max-width:1000px;margin:0 auto}
+.foot-top{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.07)}
+.foot-logo-row{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.foot-logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--sky),var(--sky2));display:grid;place-items:center;font-size:16px;flex-shrink:0;box-shadow:0 2px 8px rgba(21,83,212,.3)}
+.foot-name{font-size:14px;font-weight:800;color:#fff;line-height:1.2}
+.foot-tagline{font-size:10px;color:rgba(255,255,255,.3);font-weight:500}
+.foot-about{font-size:13px;color:rgba(255,255,255,.38);line-height:1.7;margin-bottom:20px}
+.foot-contacts{display:flex;flex-direction:column;gap:8px}
+.foot-contact-item{display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(255,255,255,.42);text-decoration:none;transition:color .14s}
+.foot-contact-item:hover{color:rgba(255,255,255,.85)}
+.foot-contact-item span{font-size:14px;width:18px;text-align:center}
+.foot-col-title{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.22);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+.foot-col-links{display:flex;flex-direction:column;gap:9px}
+.foot-col-link{font-size:13px;color:rgba(255,255,255,.42);text-decoration:none;transition:color .14s;display:flex;align-items:center;gap:8px}
+.foot-col-link:hover{color:rgba(255,255,255,.9)}
+.foot-col-link-ico{font-size:12px;opacity:.55;flex-shrink:0}
+.foot-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:22px}
+.foot-copy{font-size:12px;color:rgba(255,255,255,.22)}
+.foot-copy a{color:rgba(255,255,255,.38);text-decoration:none;transition:color .14s}
+.foot-copy a:hover{color:rgba(255,255,255,.75)}
+.foot-bottom-links{display:flex;align-items:center;gap:4px}
+.foot-bottom-link{font-size:12px;color:rgba(255,255,255,.28);text-decoration:none;padding:4px 8px;border-radius:4px;transition:all .14s}
+.foot-bottom-link:hover{color:rgba(255,255,255,.75);background:rgba(255,255,255,.06)}
+.foot-bottom-sep{color:rgba(255,255,255,.12);font-size:11px}
+
+/* ── WA FAB ── */
+.wa-fab{position:fixed;bottom:24px;right:24px;z-index:300;width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;font-size:22px;text-decoration:none;box-shadow:0 4px 18px rgba(37,211,102,.45);transition:all .16s}
+.wa-fab:hover{transform:scale(1.1);box-shadow:0 8px 28px rgba(37,211,102,.55)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero-tag{animation:fadeUp .5s .05s both}
+.hero-sub{animation:fadeUp .5s .15s both}
+.hero-actions{animation:fadeUp .5s .22s both}
+.stats-strip{animation:fadeUp .5s .3s both}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .foot-top{grid-template-columns:1fr 1fr;gap:28px}
+  .foot-brand-col{grid-column:1/-1}
+}
+@media(max-width:640px){
+  nav{padding:0 20px}
+  .nav-center,.nav-dropdown{display:none}
+  .nav-menu-btn{display:flex}
+  .hero,.how-section,.cta-section{padding-left:20px;padding-right:20px}
+  .dash-wrap{padding:0 16px}
+  .role-cards{grid-template-columns:1fr}
+  .stat{padding:13px 18px}.stat-val{font-size:18px}
+  footer{padding:40px 20px 24px}
+  .foot-top{grid-template-columns:1fr 1fr;gap:24px}
+  .foot-brand-col{grid-column:1/-1}
+  .foot-bottom{flex-direction:column;align-items:flex-start;gap:8px}
+  .sdiv{padding-left:20px;padding-right:20px}
+  .feat-section{padding:56px 20px}
+  .ann-banner{padding:10px 20px}
+}
+@media(max-width:420px){.foot-top{grid-template-columns:1fr}}
+
+/* ── TESTIMONIALS ── */
+.testi-section{padding:80px 32px;background:var(--page)}
+.testi-inner{max-width:960px;margin:0 auto}
+.testi-header{text-align:center;margin-bottom:48px}
+
+/* Write review form */
+.review-form-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:28px;box-shadow:var(--sh2);margin-bottom:44px;position:relative;overflow:hidden}
+.review-form-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--sky2))}
+.review-form-title{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.star-picker{display:flex;gap:6px;margin-bottom:16px}
+.star-btn{font-size:26px;cursor:pointer;background:none;border:none;padding:0;transition:transform .15s;line-height:1;opacity:.3;filter:grayscale(1)}
+.star-btn.lit{opacity:1;filter:none}
+.star-btn:hover{transform:scale(1.2)}
+.review-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.review-input{padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:'Outfit',sans-serif;font-size:13.5px;color:var(--ink);background:var(--card);outline:none;transition:border-color .15s;width:100%}
+.review-input:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(21,83,212,.08)}
+.review-textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:'Outfit',sans-serif;font-size:13.5px;color:var(--ink);background:var(--card);outline:none;resize:vertical;min-height:90px;transition:border-color .15s;display:block;margin-bottom:14px}
+.review-textarea:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(21,83,212,.08)}
+.review-submit{display:inline-flex;align-items:center;gap:7px;padding:10px 24px;border-radius:var(--r2);background:linear-gradient(135deg,var(--sky),var(--sky2));color:#fff;font-size:13.5px;font-weight:700;border:none;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s;box-shadow:0 2px 10px rgba(21,83,212,.25)}
+.review-submit:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(21,83,212,.35)}
+.review-submit:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.review-note{font-size:11.5px;color:var(--ink3);margin-top:10px}
+
+/* Summary bar */
+.testi-summary{display:flex;align-items:center;gap:28px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px 24px;box-shadow:var(--sh);margin-bottom:28px;flex-wrap:wrap;gap:20px}
+.testi-avg-big{font-family:'Libre Baskerville',serif;font-size:52px;font-weight:700;color:var(--ink);line-height:1}
+.testi-stars-row{display:flex;gap:3px;font-size:20px;margin:4px 0}
+.testi-count{font-size:12px;color:var(--ink3)}
+.testi-bars{flex:1;min-width:200px;display:flex;flex-direction:column;gap:5px}
+.testi-bar-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.testi-bar-lbl{width:28px;color:var(--ink2);font-weight:600;text-align:right;flex-shrink:0}
+.testi-bar-track{flex:1;height:8px;background:var(--card2);border-radius:4px;overflow:hidden}
+.testi-bar-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:4px;transition:width .5s ease}
+.testi-bar-cnt{width:24px;font-size:11px;color:var(--ink3)}
+
+/* Cards */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:28px}
+.testi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:10px}
+.testi-card:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.testi-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.testi-card-stars{font-size:14px;line-height:1}
+.testi-card-date{font-size:10.5px;color:var(--ink3)}
+.testi-card-text{font-size:13.5px;color:var(--ink2);line-height:1.7;flex:1}
+.testi-card-footer{display:flex;align-items:center;gap:10px}
+.testi-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--sky2));display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800;flex-shrink:0}
+.testi-author{font-size:12.5px;font-weight:700;color:var(--ink)}
+.testi-role{font-size:11px;color:var(--ink3)}
+.testi-verified{font-size:10.5px;color:var(--green);font-weight:600;background:var(--green-bg);padding:2px 8px;border-radius:20px;border:1px solid var(--green-bd)}
+
+.testi-load-more{display:flex;justify-content:center;margin-top:8px}
+.testi-load-btn{padding:9px 24px;border-radius:var(--r2);border:1.5px solid var(--border2);background:var(--card);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s}
+.testi-load-btn:hover{border-color:var(--sky);color:var(--sky)}
+
+.testi-empty{text-align:center;padding:40px;color:var(--ink3);font-size:14px}
+.testi-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#0b1427;color:#fff;padding:11px 22px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;display:none;animation:annToastIn .3s ease;white-space:nowrap}
+.testi-toast.show{display:block}
+
+@media(max-width:640px){
+  .review-inputs{grid-template-columns:1fr}
+  .testi-section{padding:52px 20px}
+  .testi-avg-big{font-size:40px}
+  .testi-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 
-<div id="tc"></div>
+<!-- ══ NAV ══ -->
+<nav id="mainNav">
+  <a class="nav-brand" href="/">
+    <div class="nav-icon">📊</div>
+    <div>
+      <div class="nav-name">CBE Mark Sheet</div>
+      <div class="nav-tagline">Kenya CBC · Grades 1–12</div>
+    </div>
+  </a>
 
-<div id="screenLoad"><div class="spin"></div><p>LOADING FINANCE…</p></div>
+  <div class="nav-center">
+    <a class="nav-link" href="#how">How it works</a>
+    <a class="nav-link demo" href="/demo">▶ Try Demo</a>
+    <a class="nav-link" href="#features">Features</a>
+    <a class="nav-link" href="#reviews">Reviews</a>
+    <div class="nav-dropdown" id="moreDropdown">
+      <button class="nav-dropdown-toggle" onclick="toggleDropdown('moreDropdown')">
+        More
+        <svg viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="nav-dropdown-menu">
+        <a class="nav-dropdown-item" href="/about"><span class="nav-dropdown-item-ico">🏫</span>About Us</a>
+        <a class="nav-dropdown-item" href="/marketer"><span class="nav-dropdown-item-ico">🎯</span>Become a Marketer</a>
+        <a class="nav-dropdown-item app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="nav-dropdown-item-ico">📲</span>Download Android App</a>
+<div class="nav-dropdown-sep"></div>
+        <a class="nav-dropdown-item" href="/contact"><span class="nav-dropdown-item-ico">💬</span>Contact</a>
+        <div class="nav-dropdown-sep"></div>
+        <a class="nav-dropdown-item" href="/terms"><span class="nav-dropdown-item-ico">📄</span>Terms of Service</a>
+        <a class="nav-dropdown-item" href="/terms#privacy"><span class="nav-dropdown-item-ico">🔒</span>Privacy Policy</a>
+        <a class="nav-dropdown-item" href="/terms#cookies"><span class="nav-dropdown-item-ico">🍪</span>Cookie Policy</a>
+      </div>
+    </div>
+  </div>
 
-<div id="screenDash">
-  <aside id="sidebar">
-    <div class="sb-logo">
-      <div class="sb-logo-icon" id="sbLogoIcon">💰</div>
+  <div class="nav-right">
+    <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotifDrawer()" title="Notifications" aria-label="Open notifications">
+      🔔<span class="notif-badge" id="notifBadge">0</span>
+    </button>
+    <a class="nav-btn" href="/registration">Get Started</a>
+    <button class="nav-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══ MOBILE NAV ══ -->
+<div class="mobile-nav" id="mobileNav">
+  <a class="mobile-nav-link" href="#how"><span class="mobile-nav-link-ico">ℹ️</span>How it works</a>
+  <a class="mobile-nav-link" href="#features"><span class="mobile-nav-link-ico">⚡</span>Features</a>
+  <a class="mobile-nav-link" href="/demo"><span class="mobile-nav-link-ico">▶</span>Try Demo</a>
+  <div class="mobile-nav-sep"></div>
+  <a class="mobile-nav-link app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="mobile-nav-link-ico">📲</span>Download Android App</a>
+  <a class="mobile-nav-link" href="/marketer"><span class="mobile-nav-link-ico">🎯</span>Become a Marketer</a>
+<div class="mobile-nav-sep"></div>
+  <a class="mobile-nav-link" href="/about"><span class="mobile-nav-link-ico">🏫</span>About Us</a>
+
+  <a class="mobile-nav-link" href="/contact"><span class="mobile-nav-link-ico">💬</span>Contact</a>
+  <a class="mobile-nav-link" href="/terms"><span class="mobile-nav-link-ico">📄</span>Terms &amp; Privacy</a>
+  <div class="mobile-nav-sep"></div>
+  <a class="mobile-nav-link" href="/login"><span class="mobile-nav-link-ico">🔑</span>Teacher Sign In</a>
+  <a class="mobile-nav-btn" href="/registration">Register Your School →</a>
+</div>
+
+<!-- ══ BANNERS ══ -->
+<div id="ann-banner-zone"></div>
+
+<!-- ══ HERO ══ -->
+<div class="hero-wrap">
+  <div class="hero">
+    <div class="hero-tag"><div class="hero-tag-dot"></div>Built for Kenya CBC · Grades 1–12</div>
+    <h1>Mark sheets that<br>work the <i>smart way</i></h1>
+    <p class="hero-sub">Digital CBC mark entry, automatic level calculation, class analysis and print-ready reports — for every teacher and admin in your school.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="/registration">Register Your School →</a>
+      <a class="btn-outline" href="/login">Teacher Sign In</a>
+      <a class="btn-demo" href="/demo">▶ Try Live Demo</a>
+      <a class="btn-app app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk">📲 Download App</a>
+    </div>
+    <div class="stats-strip">
+      <div class="stat"><div class="stat-val">12</div><div class="stat-lbl">CBC Grades</div></div>
+      <div class="stat"><div class="stat-val">EE–BE</div><div class="stat-lbl">Auto Levels</div></div>
+      <div class="stat"><div class="stat-val">&lt;1s</div><div class="stat-lbl">Report Time</div></div>
+      <div class="stat"><div class="stat-val">100%</div><div class="stat-lbl">Cloud-Based</div></div>
+    </div>
+  </div>
+  <!-- DASHBOARD MOCK inside hero wrap so it overlaps correctly -->
+  <div class="dash-wrap">
+    <div class="dash-frame">
+      <div class="dash-topbar">
+        <div class="dash-dot r"></div><div class="dash-dot y"></div><div class="dash-dot g"></div>
+        <div class="dash-url">bett.website · Grade 8 North · Term 2 2026</div>
+      </div>
+      <div class="dash-body">
+        <div class="mock-header">
+          <div><div class="mock-school">Embu Primary &amp; Junior School</div><div class="mock-class">Grade 8 · North Stream · Term 2, 2026</div></div>
+          <span class="mock-badge">✅ 4 Saved</span>
+        </div>
+        <div class="mock-table-wrap">
+          <table class="mock-table">
+            <thead><tr><th>#&nbsp; Student</th><th>English</th><th>Kiswahili</th><th>Maths</th><th>Science</th><th>Avg %</th><th>Level</th><th>Save</th></tr></thead>
+            <tbody>
+              <tr><td>1&nbsp; Amina Wanjiku</td><td><span class="mk-inp">78</span></td><td><span class="mk-inp">82</span></td><td><span class="mk-inp">91</span></td><td><span class="mk-inp">85</span></td><td><strong>84.0</strong></td><td><span class="mk-lv ee">EE2</span></td><td><span class="mock-saved">✓</span></td></tr>
+              <tr><td>2&nbsp; Brian Otieno</td><td><span class="mk-inp">65</span></td><td><span class="mk-inp">70</span></td><td><span class="mk-inp">58</span></td><td><span class="mk-inp">72</span></td><td><strong>66.3</strong></td><td><span class="mk-lv me">ME1</span></td><td><span class="mock-saved">✓</span></td></tr>
+              <tr><td>3&nbsp; Cynthia Muthoni</td><td><span class="mk-inp f">74</span></td><td><span class="mk-inp" style="color:#ccc">—</span></td><td><span class="mk-inp" style="color:#ccc">—</span></td><td><span class="mk-inp" style="color:#ccc">—</span></td><td style="color:#9aaabb">—</td><td style="color:#9aaabb">—</td><td><button style="background:var(--sky);color:#fff;border:none;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:700;cursor:pointer">Save</button></td></tr>
+              <tr><td>4&nbsp; Daniel Kamau</td><td><span class="mk-inp">88</span></td><td><span class="mk-inp">79</span></td><td><span class="mk-inp">95</span></td><td><span class="mk-inp">90</span></td><td><strong>88.0</strong></td><td><span class="mk-lv ee">EE2</span></td><td><span class="mock-saved">✓</span></td></tr>
+              <tr><td>5&nbsp; Eva Cherono</td><td><span class="mk-inp">48</span></td><td><span class="mk-inp">52</span></td><td><span class="mk-inp">44</span></td><td><span class="mk-inp">50</span></td><td><strong>48.5</strong></td><td><span class="mk-lv ae">AE1</span></td><td><span class="mock-saved">✓</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mock-kpis">
+          <div class="mock-kpi"><div class="mock-kpi-val">5</div><div class="mock-kpi-lbl">Students</div></div>
+          <div class="mock-kpi"><div class="mock-kpi-val">71.7</div><div class="mock-kpi-lbl">Class Avg %</div></div>
+          <div class="mock-kpi"><div class="mock-kpi-val" style="color:var(--green)">2 EE</div><div class="mock-kpi-lbl">Exceeding</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SPACER for mock overlap -->
+<div style="height:56px;background:var(--page)"></div>
+
+<div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">How it works</div><div class="sdiv-line"></div></div>
+
+<!-- ══ HOW IT WORKS ══ -->
+<div class="how-section" id="how">
+  <div class="sec-eyebrow">Simple by design</div>
+  <div class="sec-heading">Up and running in minutes</div>
+  <p class="sec-sub">No training needed. No Excel formulas. No printing headaches. Just your school's data, always organised and one click from a beautiful report.</p>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div><div class="step-title">Register your school</div><div class="step-desc">The school admin creates an account, sets up the school name, county, principal details and uploads the school logo. Takes under 2 minutes. Pay with M-Pesa — no bank account required.</div><span class="step-tag">Admin · One-time setup</span></div></div>
+    <div class="step"><div class="step-num">2</div><div><div class="step-title">Add students and teachers</div><div class="step-desc">Admit students into grades and streams. Add teachers manually or share a registration link — each teacher is linked to their class automatically and requires admin approval before going live.</div><span class="step-tag">Admin · Per term</span></div></div>
+    <div class="step"><div class="step-num">3</div><div><div class="step-title">Teachers enter marks from any device</div><div class="step-desc">Teachers open the mark sheet on phone or computer, type scores and CBC levels calculate instantly — EE1 through BE2, fully automatic. Autosave protects every entry even when the connection drops mid-session.</div><span class="step-tag">Teachers · Every term</span></div></div>
+    <div class="step"><div class="step-num">4</div><div><div class="step-title">Print branded reports instantly</div><div class="step-desc">Admin opens Analysis, selects any class and prints individual student reports or a full class ranking — all carrying the school logo, name and motto automatically. No extra setup per term.</div><span class="step-tag">Admin · End of term</span></div></div>
+  </div>
+</div>
+
+<!-- ══ FEATURES ══ -->
+<div class="feat-section" id="features">
+  <div class="feat-inner">
+    <div class="sec-eyebrow">What you get</div>
+    <div class="sec-heading" style="color:#fff">Everything your school needs</div>
+    <p class="sec-sub">A complete CBC management platform — from student admission to end-of-term reports, all in one place.</p>
+    <div class="feat-grid">
+      <div class="feat-card"><span class="feat-ico">⚡</span><div class="feat-title">Instant CBC Level Calculation</div><div class="feat-body">Type a mark and EE, ME, AE, BE levels appear automatically. No formulas. No errors. The full 8-tier CBC grading scale is built in for all grades 1–9.</div><span class="feat-tag">Live calculation</span></div>
+      <div class="feat-card"><span class="feat-ico">🖨️</span><div class="feat-title">Branded Print Reports</div><div class="feat-body">School name, logo and motto appear on every report card and mark sheet. Set once in Settings — applied everywhere, every term, automatically.</div><span class="feat-tag">Auto branding</span></div>
+      <div class="feat-card"><span class="feat-ico">📈</span><div class="feat-title">Class Analysis Dashboard</div><div class="feat-body">Subject averages, level distribution charts, top performers and student rankings — generated instantly from saved marks. No extra work required.</div><span class="feat-tag">One-click analysis</span></div>
+      <div class="feat-card"><span class="feat-ico">☁️</span><div class="feat-title">Real-Time Cloud Sync</div><div class="feat-body">Marks saved by a teacher are immediately visible to the admin. No USB drives, no email files, no version conflicts between devices anywhere.</div><span class="feat-tag">Firebase powered</span></div>
+      <div class="feat-card"><span class="feat-ico">🔐</span><div class="feat-title">Role-Based Access</div><div class="feat-body">Teachers see only their class. Admins see everything. No teacher can access another class's data. Approval required before any account goes live.</div><span class="feat-tag">Secure by design</span></div>
+      <div class="feat-card"><span class="feat-ico">📱</span><div class="feat-title">Works on Any Device</div><div class="feat-body">Optimised for phones, tablets and laptops. Number pad keyboard on mobile. Autosave keeps data safe even when connection drops mid-entry.</div><span class="feat-tag">Mobile-first</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CTA ══ -->
+<div class="cta-section" id="register">
+  <div class="cta-tag">⭐ Get started today</div>
+  <div class="cta-heading">Ready to run your school<br><i>the smarter way?</i></div>
+  <p class="cta-sub">Create your account in under two minutes. Pay with M-Pesa. No credit card or bank account needed. Full access from day one.</p>
+  <div class="role-cards">
+    <a class="role-card admin" href="/registration">
+      <div class="rc-icon">⚙️</div><div class="rc-title">School Admin</div>
+      <div class="rc-desc">Register your school, manage teachers and students, view all results and generate reports across all grades and classes.</div>
+      <span class="rc-arrow">Register as Admin →</span>
+    </a>
+    <a class="role-card teacher" href="/login">
+      <div class="rc-icon">📊</div><div class="rc-title">Teacher</div>
+      <div class="rc-desc">To register, ask your school administrator for the registration link. Already registered? Sign in directly to your mark sheet.</div>
+      <span class="rc-arrow">Teacher Sign In →</span>
+    </a>
+  </div>
+  <div class="cta-note">Already have an account? <a href="/login">Sign in here →</a></div>
+</div>
+
+<!-- ══ DEMO BAND ══ -->
+<div class="demo-band">
+  <div class="demo-band-inner">
+    <div class="demo-band-eyebrow">No account · No setup · No login required</div>
+    <div class="demo-band-h">See it work before<br>you <i>register</i></div>
+    <p class="demo-band-p">Choose a grade (1–9) and stream, edit marks and watch CBC levels auto-calculate. Print a real report. All with demo data — no account needed.</p>
+    <div class="demo-pills">
+      <span class="demo-pill">✏️ Edit marks live</span>
+      <span class="demo-pill">📊 Choose grade &amp; stream</span>
+      <span class="demo-pill">📈 Auto class analysis</span>
+      <span class="demo-pill">🖨️ Print CBC report</span>
+    </div>
+    <div class="demo-btns">
+      <a class="demo-btn-main" href="/demo">▶ Launch Demo</a>
+      <a class="demo-btn-reg" href="/registration">Register School →</a>
+    </div>
+    <div class="demo-note">💡 To use with your real school data — <a href="/registration">register your school here</a></div>
+  </div>
+</div>
+<!-- ══ MARKETER BANNER ══ -->
+<div class="mkt-banner">
+  <div class="mkt-card">
+    <div class="mkt-left">
+      <div class="mkt-tag">🎯 Earn without running a school</div>
+      <div class="mkt-title">Refer schools, get paid in cash</div>
+      <p class="mkt-desc">Share your link with school admins you know. Every school that subscribes earns you a reward — no software, no school account, no catch.</p>
+      <div class="mkt-rates">
+        <span class="mkt-rate-chip">Monthly <b>KES 170</b></span>
+        <span class="mkt-rate-chip">Termly <b>KES 500</b></span>
+        <span class="mkt-rate-chip">Annual <b>KES 1,000</b></span>
+      </div>
+    </div>
+    <div class="mkt-right">
+      <a class="mkt-btn" href="/marketer">🎯 Join as a Marketer →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP DOWNLOAD BANNER ══ -->
+<div class="app-banner app-only-hide">
+  <div class="app-card">
+    <div class="app-left">
+      <div class="app-tag">📲 Android App · Free download</div>
+      <div class="app-title">Get the CBE Mark Sheet Android app</div>
+      <p class="app-desc">Prefer an app over the browser? Download the official CBE Mark Sheet Android app and enter marks, view analysis and print reports straight from your phone — no browser tab needed.</p>
+      <div class="app-meta">
+        <span class="app-meta-chip">Format <b>.APK</b></span>
+        <span class="app-meta-chip">Platform <b>Android</b></span>
+     
+      </div>
+    </div>
+    <div class="app-right">
+      <a class="app-btn" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk">⬇ Download app-release.apk</a>
+      <span class="app-note">You may need to allow "Install unknown apps" in Android settings.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TESTIMONIALS ══ -->
+<div class="testi-section" id="reviews">
+  <div class="testi-inner">
+    <div class="testi-header">
+      <div class="sec-eyebrow">Trusted by Kenyan schools</div>
+      <div class="sec-heading">What teachers &amp; admins say</div>
+      <p class="sec-sub">Real reviews from schools using CBE Mark Sheet System across Kenya.</p>
+    </div>
+
+    <!-- Write a review -->
+    <div class="review-form-wrap">
+      <div class="review-form-title">⭐ Share Your Experience</div>
+      <div class="star-picker" id="starPicker">
+        <button class="star-btn" data-val="1" onclick="setStar(1)" title="1 star">⭐</button>
+        <button class="star-btn" data-val="2" onclick="setStar(2)" title="2 stars">⭐</button>
+        <button class="star-btn" data-val="3" onclick="setStar(3)" title="3 stars">⭐</button>
+        <button class="star-btn" data-val="4" onclick="setStar(4)" title="4 stars">⭐</button>
+        <button class="star-btn" data-val="5" onclick="setStar(5)" title="5 stars">⭐</button>
+      </div>
+      <div class="review-inputs">
+        <input class="review-input" id="revName" placeholder="Your name (e.g. Jane Wanjiku)" maxlength="60">
+        <input class="review-input" id="revRole" placeholder="Your role (e.g. Grade 7 Teacher, Admin)" maxlength="60">
+      </div>
+      <textarea class="review-textarea" id="revText" placeholder="Tell us how CBE Mark Sheet has helped your school…" maxlength="400"></textarea>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <button class="review-submit" id="revSubmitBtn" onclick="submitReview()">📨 Post Review</button>
+        <div class="review-note">Reviews are public and visible to all visitors.</div>
+      </div>
+    </div>
+
+    <!-- Rating summary -->
+    <div class="testi-summary" id="testiSummary" style="display:none">
+      <div style="text-align:center">
+        <div class="testi-avg-big" id="avgScore">—</div>
+        <div class="testi-stars-row" id="avgStars">⭐⭐⭐⭐⭐</div>
+        <div class="testi-count" id="revCount">0 reviews</div>
+      </div>
+      <div class="testi-bars" id="ratingBars"></div>
+    </div>
+
+    <!-- Reviews grid -->
+    <div id="testiFilterNote" style="display:none;font-size:11.5px;color:var(--ink3);margin-bottom:12px;text-align:right">
+      Showing top-rated reviews &nbsp;·&nbsp; <span id="testiTotalCount"></span> total submitted
+    </div>
+    <div class="testi-grid" id="testiGrid">
+      <div class="testi-empty">⏳ Loading reviews…</div>
+    </div>
+    <div class="testi-load-more" id="loadMoreWrap" style="display:none">
+      <button class="testi-load-btn" onclick="loadMoreReviews()">Load more reviews ↓</button>
+    </div>
+  </div>
+</div>
+<div class="testi-toast" id="testiToast"></div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-top">
+      <div class="foot-brand-col">
+        <div class="foot-logo-row">
+          <div class="foot-logo">📊</div>
+          <div><div class="foot-name">CBE Mark Sheet System</div><div class="foot-tagline">Kenya CBC · Grades 1–12</div></div>
+        </div>
+        <p class="foot-about">Digital CBC mark sheet management for Kenya Primary &amp; Junior Schools. Built for teachers — fast, offline-ready and 100% cloud-synced.</p>
+        <div class="foot-contacts">
+          <a class="foot-contact-item" href="https://wa.me/254112190574" target="_blank" rel="noopener"><span>💬</span>+254 112 190574 (WhatsApp)</a>
+          <a class="foot-contact-item" href="mailto:support@bett.website"><span>✉️</span>support@bett.website</a>
+          <a class="foot-contact-item" href="https://bett.website" target="_blank" rel="noopener"><span>🌐</span>bett.website</a>
+        </div>
+      </div>
       <div>
-        <div class="sb-logo-text" id="sbSchoolName">CBE Finance</div>
-        <div class="sb-logo-sub">Fees · Accounts · Capitation</div>
+        <div class="foot-col-title">Product</div>
+        <div class="foot-col-links">
+          <a class="foot-col-link" href="/registration"><span class="foot-col-link-ico">⚙️</span>Register School</a>
+          <a class="foot-col-link" href="/login"><span class="foot-col-link-ico">🔑</span>Teacher Login</a>
+          <a class="foot-col-link" href="/admin"><span class="foot-col-link-ico">🛡️</span>Admin Panel</a>
+          <a class="foot-col-link" href="/demo"><span class="foot-col-link-ico">▶</span>Try Demo</a>
+          <a class="foot-col-link app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="foot-col-link-ico">📲</span>Download Android App</a>
+          <a class="foot-col-link" href="#features"><span class="foot-col-link-ico">⚡</span>Features</a>
+          <a class="foot-col-link" href="#how"><span class="foot-col-link-ico">ℹ️</span>How it Works</a>
+          <a class="foot-col-link" href="#reviews"><span class="foot-col-link-ico">⭐</span>Reviews</a>
+          <a class="foot-col-link" href="/marketer"><span class="foot-col-link-ico">🎯</span>Marketer Program</a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-col-title">Company</div>
+        <div class="foot-col-links">
+          <a class="foot-col-link" href="/about"><span class="foot-col-link-ico">🏫</span>About Us</a>
+          <a class="foot-col-link" href="/contact"><span class="foot-col-link-ico">💬</span>Contact Us</a>
+          <a class="foot-col-link" href="https://wa.me/254112190574?text=Hello%2C+I+am+interested+in+CBE+Mark+Sheet+System." target="_blank" rel="noopener"><span class="foot-col-link-ico">📞</span>WhatsApp Support</a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-col-title">Legal</div>
+        <div class="foot-col-links">
+          <a class="foot-col-link" href="/terms"><span class="foot-col-link-ico">📄</span>Terms of Service</a>
+          <a class="foot-col-link" href="/terms#privacy"><span class="foot-col-link-ico">🔒</span>Privacy Policy</a>
+          <a class="foot-col-link" href="/terms#cookies"><span class="foot-col-link-ico">🍪</span>Cookie Policy</a>
+          <a class="foot-col-link" href="/terms#tc-refund"><span class="foot-col-link-ico">💳</span>Refund Policy</a>
+        </div>
       </div>
     </div>
-    <div class="sb-admin-row">
-      <div class="sb-avatar" id="sbAvatarLetter">A</div>
-      <div class="sb-admin-name" id="sbAdminName">Admin</div>
-      <div class="sb-admin-badge">ADMIN</div>
+    <div class="foot-bottom">
+      <div class="foot-copy">© 2026 <a href="https://bett.website" target="_blank" rel="noopener">Bett KE Tech Ltd</a> · CBE Mark Sheet System · All rights reserved.</div>
+      <div class="foot-bottom-links">
+        <a class="foot-bottom-link" href="/terms">Terms</a>
+        <span class="foot-bottom-sep">·</span>
+        <a class="foot-bottom-link" href="/terms#privacy">Privacy</a>
+        <span class="foot-bottom-sep">·</span>
+        <a class="foot-bottom-link" href="/contact">Contact</a>
+        <span class="foot-bottom-sep">·</span>
+        <a class="foot-bottom-link" href="/about">About</a>
+      </div>
     </div>
-    <nav class="sb-nav">
-      <div class="sb-section-label">CBE System</div>
-      <a class="sb-item" href="admin.html"><span class="sb-item-icon">🏠</span><span class="sb-item-label">Dashboard</span></a>
-      <a class="sb-item" href="admin.html"><span class="sb-item-icon">👥</span><span class="sb-item-label">Teachers</span></a>
-      <a class="sb-item" href="admission.html"><span class="sb-item-icon">🎓</span><span class="sb-item-label">Admissions</span></a>
-      <a class="sb-item" href="marksheet.html"><span class="sb-item-icon">📊</span><span class="sb-item-label">Mark Sheet</span></a>
-      <a class="sb-item" href="analysis.html"><span class="sb-item-icon">📈</span><span class="sb-item-label">Analysis</span></a>
-
-      <div class="sb-divider"></div>
-      <div class="sb-section-label">Finance</div>
-      <button class="sb-item active" onclick="navTo('overview',this)"><span class="sb-item-icon">🧭</span><span class="sb-item-label">Overview</span></button>
-      <button class="sb-item" onclick="navTo('fees',this)"><span class="sb-item-icon">💵</span><span class="sb-item-label">Fee Structure</span></button>
-      <button class="sb-item" onclick="navTo('receipts',this)"><span class="sb-item-icon">🧾</span><span class="sb-item-label">Receipts &amp; Payments</span></button>
-      <button class="sb-item" onclick="navTo('accounts',this)"><span class="sb-item-icon">🏦</span><span class="sb-item-label">School Accounts</span></button>
-      <button class="sb-item" onclick="navTo('capitation',this)"><span class="sb-item-icon">🏛️</span><span class="sb-item-label">Capitation (Govt.)</span></button>
-
-      <div class="sb-divider"></div>
-      <div class="sb-section-label">Platform</div>
-      <a class="sb-item" href="/settings"><span class="sb-item-icon">⚙️</span><span class="sb-item-label">Settings</span></a>
-    </nav>
-    <div class="sb-footer"><button class="sb-logout" onclick="doLogout()">🚪 Sign Out</button></div>
-  </aside>
-
-  <div id="sidebarBackdrop" onclick="closeMobileMenu()"></div>
-
-  <div id="main">
-    <div id="topbar">
-      <button class="mobile-menu-btn" onclick="openMobileMenu()">☰</button>
-      <div class="topbar-title-wrap">
-        <span class="topbar-title" id="topbarTitle">Finance Overview</span>
-        <span class="topbar-school" id="topbarSchool"></span>
-      </div>
-      <div class="term-sel">
-        <select class="minp" id="fyYear" onchange="onPeriodChange()"><option>2025</option><option selected>2026</option><option>2027</option></select>
-        <select class="minp" id="fyTerm" onchange="onPeriodChange()"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
-      </div>
-      <button class="refresh-toggle" id="refreshStudentsBtn" onclick="manualRefreshStudents()" title="Re-fetch students from Admissions"><span id="refreshIcon">🔄</span> Refresh</button>
-      <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
-    </div>
-
-    <div class="outer">
-
-      <!-- ══════════ OVERVIEW ══════════ -->
-      <div class="page-view active" id="page-overview">
-        <div class="stats">
-          <div class="stat-card s-blue"><div class="stat-icon">📥</div><div class="stat-val" id="ovExpected">—</div><div class="stat-lbl">Fees Expected</div></div>
-          <div class="stat-card s-green"><div class="stat-icon">✅</div><div class="stat-val" id="ovCollected">—</div><div class="stat-lbl">Fees Collected</div></div>
-          <div class="stat-card s-red"><div class="stat-icon">⚠️</div><div class="stat-val" id="ovOutstanding">—</div><div class="stat-lbl">Outstanding</div></div>
-          <div class="stat-card s-purple"><div class="stat-icon">🏛️</div><div class="stat-val" id="ovCapitation">—</div><div class="stat-lbl">Capitation Received</div></div>
-          <div class="stat-card s-amber"><div class="stat-icon">🏦</div><div class="stat-val" id="ovAccounts">—</div><div class="stat-lbl">Total Account Funds</div></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">⚡ Quick Actions</div></div>
-          <div class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
-            <button class="btn btn-primary" style="height:44px" onclick="navToBtn('receipts')">🧾 Record a Payment</button>
-            <button class="btn btn-outline" style="height:44px" onclick="navToBtn('fees')">💵 Edit Fee Structure</button>
-            <button class="btn btn-outline" style="height:44px" onclick="navToBtn('accounts')">🏦 Manage Accounts</button>
-            <button class="btn btn-outline" style="height:44px" onclick="navToBtn('capitation')">🏛️ Record Capitation</button>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">📋 Collection by Grade</div><span class="rec-count" id="ovMeta"></span></div>
-          <div class="tbl-scroll"><table><thead><tr><th>Grade</th><th>Expected</th><th>Collected</th><th>Balance</th><th style="width:140px">Progress</th></tr></thead>
-          <tbody id="ovGradeTbody"><tr class="empty-row"><td colspan="5"><span class="spin-sm"></span></td></tr></tbody></table></div>
-        </div>
-      </div>
-
-      <!-- ══════════ FEE STRUCTURE ══════════ -->
-      <div class="page-view" id="page-fees">
-        <div class="panel">
-          <div class="panel-head">
-            <div class="panel-title">💵 Fee Structure — <span id="feesPeriodLabel"></span></div>
-            <button class="btn btn-success btn-sm" onclick="saveAllFeeStructure()">💾 Save All</button>
-          </div>
-          <div class="panel-body"><div id="feeStructureWrap"><div class="empty-row" style="padding:30px"><span class="spin-sm"></span> Loading grades…</div></div></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">📊 Student Balances</div></div>
-          <div class="toolbar">
-            <div class="search">🔍<input type="text" id="balSearch" placeholder="Search student or admission no…" oninput="renderBalances()"></div>
-            <select class="fsel" id="balFilterGrade" onchange="renderBalances()"><option value="">All grades</option></select>
-            <select class="fsel" id="balFilterStatus" onchange="renderBalances()"><option value="">All</option><option value="paid">Paid in full</option><option value="partial">Partial</option><option value="unpaid">Unpaid</option></select>
-            <span class="rec-count" id="balCount"></span>
-          </div>
-          <div class="tbl-scroll"><table><thead><tr><th>Student</th><th>Grade</th><th>Fee</th><th>Paid</th><th>Balance</th><th style="width:130px">Progress</th><th class="tc">Status</th><th class="tc">Actions</th></tr></thead>
-          <tbody id="balTbody"><tr class="empty-row"><td colspan="8"><span class="spin-sm"></span></td></tr></tbody></table></div>
-        </div>
-      </div>
-
-      <!-- ══════════ RECEIPTS & PAYMENTS ══════════ -->
-      <div class="page-view" id="page-receipts">
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">➕ Record Payment &amp; Generate Receipt</div></div>
-          <div class="panel-body">
-            <div class="form-grid">
-              <div class="form-group full ac-wrap">
-                <label class="fl">Search Student *</label>
-                <input class="minp" id="rSearch" placeholder="Type name or admission no…" autocomplete="off" oninput="rSearchStudents(this.value)">
-                <div class="ac-dropdown" id="rDropdown"></div>
-              </div>
-              <div class="form-group full" id="rSelectedBox" style="display:none">
-                <label class="fl">Selected Student</label>
-                <div style="padding:8px 12px;background:var(--alight);border:1px solid var(--accent);border-radius:7px;font-size:13px;font-weight:600;color:var(--accent)" id="rSelectedLabel"></div>
-              </div>
-              <div class="form-group"><label class="fl">Exam Fee (KES)</label><input class="minp" type="number" id="rExam" min="0" placeholder="0"></div>
-              <div class="form-group"><label class="fl">PTA Fee (KES)</label><input class="minp" type="number" id="rPta" min="0" placeholder="0"></div>
-              <div class="form-group"><label class="fl">Activity Fee (KES)</label><input class="minp" type="number" id="rActivity" min="0" placeholder="0"></div>
-              <div class="form-group"><label class="fl">Maintenance (KES)</label><input class="minp" type="number" id="rMaint" min="0" placeholder="0"></div>
-              <div class="form-group"><label class="fl">Other (KES)</label><input class="minp" type="number" id="rOther" min="0" placeholder="0"></div>
-              <div class="form-group"><label class="fl">Receipt Number</label><input class="minp" id="rReceiptNum" placeholder="Auto-generated"></div>
-              <div class="form-group"><label class="fl">Payment Mode</label><select class="minp" id="rMode"><option>Cash</option><option>M-Pesa</option><option>Bank Transfer</option><option>Cheque</option></select></div>
-              <div class="form-group full"><label class="fl">Remarks</label><input class="minp" id="rRemarks" placeholder="Optional note"></div>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-primary" onclick="recordPayment(false)">💾 Save Payment</button>
-              <button class="btn btn-success" onclick="recordPayment(true)">🖨️ Save &amp; Print Receipt</button>
-            </div>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">📋 Recent Payments</div></div>
-          <div class="toolbar">
-            <div class="search">🔍<input type="text" id="pSearch" placeholder="Search receipts…" oninput="renderPayments()"></div>
-            <span class="rec-count" id="pCount"></span>
-          </div>
-          <div class="tbl-scroll"><table><thead><tr><th>Receipt #</th><th>Student</th><th>Date</th><th>Amount</th><th>Mode</th><th class="tc">Actions</th></tr></thead>
-          <tbody id="pTbody"><tr class="empty-row"><td colspan="6"><span class="spin-sm"></span></td></tr></tbody></table></div>
-        </div>
-      </div>
-
-      <!-- ══════════ ACCOUNTS ══════════ -->
-      <div class="page-view" id="page-accounts">
-        <div class="stats" id="acctStatCards"></div>
-        <div class="tabbar">
-          <button class="tab-btn active" onclick="switchAcctTab('overview',this)">📊 Overview</button>
-          <button class="tab-btn" onclick="switchAcctTab('transfer',this)">🔄 Transfer</button>
-          <button class="tab-btn" onclick="switchAcctTab('deposit',this)">⬆️ Deposit / Debit</button>
-          <button class="tab-btn" onclick="switchAcctTab('ledger',this)">📋 Ledger</button>
-          <button class="tab-btn" onclick="switchAcctTab('setup',this)">⚙️ Setup</button>
-        </div>
-
-        <div class="tab-pane active" id="acct-overview">
-          <div class="panel"><div class="panel-head"><div class="panel-title">📋 Recent Transactions</div></div>
-          <div class="tbl-scroll"><table><thead><tr><th>Date</th><th>Account</th><th>Type</th><th>Amount</th><th>Description</th></tr></thead>
-          <tbody id="acctRecentTbody"><tr class="empty-row"><td colspan="5"><span class="spin-sm"></span></td></tr></tbody></table></div></div>
-        </div>
-
-        <div class="tab-pane" id="acct-transfer">
-          <div class="panel"><div class="panel-head"><div class="panel-title">🔄 Transfer Between Accounts</div></div>
-          <div class="panel-body">
-            <div class="form-grid">
-              <div class="form-group"><label class="fl">From Account</label><select class="minp" id="trFrom"></select></div>
-              <div class="form-group"><label class="fl">To Account</label><select class="minp" id="trTo"></select></div>
-              <div class="form-group"><label class="fl">Amount (KES)</label><input class="minp" type="number" id="trAmount" min="0"></div>
-              <div class="form-group"><label class="fl">Reference</label><input class="minp" id="trRef" placeholder="e.g. CHQ-001"></div>
-              <div class="form-group full"><label class="fl">Description</label><input class="minp" id="trDesc" placeholder="e.g. Infrastructure vote head transfer"></div>
-            </div>
-            <div class="btn-row"><button class="btn btn-primary" onclick="doTransfer()">🔄 Record Transfer</button></div>
-          </div></div>
-        </div>
-
-        <div class="tab-pane" id="acct-deposit">
-          <div class="panel"><div class="panel-head"><div class="panel-title">⬆️ Record Deposit / Debit</div></div>
-          <div class="panel-body">
-            <div class="form-grid">
-              <div class="form-group"><label class="fl">Account</label><select class="minp" id="depAcc"></select></div>
-              <div class="form-group"><label class="fl">Type</label><select class="minp" id="depType"><option value="credit">Credit (Money In)</option><option value="debit">Debit (Money Out)</option></select></div>
-              <div class="form-group"><label class="fl">Amount (KES)</label><input class="minp" type="number" id="depAmount" min="0"></div>
-              <div class="form-group"><label class="fl">Reference</label><input class="minp" id="depRef"></div>
-              <div class="form-group full"><label class="fl">Description</label><input class="minp" id="depDesc"></div>
-            </div>
-            <div class="btn-row"><button class="btn btn-primary" onclick="doDeposit()">💾 Save Transaction</button></div>
-          </div></div>
-        </div>
-
-        <div class="tab-pane" id="acct-ledger">
-          <div class="panel"><div class="panel-head">
-            <div class="panel-title">📋 Account Ledger</div>
-            <select class="fsel" id="ledgerAcc" onchange="loadLedger()"></select>
-          </div>
-          <div class="tbl-scroll"><table><thead><tr><th>Date</th><th>Description</th><th>Reference</th><th>Type</th><th>Credit</th><th>Debit</th><th>Balance</th></tr></thead>
-          <tbody id="ledgerTbody"><tr class="empty-row"><td colspan="7">Select an account.</td></tr></tbody></table></div></div>
-        </div>
-
-        <div class="tab-pane" id="acct-setup">
-          <div class="panel"><div class="panel-head"><div class="panel-title">⚙️ Account Setup</div></div>
-          <div class="panel-body" id="acctSetupList"></div></div>
-        </div>
-      </div>
-
-      <!-- ══════════ CAPITATION ══════════ -->
-      <div class="page-view" id="page-capitation">
-        <div class="stats" id="capStatCards"></div>
-        <div class="tabbar">
-          <button class="tab-btn active" onclick="switchCapTab('record',this)">➕ Record Grant</button>
-          <button class="tab-btn" onclick="switchCapTab('expenditure',this)">💸 Expenditure</button>
-          <button class="tab-btn" onclick="switchCapTab('history',this)">📋 History</button>
-        </div>
-
-        <div class="tab-pane active" id="cap-record">
-          <div class="panel"><div class="panel-head"><div class="panel-title">➕ Record Capitation Disbursement</div></div>
-          <div class="panel-body">
-            <div class="form-grid">
-              <div class="form-group"><label class="fl">Grant Type</label><select class="minp" id="capGrant" onchange="capUpdateRateHint()"><option value="FPE">FPE — Primary</option><option value="NESP">NESP — Junior Secondary</option><option value="ECDE">ECDE — Early Childhood</option><option value="SNE">SNE — Special Needs</option></select></div>
-              <div class="form-group"><label class="fl">Amount Per Pupil (KES)</label><input class="minp" type="number" id="capRate" min="0" oninput="capCalcAllocation()"></div>
-              <div class="form-group"><label class="fl">No. of Pupils (0 = auto)</label><input class="minp" type="number" id="capPupils" min="0" placeholder="Auto" oninput="capCalcAllocation()"></div>
-              <div class="form-group"><label class="fl">Date Received</label><input class="minp" type="date" id="capDate"></div>
-              <div class="form-group"><label class="fl">Cheque / EFT No.</label><input class="minp" id="capCheque"></div>
-              <div class="form-group full"><label class="fl">Remarks</label><input class="minp" id="capRemarks"></div>
-            </div>
-            <div id="capRateHint" style="display:none;background:var(--amber-bg);border:1px solid var(--amber);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:12px;color:var(--amber-tx)"></div>
-            <div id="capAllocBox" style="display:none;background:var(--green-bg);border:1px solid var(--green);border-radius:9px;padding:14px 16px;margin-bottom:14px">
-              <div style="font-size:11px;font-weight:700;color:var(--green-tx);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">📐 Vote Head Allocation</div>
-              <div id="capAllocRows"></div>
-              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;padding-top:8px;margin-top:4px;border-top:1px solid var(--green)"><span>Total</span><span class="num" id="capAllocTotal">KES 0</span></div>
-            </div>
-            <div class="btn-row"><button class="btn btn-primary" onclick="saveCapGrant()">💾 Save Grant</button></div>
-          </div></div>
-        </div>
-
-        <div class="tab-pane" id="cap-expenditure">
-          <div class="panel"><div class="panel-head">
-            <div class="panel-title">💸 Expenditure</div>
-            <select class="fsel" id="expGrantSel" onchange="loadExpenditure()"><option value="FPE">FPE</option><option value="NESP">NESP</option><option value="ECDE">ECDE</option><option value="SNE">SNE</option></select>
-          </div>
-          <div class="panel-body" style="padding-bottom:0" id="expAllocSummary"></div>
-          <div class="tbl-scroll"><table><thead><tr><th>Vote Head</th><th>Allocated</th><th>%</th><th>Spent</th><th>Balance</th><th style="width:130px">% Used</th></tr></thead>
-          <tbody id="expTbody"><tr class="empty-row"><td colspan="6">Select a grant above.</td></tr></tbody></table></div>
-          <div class="panel-body"><button class="btn btn-success" onclick="saveExpenditure()">💾 Save Expenditure</button></div></div>
-        </div>
-
-        <div class="tab-pane" id="cap-history">
-          <div class="panel"><div class="panel-head"><div class="panel-title">📋 Capitation History</div></div>
-          <div class="tbl-scroll"><table><thead><tr><th>Grant</th><th>Year</th><th>Term</th><th>Pupils</th><th>Rate</th><th>Received</th><th>Spent</th><th>Balance</th><th>Date</th><th class="tc">Action</th></tr></thead>
-          <tbody id="capHistTbody"><tr class="empty-row"><td colspan="10"><span class="spin-sm"></span></td></tr></tbody></table></div></div>
-        </div>
-      </div>
-
-    </div><!-- /outer -->
-  </div><!-- /main -->
-</div><!-- /screenDash -->
-
-<!-- PAY MODAL (from balances table) -->
-<div class="overlay" id="payModal">
-  <div class="modal">
-    <div class="modal-head"><div><div class="modal-title">💳 Record Payment</div><div style="font-size:12px;color:var(--text3)" id="payStudentLabel"></div></div><button class="modal-close" onclick="closePayModal()">✕</button></div>
-    <div class="modal-body">
-      <div class="fee-breakdown" id="payBreakdown"></div>
-      <div class="quick-fill"><span style="font-size:11px;color:var(--text3)">Quick fill:</span><button class="quick-btn" onclick="quickFill('full')">Full balance</button><button class="quick-btn" onclick="quickFill('half')">Half</button></div>
-      <div class="form-grid">
-        <div class="form-group"><label class="fl">Exam Fee</label><input class="minp" type="number" id="mpExam" value="0" oninput="updatePayTotal()"></div>
-        <div class="form-group"><label class="fl">PTA Fee</label><input class="minp" type="number" id="mpPta" value="0" oninput="updatePayTotal()"></div>
-        <div class="form-group"><label class="fl">Activity</label><input class="minp" type="number" id="mpActivity" value="0" oninput="updatePayTotal()"></div>
-        <div class="form-group"><label class="fl">Maintenance</label><input class="minp" type="number" id="mpMaint" value="0" oninput="updatePayTotal()"></div>
-        <div class="form-group"><label class="fl">Other</label><input class="minp" type="number" id="mpOther" value="0" oninput="updatePayTotal()"></div>
-        <div class="form-group"><label class="fl">Mode</label><select class="minp" id="mpMode"><option>Cash</option><option>M-Pesa</option><option>Bank Transfer</option><option>Cheque</option></select></div>
-      </div>
-      <div class="pay-total-bar"><span style="font-size:12px;font-weight:600;color:var(--green-tx)">Total being paid</span><span class="num" style="font-size:18px;font-weight:700;color:var(--green-tx)" id="mpTotalDisplay">KES 0</span></div>
-    </div>
-    <div class="modal-foot"><button class="btn btn-outline" onclick="closePayModal()">Cancel</button><button class="btn btn-success" onclick="submitModalPayment()">✔ Save Payment</button></div>
   </div>
+</footer>
+
+<!-- ══ WA FAB ══ -->
+<a class="wa-fab" href="https://wa.me/254112190574?text=Hello%2C+I+am+interested+in+CBE+Mark+Sheet+System+for+my+school." target="_blank" rel="noopener" title="Chat on WhatsApp">💬</a>
+
+<!-- ══ POPUP + TOAST + DRAWER ══ -->
+<div id="ann-popup-zone"><div class="ann-popup-box" id="ann-popup-box"></div></div>
+<div id="ann-toast-zone"></div>
+<div class="notif-overlay" id="notifOverlay" onclick="closeNotifDrawer()"></div>
+<div class="notif-drawer" id="notifDrawer">
+  <div class="notif-drawer-head">
+    <span class="notif-drawer-title">🔔 Notifications</span>
+    <div class="notif-drawer-actions">
+      <button class="notif-mark-all" onclick="markAllRead()">Mark all read</button>
+      <button class="notif-close-btn" onclick="closeNotifDrawer()">✕</button>
+    </div>
+  </div>
+  <div class="notif-drawer-body" id="notifDrawerBody">
+    <div class="notif-empty"><span class="notif-empty-ico">🔔</span>No notifications yet</div>
+  </div>
+  <div class="notif-drawer-foot"><span class="notif-foot-note">Notifications are stored on this device</span></div>
 </div>
 
-<!-- RECEIPT (printable) -->
-<div class="receipt-overlay" id="receiptOverlay">
-  <div class="receipt-modal">
-    <div id="receiptContent">
-      <div class="receipt-header">
-        <div class="receipt-school-name" id="rcSchoolName">SCHOOL NAME</div>
-        <div class="receipt-school-sub" id="rcSchoolSub"></div>
-        <div class="receipt-title-label">Official Fee Receipt</div>
-      </div>
-      <div class="receipt-meta" id="rcMeta"></div>
-      <table class="receipt-table"><thead><tr><th>Fee Item</th><th style="text-align:right">Required</th><th style="text-align:right">Paid</th></tr></thead><tbody id="rcRows"></tbody></table>
-      <div class="receipt-footer">This is a computer-generated receipt. No signature required.<div class="receipt-stamp">✓ PAID</div></div>
-    </div>
-    <div class="receipt-actions"><button class="receipt-btn receipt-btn-print" onclick="window.print()">🖨️ Print</button><button class="receipt-btn receipt-btn-close" onclick="el('receiptOverlay').classList.remove('show')">✕ Close</button></div>
-  </div>
-</div>
+<!-- ══ APP-WRAPPER DETECTION (Median / GoNative) ══ -->
+<script>
+(function(){
+  function hideAppStuff(){
+    document.body.classList.add('is-native-app');
+  }
+  // Check immediately — works if Median's user agent string is active
+  if(/median/i.test(navigator.userAgent) || typeof window.median !== 'undefined'){
+    hideAppStuff();
+  }
+  // Median's JS bridge can finish initialising slightly after page load —
+  // this event fires when it's ready, so we re-check then too.
+  window.addEventListener('median_library_ready', hideAppStuff);
+})();
+</script>
 
+<!-- ══ FIREBASE ══ -->
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <script>
-/* ══════════════════════════════════════════════════════════
-   THEME
-══════════════════════════════════════════════════════════ */
-function _applyTheme(mode){
-  if(mode==='dark') document.documentElement.setAttribute('data-theme','dark');
-  else document.documentElement.removeAttribute('data-theme');
-  const btn=document.getElementById('themeToggleBtn'); if(btn) btn.textContent = mode==='dark' ? '☀️' : '🌙';
-}
-function toggleTheme(){
-  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
-  const next = isDark ? 'light' : 'dark';
-  _applyTheme(next);
-  try{ localStorage.setItem('cbe_theme', next); }catch(_){}
-}
+const firebaseConfig={apiKey:"AIzaSyBDbpJNfAdmkZ-fAfGsiUYY0OWPWJ_e_IM",authDomain:"manuu-27475.firebaseapp.com",projectId:"manuu-27475",storageBucket:"manuu-27475.firebasestorage.app",messagingSenderId:"443796877180",appId:"1:443796877180:web:b89c9aae6fb106e0047ef9",measurementId:"G-E7G5H7FTSB"};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+
+// ── Nav scroll shadow ──
+window.addEventListener('scroll',()=>document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>20),{passive:true});
+
+// ── Dropdown ──
+function toggleDropdown(id){document.getElementById(id).classList.toggle('open');}
+document.addEventListener('click',function(e){document.querySelectorAll('.nav-dropdown.open').forEach(d=>{if(!d.contains(e.target))d.classList.remove('open');});});
+
+// ── Mobile menu ──
+function toggleMobileMenu(){document.getElementById('mobileNav').classList.toggle('open');}
+document.addEventListener('click',function(e){const btn=document.getElementById('mobileMenuBtn');const nav=document.getElementById('mobileNav');if(nav&&btn&&!nav.contains(e.target)&&!btn.contains(e.target))nav.classList.remove('open');});
+
+// ── Scroll reveal ──
+const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)';io.unobserve(e.target);}});},{threshold:0.08});
+document.querySelectorAll('.step,.feat-card,.role-card').forEach((el,i)=>{el.style.cssText+='opacity:0;transform:translateY(12px);transition:opacity .45s '+(i%3*80)+'ms ease,transform .45s '+(i%3*80)+'ms ease';io.observe(el);});
+
+// ── reCAPTCHA ──
+function onClick(e){e.preventDefault();grecaptcha.enterprise.ready(async()=>{await grecaptcha.enterprise.execute('6Ldd1q4sAAAAADga6Ediw118NWAhCHZSl-pmL2Pc',{action:'LOGIN'});});}
+
+// ── Announcements + Notifications ──
 (function(){
-  let saved=null; try{ saved=localStorage.getItem('cbe_theme'); }catch(_){}
-  if(!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) saved='dark';
-  _applyTheme(saved==='dark'?'dark':'light');
+  const COLL='announcements',DISMISSED_KEY='cbe_ann_dismissed',POPUP_KEY='cbe_ann_popup_shown',READ_KEY='cbe_notif_read';
+  const ICONS={info:'ℹ️',warning:'⚠️',success:'✅',alert:'🚨'};
+  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function timeAgo(date){if(!date)return'';const diff=Math.floor((Date.now()-date.getTime())/1000);if(diff<60)return'Just now';if(diff<3600)return Math.floor(diff/60)+'m ago';if(diff<86400)return Math.floor(diff/3600)+'h ago';return date.toLocaleDateString('en-KE',{day:'2-digit',month:'short'});}
+  function loadAnnouncements(){
+    if(typeof firebase==='undefined'||!firebase.apps.length)return;
+    const db=firebase.firestore();
+    const dismissed=JSON.parse(localStorage.getItem(DISMISSED_KEY)||'[]');
+    const shownPopup=JSON.parse(sessionStorage.getItem(POPUP_KEY)||'[]');
+    const readIds=JSON.parse(localStorage.getItem(READ_KEY)||'[]');
+    const now=new Date();
+    db.collection(COLL).where('active','==',true).orderBy('createdAt','desc').get()
+      .then(snap=>{
+        const docs=snap.docs.filter(doc=>{const d=doc.data();if(d.target&&d.target!=='all')return false;if(d.expiresAt&&d.expiresAt.toDate()<now)return false;return true;});
+        const banners=docs.filter(d=>d.data().type==='banner'&&!dismissed.includes(d.id));
+        const popups=docs.filter(d=>d.data().type==='popup'&&!shownPopup.includes(d.id));
+        const toasts=docs.filter(d=>d.data().type==='toast');
+        const notifs=docs.filter(d=>d.data().type==='notification');
+        renderBanners(banners,dismissed);
+        if(popups.length)renderPopup(popups[0],shownPopup);
+        renderToasts(toasts);
+        renderNotifications(notifs,readIds);
+      }).catch(e=>console.warn('CBE Announcements:',e));
+  }
+  function renderBanners(docs,dismissed){
+    const zone=document.getElementById('ann-banner-zone');if(!zone)return;zone.innerHTML='';
+    docs.forEach(doc=>{const d=doc.data();const el=document.createElement('div');el.className='ann-banner '+(d.style||'info');
+      el.innerHTML=`<span class="ann-banner-ico">${ICONS[d.style]||'ℹ️'}</span><div class="ann-banner-body"><div class="ann-banner-title">${esc(d.title)}</div>${d.message?`<div class="ann-banner-msg">${esc(d.message)}</div>`:''} ${d.link?`<a class="ann-banner-link" href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.linkText||'Read more →')}</a>`:''}</div><button class="ann-banner-close" aria-label="Dismiss">✕</button>`;
+      el.querySelector('.ann-banner-close').addEventListener('click',()=>{el.style.cssText+='transition:opacity .25s,max-height .3s,padding .3s;opacity:0;max-height:'+el.offsetHeight+'px';setTimeout(()=>{el.style.maxHeight='0';el.style.overflow='hidden';el.style.padding='0';},50);setTimeout(()=>el.remove(),360);const list=JSON.parse(localStorage.getItem(DISMISSED_KEY)||'[]');list.push(doc.id);localStorage.setItem(DISMISSED_KEY,JSON.stringify(list));});
+      zone.appendChild(el);});
+  }
+  function renderPopup(doc,shownList){
+    const zone=document.getElementById('ann-popup-zone');const box=document.getElementById('ann-popup-box');if(!zone||!box)return;
+    const d=doc.data();box.innerHTML=`<div class="ann-popup-badge ${d.style||'info'}">${(d.style||'INFO').toUpperCase()}</div><div class="ann-popup-title">${esc(d.title)}</div>${d.message?`<div class="ann-popup-msg">${esc(d.message)}</div>`:''}<div class="ann-popup-actions">${d.link?`<a class="ann-popup-link-btn ${d.style||'info'}" href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.linkText||'Read more →')}</a>`:''}<button class="ann-popup-dismiss">Dismiss</button></div>`;
+    zone.classList.add('open');
+    function dismiss(){zone.style.opacity='0';zone.style.transition='opacity .2s';setTimeout(()=>{zone.classList.remove('open');zone.style.opacity='';zone.style.transition='';},200);sessionStorage.setItem(POPUP_KEY,JSON.stringify([...shownList,doc.id]));}
+    box.querySelector('.ann-popup-dismiss').addEventListener('click',dismiss);zone.addEventListener('click',e=>{if(e.target===zone)dismiss();});document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();},{once:true});
+  }
+  function renderToasts(docs){
+    const zone=document.getElementById('ann-toast-zone');if(!zone)return;
+    docs.forEach((doc,idx)=>{setTimeout(()=>{const d=doc.data();const el=document.createElement('div');el.className='ann-toast';el.innerHTML=`<span class="ann-toast-dot ${d.style||'info'}"></span><span class="ann-toast-text">${esc(d.title)}</span>${d.link?`<a class="ann-toast-link" href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.linkText||'Read more')}</a>`:''}<button class="ann-toast-close" aria-label="Close">✕</button>`;zone.appendChild(el);const timer=setTimeout(()=>removeToast(el),7000);el.querySelector('.ann-toast-close').addEventListener('click',()=>{clearTimeout(timer);removeToast(el);});},idx*600);});
+  }
+  function removeToast(el){el.classList.add('hiding');setTimeout(()=>el.remove(),320);}
+  let _notifDocs=[];
+  function renderNotifications(docs,readIds){
+    _notifDocs=docs;const body=document.getElementById('notifDrawerBody');const badge=document.getElementById('notifBadge');if(!body||!badge)return;
+    const unreadCount=docs.filter(d=>!readIds.includes(d.id)).length;badge.textContent=unreadCount>9?'9+':unreadCount;badge.classList.toggle('show',unreadCount>0);
+    if(!docs.length){body.innerHTML='<div class="notif-empty"><span class="notif-empty-ico">🔔</span>No notifications yet</div>';return;}
+    body.innerHTML=docs.map(doc=>{const d=doc.data();const isRead=readIds.includes(doc.id);const created=d.createdAt?timeAgo(d.createdAt.toDate()):'';return`<div class="notif-item ${isRead?'read':'unread'} ${d.style||'info'}" id="ni-${doc.id}"><div class="notif-item-dot ${isRead?'read':(d.style||'info')}"></div><div class="notif-item-body"><div class="notif-item-title">${esc(d.title)}</div><div class="notif-item-msg">${esc(d.message||'')}</div><div class="notif-item-footer"><span class="notif-item-time">${created}</span><div style="display:flex;align-items:center;gap:8px">${d.link?`<a class="notif-item-link" href="${esc(d.link)}" target="_blank" rel="noopener" onclick="markRead('${doc.id}')">${esc(d.linkText||'View →')}</a>`:''}<button class="notif-item-dismiss" onclick="dismissNotif('${doc.id}')" title="Remove">✕</button></div></div></div></div>`;}).join('');
+    docs.forEach(doc=>{const el=document.getElementById('ni-'+doc.id);if(el)el.addEventListener('click',e=>{if(!e.target.closest('button')&&!e.target.closest('a'))markRead(doc.id);});});
+  }
+  window.markRead=function(id){const readIds=JSON.parse(localStorage.getItem(READ_KEY)||'[]');if(!readIds.includes(id)){readIds.push(id);localStorage.setItem(READ_KEY,JSON.stringify(readIds));}const el=document.getElementById('ni-'+id);if(el){el.classList.remove('unread');el.classList.add('read');el.querySelector('.notif-item-dot').className='notif-item-dot read';}const badge=document.getElementById('notifBadge');const unread=document.querySelectorAll('.notif-item.unread').length;badge.textContent=unread>9?'9+':unread;badge.classList.toggle('show',unread>0);};
+  window.markAllRead=function(){const readIds=JSON.parse(localStorage.getItem(READ_KEY)||'[]');_notifDocs.forEach(doc=>{if(!readIds.includes(doc.id))readIds.push(doc.id);});localStorage.setItem(READ_KEY,JSON.stringify(readIds));document.querySelectorAll('.notif-item').forEach(el=>{el.classList.remove('unread');el.classList.add('read');const dot=el.querySelector('.notif-item-dot');if(dot)dot.className='notif-item-dot read';});document.getElementById('notifBadge').classList.remove('show');};
+  window.dismissNotif=function(id){const dismissed=JSON.parse(localStorage.getItem(DISMISSED_KEY)||'[]');if(!dismissed.includes(id)){dismissed.push(id);localStorage.setItem(DISMISSED_KEY,JSON.stringify(dismissed));}const el=document.getElementById('ni-'+id);if(el){el.style.cssText+='transition:opacity .2s;opacity:0';setTimeout(()=>el.remove(),220);}markRead(id);};
+  window.toggleNotifDrawer=function(){const drawer=document.getElementById('notifDrawer');const overlay=document.getElementById('notifOverlay');const isOpen=drawer.classList.contains('open');drawer.classList.toggle('open',!isOpen);overlay.classList.toggle('open',!isOpen);};
+  window.closeNotifDrawer=function(){document.getElementById('notifDrawer').classList.remove('open');document.getElementById('notifOverlay').classList.remove('open');};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNotifDrawer();});
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',loadAnnouncements);}else{loadAnnouncements();}
 })();
 
-/* ══════════════════════════════════════════════════════════
-   FIREBASE (same project as the rest of CBE system)
-══════════════════════════════════════════════════════════ */
-if(!firebase.apps.length){
-  firebase.initializeApp({
-    apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
-    authDomain:"bett-294a2.firebaseapp.com",
-    projectId:"bett-294a2",
-    storageBucket:"bett-294a2.appspot.com",
-    messagingSenderId:"1055511650032",
-    appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
-  });
-}
-const db=firebase.firestore(), auth=firebase.auth();
-const el=id=>document.getElementById(id);
-const fmt=n=>Number(n||0).toLocaleString();
-const ksh=n=>'KES '+Math.round(n||0).toLocaleString('en-KE');
-const esc=v=>v==null?'':String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;');
-const todayStr=()=>new Date().toISOString().split('T')[0];
+// ══ TESTIMONIALS ══════════════════════════════════════════════════
+(function(){
+  const db2 = firebase.firestore();
+  const COLL = 'testimonials';
+  const PAGE = 3;
+  let _star = 0;
+  let _allDocs = [];     // all approved reviews (for stats)
+  let _displayDocs = []; // quality-filtered reviews (for cards)
+  let _shown = PAGE;
 
-let _schoolId=null, _schoolName='';
-let allStudents=[], allPayments=[], feeStructureMap={}, allAccounts=[], allCapGrants={}, allCapExp={};
-
-function toast(msg,type='ok'){
-  const t=document.createElement('div'); t.className=`t ${type}`;
-  t.innerHTML=`<span>${type==='ok'?'✅':type==='err'?'❌':'ℹ️'}</span>${msg}`;
-  el('tc').appendChild(t);
-  setTimeout(()=>{t.style.animation='tout .25s ease forwards';setTimeout(()=>t.remove(),280);},2800);
-}
-function show(screen){
-  el('screenLoad').style.display = screen==='Load' ? 'flex' : 'none';
-  el('screenDash').classList.toggle('show', screen==='Dash');
-}
-
-/* ══════════════════════════════════════════════════════════
-   AUTH — same pattern as admin.html / admission.html
-══════════════════════════════════════════════════════════ */
-auth.onAuthStateChanged(async user=>{
-  if(!user){ window.location.href='admin.html'; return; }
-  const stored=sessionStorage.getItem('cbe_school_id');
-  _schoolId = stored || user.uid;
-  window._schoolId=_schoolId;
-  sessionStorage.setItem('cbe_school_id', _schoolId);
-
-  try{
-    const profileSnap=await db.collection('users').doc(user.uid).get();
-    const profile = profileSnap.exists ? profileSnap.data() : {};
-    if(profile.role==='teacher'){ window.location.href='admin.html'; return; }
-    const adminName = profile.fullName||profile.email||'';
-    el('sbAdminName').textContent=adminName;
-    el('sbAvatarLetter').textContent=(adminName[0]||'A').toUpperCase();
-  }catch(e){}
-
-  loadSchoolBranding();
-  show('Dash');
-  initPeriodDefaults();
-  await ensureAccountsExist();
-  await Promise.all([loadStudents(), loadPayments(), loadAccounts(), loadCapitation()]);
-  onPeriodChange();
-});
-
-async function loadSchoolBranding(){
-  try{
-    const snap=await db.collection('settings').doc(_schoolId).get();
-    if(snap.exists){
-      const d=snap.data();
-      _schoolName=d.name||'';
-      if(_schoolName){
-        el('sbSchoolName').textContent=_schoolName;
-        el('topbarSchool').textContent=_schoolName;
-        document.title=_schoolName+' | Finance';
-      }
-      if(d.logoUrl) el('sbLogoIcon').innerHTML=`<img src="${d.logoUrl}" onerror="this.parentElement.textContent='💰'">`;
-      el('rcSchoolName').textContent=(_schoolName||'School').toUpperCase();
-      const parts=[d.poBox,d.phone,d.email].filter(Boolean);
-      el('rcSchoolSub').textContent=parts.join(' | ');
-    }
-  }catch(e){}
-}
-
-function doLogout(){ auth.signOut().then(()=>window.location.href='admin.html'); }
-
-/* ══════════════════════════════════════════════════════════
-   NAV
-══════════════════════════════════════════════════════════ */
-const NAV_TITLES={overview:'Finance Overview',fees:'Fee Structure',receipts:'Receipts & Payments',accounts:'School Accounts',capitation:'Capitation'};
-let _currentNav='overview';
-async function navTo(page,btn){
-  _currentNav=page;
-  document.querySelectorAll('#sidebar .sb-item[onclick^="navTo"]').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  document.querySelectorAll('.page-view').forEach(p=>p.classList.remove('active'));
-  el('page-'+page).classList.add('active');
-  el('topbarTitle').textContent=NAV_TITLES[page]||page;
-  closeMobileMenu();
-  // Always pull the freshest student roster before rendering a page that
-  // depends on it — otherwise students admitted after this session's initial
-  // load (e.g. from another tab / the Admissions page) never show up here
-  // until a full page refresh.
-  if(page==='overview'||page==='fees'||page==='receipts'){
-    await loadStudents();
-  }
-  if(page==='overview') renderOverview();
-  if(page==='fees'){ renderFeeStructure(); renderBalances(); }
-  if(page==='receipts'){ renderPayments(); }
-  if(page==='accounts'){ renderAccountsOverview(); }
-  if(page==='capitation'){ capUpdateRateHint(); renderCapHistory(); updateCapStats(); }
-}
-function navToBtn(page){
-  const btn=document.querySelector(`#sidebar .sb-item[onclick*="navTo('${page}'"]`);
-  navTo(page,btn);
-}
-function openMobileMenu(){el('sidebar').classList.add('open');el('sidebarBackdrop').classList.add('show');}
-function closeMobileMenu(){el('sidebar').classList.remove('open');el('sidebarBackdrop').classList.remove('show');}
-
-async function manualRefreshStudents(){
-  const btn=el('refreshStudentsBtn');
-  btn.classList.add('spinning'); btn.disabled=true;
-  try{
-    await loadStudents();
-    await Promise.all([loadPayments(), loadAccounts(), loadCapitation()]);
-    if(_currentNav==='overview') renderOverview();
-    if(_currentNav==='fees'){ renderFeeStructure(); renderBalances(); }
-    if(_currentNav==='receipts'){ renderPayments(); }
-    if(_currentNav==='capitation'){ renderCapHistory(); updateCapStats(); }
-    toast('Student & finance data refreshed');
-  }catch(e){ toast('Refresh failed: '+e.message,'err'); }
-  btn.classList.remove('spinning'); btn.disabled=false;
-}
-
-/* ══════════════════════════════════════════════════════════
-   PERIOD (Year / Term) SELECTOR
-══════════════════════════════════════════════════════════ */
-function initPeriodDefaults(){
-  const now=new Date();
-  const month=now.getMonth();
-  const term = month<4 ? 'Term 1' : month<8 ? 'Term 2' : 'Term 3';
-  el('fyTerm').value=term;
-}
-function curYear(){ return el('fyYear').value; }
-function curTerm(){ return el('fyTerm').value; }
-function onPeriodChange(){
-  el('feesPeriodLabel').textContent = `${curYear()} · ${curTerm()}`;
-  renderFeeStructure();
-  renderBalances();
-  renderOverview();
-}
-
-/* ══════════════════════════════════════════════════════════
-   GRADE SORT HELPER — grades are strings like "Grade 10", so a
-   plain .sort() puts "Grade 10" before "Grade 2" (lexicographic).
-   Sort numerically by the grade number instead.
-══════════════════════════════════════════════════════════ */
-function gradeSortKey(g){ const n=parseInt(String(g||'').replace(/\D/g,''),10); return isNaN(n)?9999:n; }
-function sortGrades(arr){ return arr.slice().sort((a,b)=>gradeSortKey(a)-gradeSortKey(b)); }
-
-/* ══════════════════════════════════════════════════════════
-   ACTIVE STUDENTS — students who have graduated have left the
-   school, so they should not count toward expected/collected
-   fees, outstanding balances, or the balances table. They are
-   still kept in allStudents (e.g. for historical receipts).
-══════════════════════════════════════════════════════════ */
-function activeStudents(){ return allStudents.filter(s=>!s.graduated); }
-
-/* ══════════════════════════════════════════════════════════
-   STUDENTS (read from existing CBE 'students' collection)
-══════════════════════════════════════════════════════════ */
-async function loadStudents(){
-  try{
-    const snap=await db.collection('students').where('schoolId','==',_schoolId).get();
-    allStudents=[]; snap.forEach(d=>allStudents.push({id:d.id,...d.data()}));
-    const grades=sortGrades([...new Set(activeStudents().map(s=>s.grade).filter(Boolean))]);
-    const gsel=el('balFilterGrade');
-    if(gsel){
-      const cur=gsel.value;
-      gsel.innerHTML='<option value="">All grades</option>'+grades.map(g=>`<option>${esc(g)}</option>`).join('');
-      if(cur && grades.includes(cur)) gsel.value=cur;
-    }
-  }catch(e){
-    toast('Failed to load students: '+e.message,'err');
-    // Surface the failure in the UI instead of leaving spinners running forever
-    ['ovGradeTbody'].forEach(id=>{ const t=el(id); if(t) t.innerHTML=`<tr class="empty-row"><td colspan="5">⚠️ Could not load students: ${esc(e.message)}</td></tr>`; });
-    const balT=el('balTbody'); if(balT) balT.innerHTML=`<tr class="empty-row"><td colspan="8">⚠️ Could not load students: ${esc(e.message)}</td></tr>`;
-    throw e;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════
-   FEE STRUCTURE  (collection: feeStructure, doc id = schoolId__grade__year__term)
-══════════════════════════════════════════════════════════ */
-function fsDocId(grade,year,term){ return `${_schoolId}__${grade}__${year}__${term}`.replace(/\s+/g,'_'); }
-
-async function renderFeeStructure(){
-  const wrap=el('feeStructureWrap');
-  const grades=sortGrades([...new Set(activeStudents().map(s=>s.grade).filter(Boolean))]);
-  if(!grades.length){ wrap.innerHTML='<div class="empty-row" style="padding:24px">No active admitted students yet — grades will appear once students exist.</div>'; return; }
-  const year=curYear(), term=curTerm();
-  wrap.innerHTML='<div class="empty-row" style="padding:24px"><span class="spin-sm"></span> Loading fee structure…</div>';
-  feeStructureMap={};
-  try{
-    await Promise.all(grades.map(async g=>{
-      const snap=await db.collection('feeStructure').doc(fsDocId(g,year,term)).get();
-      feeStructureMap[g]=snap.exists?snap.data():{examFee:0,ptaFee:0,activityFee:0,maintenanceFee:0,otherFee:0};
-    }));
-  }catch(e){ toast('Error loading fee structure: '+e.message,'err'); wrap.innerHTML=`<div class="empty-row" style="padding:24px">⚠️ ${esc(e.message)}</div>`; return; }
-
-  wrap.innerHTML=`<table id="feeEditTable"><thead><tr><th>Grade</th><th>Exam Fee</th><th>PTA Fee</th><th>Activity</th><th>Maintenance</th><th>Other</th><th>Total</th></tr></thead><tbody>`+
-    grades.map(g=>{
-      const f=feeStructureMap[g];
-      const total=(f.examFee||0)+(f.ptaFee||0)+(f.activityFee||0)+(f.maintenanceFee||0)+(f.otherFee||0);
-      return `<tr data-grade="${esc(g)}"><td class="t-strong">${esc(g)}</td>`+
-        ['examFee','ptaFee','activityFee','maintenanceFee','otherFee'].map(k=>`<td><input class="fee-input" type="number" min="0" value="${f[k]||0}" data-key="${k}" onchange="recalcFeeRow(this)"></td>`).join('')+
-        `<td class="num t-strong fee-row-total">${ksh(total)}</td></tr>`;
-    }).join('')+`</tbody></table>`;
-}
-
-function recalcFeeRow(input){
-  const row=input.closest('tr');
-  const vals=[...row.querySelectorAll('.fee-input')].map(i=>parseFloat(i.value)||0);
-  row.querySelector('.fee-row-total').textContent=ksh(vals.reduce((a,b)=>a+b,0));
-}
-
-async function saveAllFeeStructure(){
-  const rows=document.querySelectorAll('#feeEditTable tbody tr');
-  if(!rows.length){ toast('Nothing to save','err'); return; }
-  const year=curYear(), term=curTerm();
-  const batch=db.batch();
-  rows.forEach(row=>{
-    const grade=row.dataset.grade;
-    const inputs=row.querySelectorAll('.fee-input');
-    const data={schoolId:_schoolId,grade,academicYear:year,term,
-      examFee:parseFloat(inputs[0].value)||0, ptaFee:parseFloat(inputs[1].value)||0,
-      activityFee:parseFloat(inputs[2].value)||0, maintenanceFee:parseFloat(inputs[3].value)||0,
-      otherFee:parseFloat(inputs[4].value)||0, updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-    data.totalFee=data.examFee+data.ptaFee+data.activityFee+data.maintenanceFee+data.otherFee;
-    batch.set(db.collection('feeStructure').doc(fsDocId(grade,year,term)), data, {merge:true});
-  });
-  try{
-    await batch.commit();
-    toast('Fee structure saved!');
-    await renderFeeStructure(); renderBalances(); renderOverview();
-  }catch(e){ toast('Save failed: '+e.message,'err'); }
-}
-
-function feeForGrade(grade){
-  const f=feeStructureMap[grade]||{};
-  return {
-    examFee:f.examFee||0, ptaFee:f.ptaFee||0, activityFee:f.activityFee||0,
-    maintenanceFee:f.maintenanceFee||0, otherFee:f.otherFee||0,
-    totalFee:(f.examFee||0)+(f.ptaFee||0)+(f.activityFee||0)+(f.maintenanceFee||0)+(f.otherFee||0)
-  };
-}
-
-/* ══════════════════════════════════════════════════════════
-   PAYMENTS  (collection: payments)
-══════════════════════════════════════════════════════════ */
-async function loadPayments(){
-  try{
-    const snap=await db.collection('payments').where('schoolId','==',_schoolId).get();
-    allPayments=[]; snap.forEach(d=>allPayments.push({id:d.id,...d.data()}));
-    allPayments.sort((a,b)=>(b.createdAt?.toMillis?.()??0)-(a.createdAt?.toMillis?.()??0));
-  }catch(e){ toast('Failed to load payments: '+e.message,'err'); }
-}
-
-function paymentsFor(studentId,year,term){
-  return allPayments.filter(p=>p.studentId===studentId && p.academicYear===year && p.term===term);
-}
-function totalPaidFor(studentId,year,term){
-  return paymentsFor(studentId,year,term).reduce((s,p)=>s+(p.totalPaid||0),0);
-}
-function breakdownPaidFor(studentId,year,term){
-  const pays=paymentsFor(studentId,year,term);
-  return {
-    exam:pays.reduce((s,p)=>s+(p.examPaid||0),0), pta:pays.reduce((s,p)=>s+(p.ptaPaid||0),0),
-    activity:pays.reduce((s,p)=>s+(p.activityPaid||0),0), maintenance:pays.reduce((s,p)=>s+(p.maintenancePaid||0),0),
-    other:pays.reduce((s,p)=>s+(p.otherPaid||0),0)
-  };
-}
-
-async function savePaymentRecord(studentId,data){
-  const s=allStudents.find(x=>x.id===studentId);
-  const record={
-    schoolId:_schoolId, studentId, studentName:s?.name||'—', admissionNumber:s?.admissionNumber||'—', grade:s?.grade||'—',
-    academicYear:curYear(), term:curTerm(),
-    examPaid:data.exam||0, ptaPaid:data.pta||0, activityPaid:data.activity||0, maintenancePaid:data.maintenance||0, otherPaid:data.other||0,
-    totalPaid:(data.exam||0)+(data.pta||0)+(data.activity||0)+(data.maintenance||0)+(data.other||0),
-    receiptNumber:data.receiptNumber||('RCT-'+Date.now().toString().slice(-6)),
-    paymentMode:data.mode||'Cash', paymentDate:data.date||todayStr(), remarks:data.remarks||'',
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  };
-  const ref=await db.collection('payments').add(record);
-  allPayments.unshift({id:ref.id,...record,createdAt:{toMillis:()=>Date.now()}});
-  return record;
-}
-
-/* ── receipts tab: student search ── */
-function rSearchStudents(q){
-  const dd=el('rDropdown');
-  if(!q||q.length<2){ dd.innerHTML=''; dd.classList.remove('open'); return; }
-  const lq=q.toLowerCase();
-  const hits=activeStudents().filter(s=>(s.name||'').toLowerCase().includes(lq)||(s.admissionNumber||'').toLowerCase().includes(lq)).slice(0,8);
-  if(!hits.length){ dd.classList.remove('open'); return; }
-  dd.innerHTML=hits.map(s=>`<div class="ac-item" onclick='rSelectStudent(${JSON.stringify(s.id)})'><strong>${esc(s.name)}</strong><span>${esc(s.admissionNumber)} · ${esc(s.grade)}</span></div>`).join('');
-  dd.classList.add('open');
-}
-let rSelectedId=null;
-function rSelectStudent(id){
-  const s=allStudents.find(x=>x.id===id); if(!s) return;
-  rSelectedId=id;
-  el('rSearch').value=s.name;
-  el('rDropdown').classList.remove('open');
-  el('rSelectedBox').style.display='block';
-  el('rSelectedLabel').textContent=`${s.name} · ${s.admissionNumber} · ${s.grade}`;
-  el('rReceiptNum').value='RCT-'+new Date().getFullYear()+'-'+Date.now().toString().slice(-5);
-}
-document.addEventListener('click',e=>{ if(!e.target.closest('.ac-wrap')) el('rDropdown')?.classList.remove('open'); });
-
-async function recordPayment(andPrint){
-  if(!rSelectedId){ toast('Please select a student first','err'); return; }
-  const data={
-    exam:parseFloat(el('rExam').value)||0, pta:parseFloat(el('rPta').value)||0, activity:parseFloat(el('rActivity').value)||0,
-    maintenance:parseFloat(el('rMaint').value)||0, other:parseFloat(el('rOther').value)||0,
-    receiptNumber:el('rReceiptNum').value, mode:el('rMode').value, remarks:el('rRemarks').value, date:todayStr()
-  };
-  const total=data.exam+data.pta+data.activity+data.maintenance+data.other;
-  if(total<=0){ toast('Enter at least one payment amount','err'); return; }
-  try{
-    const record=await savePaymentRecord(rSelectedId,data);
-    toast('Payment saved!');
-    if(andPrint){
-      const s=allStudents.find(x=>x.id===rSelectedId);
-      showReceipt(record,s);
-    }
-    ['rExam','rPta','rActivity','rMaint','rOther','rRemarks'].forEach(id=>el(id).value='');
-    rSelectedId=null; el('rSearch').value=''; el('rSelectedBox').style.display='none';
-    renderPayments(); renderBalances(); renderOverview();
-  }catch(e){ toast('Error: '+e.message,'err'); }
-}
-
-function renderPayments(){
-  const q=(el('pSearch')?.value||'').toLowerCase();
-  const list=allPayments.filter(p=>!q||(p.studentName||'').toLowerCase().includes(q)||(p.receiptNumber||'').toLowerCase().includes(q));
-  el('pCount').textContent=`${list.length} records`;
-  const tbody=el('pTbody');
-  if(!list.length){ tbody.innerHTML='<tr class="empty-row"><td colspan="6">No payments found.</td></tr>'; return; }
-  tbody.innerHTML=list.slice(0,80).map(p=>{
-    const modePill=p.paymentMode==='Cash'?'green':p.paymentMode==='M-Pesa'?'blue':'amber';
-    return `<tr><td class="num t-strong">${esc(p.receiptNumber)}</td><td>${esc(p.studentName)}<div style="font-size:11px;color:var(--text3)">${esc(p.admissionNumber)} · ${esc(p.grade)}</div></td>
-      <td class="num">${esc(p.paymentDate)}</td><td class="num" style="color:var(--green-tx)">${ksh(p.totalPaid)}</td>
-      <td><span class="pill ${modePill}">${esc(p.paymentMode)}</span></td>
-      <td class="tc"><button class="act-btn" onclick='viewReceiptFromPayment(${JSON.stringify(p.id)})'>🧾 Receipt</button></td></tr>`;
-  }).join('');
-}
-function viewReceiptFromPayment(id){
-  const p=allPayments.find(x=>x.id===id); if(!p) return;
-  const s=allStudents.find(x=>x.id===p.studentId);
-  showReceipt(p,s);
-}
-
-function showReceipt(record,student){
-  const name=student?student.name:record.studentName;
-  const adm=student?student.admissionNumber:record.admissionNumber;
-  const grade=student?student.grade:record.grade;
-  el('rcMeta').innerHTML=`<div><span class="rl">Receipt No.</span><br><span class="rv">${esc(record.receiptNumber)}</span></div>
-    <div><span class="rl">Date</span><br><span class="rv">${new Date(record.paymentDate||Date.now()).toLocaleDateString('en-KE',{dateStyle:'long'})}</span></div>
-    <div><span class="rl">Student</span><br><span class="rv">${esc(name)}</span></div>
-    <div><span class="rl">Admission No.</span><br><span class="rv">${esc(adm)}</span></div>
-    <div><span class="rl">Grade</span><br><span class="rv">${esc(grade)}</span></div>
-    <div><span class="rl">Mode</span><br><span class="rv">${esc(record.paymentMode)}</span></div>
-    <div><span class="rl">Year</span><br><span class="rv">${esc(record.academicYear)}</span></div>
-    <div><span class="rl">Term</span><br><span class="rv">${esc(record.term)}</span></div>`;
-  const fee=feeForGrade(grade);
-  const items=[
-    {label:'Exam Fee',req:fee.examFee,paid:record.examPaid},{label:'PTA Fee',req:fee.ptaFee,paid:record.ptaPaid},
-    {label:'Activity Fee',req:fee.activityFee,paid:record.activityPaid},{label:'Maintenance',req:fee.maintenanceFee,paid:record.maintenancePaid},
-    {label:'Other',req:fee.otherFee,paid:record.otherPaid}
-  ].filter(i=>i.paid>0);
-  const totalPaidSoFar = student ? totalPaidFor(student.id, record.academicYear, record.term) : record.totalPaid;
-  const balance=fee.totalFee-totalPaidSoFar;
-  el('rcRows').innerHTML=items.map(i=>`<tr><td>${i.label}</td><td style="text-align:right">${i.req>0?ksh(i.req):'—'}</td><td style="text-align:right">${ksh(i.paid)}</td></tr>`).join('')+
-    `<tr class="total-row"><td><strong>Total Paid (this receipt)</strong></td><td style="text-align:right"><strong>${fee.totalFee>0?ksh(fee.totalFee):'—'}</strong></td><td style="text-align:right"><strong>${ksh(record.totalPaid)}</strong></td></tr>`+
-    (balance>0?`<tr class="balance-row"><td colspan="2"><strong>Balance Owing</strong></td><td style="text-align:right"><strong>${ksh(balance)}</strong></td></tr>`:`<tr><td colspan="3" style="text-align:center;color:#16a34a;font-weight:600">✓ FULLY PAID</td></tr>`);
-  el('receiptOverlay').classList.add('show');
-}
-
-/* ══════════════════════════════════════════════════════════
-   STUDENT BALANCES TABLE (Fees page)
-══════════════════════════════════════════════════════════ */
-function renderBalances(){
-  const q=(el('balSearch')?.value||'').toLowerCase();
-  const gradeF=el('balFilterGrade')?.value||'';
-  const statusF=el('balFilterStatus')?.value||'';
-  const year=curYear(), term=curTerm();
-  const rows=activeStudents().map(s=>{
-    const fee=feeForGrade(s.grade);
-    const paid=totalPaidFor(s.id,year,term);
-    const balance=fee.totalFee-paid;
-    return {s,fee,paid,balance};
-  }).filter(r=>{
-    if(q && !(r.s.name||'').toLowerCase().includes(q) && !(r.s.admissionNumber||'').toLowerCase().includes(q)) return false;
-    if(gradeF && r.s.grade!==gradeF) return false;
-    if(statusF==='paid' && r.balance>0) return false;
-    if(statusF==='partial' && (r.paid===0||r.balance<=0)) return false;
-    if(statusF==='unpaid' && r.paid>0) return false;
-    return true;
-  });
-  rows.sort((a,b)=>gradeSortKey(a.s.grade)-gradeSortKey(b.s.grade) || (a.s.name||'').localeCompare(b.s.name||''));
-  el('balCount').textContent=`${rows.length} students`;
-  const tbody=el('balTbody');
-  if(!rows.length){ tbody.innerHTML='<tr class="empty-row"><td colspan="8">No students match.</td></tr>'; return; }
-  tbody.innerHTML=rows.map(r=>{
-    const pct=r.fee.totalFee>0?Math.min(100,Math.round(r.paid/r.fee.totalFee*100)):0;
-    const pillCls=r.balance<=0?'green':r.paid>0?'amber':'red';
-    const pillTxt=r.balance<=0?'Paid':r.paid>0?'Partial':'Unpaid';
-    const barColor=r.balance<=0?'var(--green)':r.paid>0?'var(--amber)':'var(--red)';
-    return `<tr><td><div class="t-strong">${esc(r.s.name)}</div><div style="font-size:11px;color:var(--text3)">${esc(r.s.admissionNumber)}</div></td>
-      <td>${esc(r.s.grade)}</td><td class="num">${ksh(r.fee.totalFee)}</td><td class="num" style="color:var(--green-tx)">${ksh(r.paid)}</td>
-      <td class="num" style="color:${r.balance>0?'var(--red)':'var(--text3)'}">${ksh(Math.max(0,r.balance))}</td>
-      <td><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${barColor}"></div></div><span class="prog-pct">${pct}%</span></div></td>
-      <td class="tc"><span class="pill ${pillCls}">${pillTxt}</span></td>
-      <td class="tc"><button class="act-btn" onclick='openPayModal(${JSON.stringify(r.s.id)})'>💳 Pay</button></td></tr>`;
-  }).join('');
-}
-
-/* ── pay modal (from balances) ── */
-let payModalStudentId=null;
-function openPayModal(studentId){
-  payModalStudentId=studentId;
-  const s=allStudents.find(x=>x.id===studentId); if(!s) return;
-  const fee=feeForGrade(s.grade);
-  const paidB=breakdownPaidFor(studentId,curYear(),curTerm());
-  const paid=totalPaidFor(studentId,curYear(),curTerm());
-  const balance=Math.max(0,fee.totalFee-paid);
-  el('payStudentLabel').textContent=`${s.name} · ${s.grade} · ${curYear()} ${curTerm()}`;
-  function line(label,f,p){ return `<div class="fee-line"><span>${label}</span><span style="color:var(--text3)">${ksh(f)} · paid ${ksh(p)} · <span class="owed">owed ${ksh(Math.max(0,f-p))}</span></span></div>`; }
-  el('payBreakdown').innerHTML=line('Exam Fee',fee.examFee,paidB.exam)+line('PTA Fee',fee.ptaFee,paidB.pta)+line('Activity',fee.activityFee,paidB.activity)+
-    line('Maintenance',fee.maintenanceFee,paidB.maintenance)+line('Other',fee.otherFee,paidB.other)+
-    `<div class="fee-line total"><span>Outstanding balance</span><span class="owed">${ksh(balance)}</span></div>`;
-  ['mpExam','mpPta','mpActivity','mpMaint','mpOther'].forEach(id=>el(id).value=0);
-  updatePayTotal();
-  el('payModal').classList.add('open');
-  window._payModalFeeInfo={fee,paidB};
-}
-function closePayModal(){ el('payModal').classList.remove('open'); payModalStudentId=null; }
-function quickFill(type){
-  const s=allStudents.find(x=>x.id===payModalStudentId); if(!s) return;
-  const {fee,paidB}=window._payModalFeeInfo;
-  if(type==='full'){
-    el('mpExam').value=Math.max(0,fee.examFee-paidB.exam); el('mpPta').value=Math.max(0,fee.ptaFee-paidB.pta);
-    el('mpActivity').value=Math.max(0,fee.activityFee-paidB.activity); el('mpMaint').value=Math.max(0,fee.maintenanceFee-paidB.maintenance);
-    el('mpOther').value=Math.max(0,fee.otherFee-paidB.other);
-  }else if(type==='half'){
-    const bal=Math.max(0,fee.totalFee-(paidB.exam+paidB.pta+paidB.activity+paidB.maintenance+paidB.other));
-    el('mpExam').value=Math.round(bal/2);
-  }
-  updatePayTotal();
-}
-function updatePayTotal(){
-  const total=['mpExam','mpPta','mpActivity','mpMaint','mpOther'].reduce((s,id)=>s+(parseFloat(el(id).value)||0),0);
-  el('mpTotalDisplay').textContent=ksh(total);
-}
-async function submitModalPayment(){
-  if(!payModalStudentId) return;
-  const data={exam:parseFloat(el('mpExam').value)||0,pta:parseFloat(el('mpPta').value)||0,activity:parseFloat(el('mpActivity').value)||0,
-    maintenance:parseFloat(el('mpMaint').value)||0,other:parseFloat(el('mpOther').value)||0,mode:el('mpMode').value,date:todayStr(),
-    receiptNumber:'RCT-'+new Date().getFullYear()+'-'+Date.now().toString().slice(-5)};
-  const total=data.exam+data.pta+data.activity+data.maintenance+data.other;
-  if(total<=0){ toast('Enter an amount to pay','err'); return; }
-  try{
-    await savePaymentRecord(payModalStudentId,data);
-    toast('Payment saved!');
-    closePayModal(); renderBalances(); renderPayments(); renderOverview();
-  }catch(e){ toast('Error: '+e.message,'err'); }
-}
-
-/* ══════════════════════════════════════════════════════════
-   OVERVIEW
-══════════════════════════════════════════════════════════ */
-function renderOverview(){
-  const year=curYear(), term=curTerm();
-  const studs=activeStudents();
-  const grades=sortGrades([...new Set(studs.map(s=>s.grade).filter(Boolean))]);
-  let expected=0, collected=0;
-  const byGrade=grades.map(g=>{
-    const gStuds=studs.filter(s=>s.grade===g);
-    const fee=feeForGrade(g);
-    const gExpected=fee.totalFee*gStuds.length;
-    const gCollected=gStuds.reduce((s,st)=>s+totalPaidFor(st.id,year,term),0);
-    expected+=gExpected; collected+=gCollected;
-    return {grade:g,expected:gExpected,collected:gCollected,balance:gExpected-gCollected};
-  });
-  el('ovExpected').textContent=ksh(expected);
-  el('ovCollected').textContent=ksh(collected);
-  el('ovOutstanding').textContent=ksh(Math.max(0,expected-collected));
-  el('ovMeta').textContent=`${year} · ${term} · ${fmt(studs.length)} active students`;
-
-  const capTotal=Object.values(allCapGrants).filter(g=>g.academicYear===year).reduce((s,g)=>s+(g.totalAmount||0),0);
-  el('ovCapitation').textContent=ksh(capTotal);
-  const acctTotal=allAccounts.reduce((s,a)=>s+(a.balance||0),0);
-  el('ovAccounts').textContent=ksh(acctTotal);
-
-  const tbody=el('ovGradeTbody');
-  if(!byGrade.length){ tbody.innerHTML='<tr class="empty-row"><td colspan="5">No active admitted students yet.</td></tr>'; return; }
-  tbody.innerHTML=byGrade.map(r=>{
-    const pct=r.expected>0?Math.round(r.collected/r.expected*100):0;
-    const color=pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
-    return `<tr><td class="t-strong">${esc(r.grade)}</td><td class="num">${ksh(r.expected)}</td><td class="num" style="color:var(--green-tx)">${ksh(r.collected)}</td>
-      <td class="num" style="color:${r.balance>0?'var(--red)':'var(--text3)'}">${ksh(Math.max(0,r.balance))}</td>
-      <td><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${color}"></div></div><span class="prog-pct">${pct}%</span></div></td></tr>`;
-  }).join('');
-}
-
-/* ══════════════════════════════════════════════════════════
-   ACCOUNTS  (collection: financeAccounts, financeTransactions)
-══════════════════════════════════════════════════════════ */
-const DEFAULT_ACCOUNTS=[
-  {type:'operations',name:'Operations Account'},
-  {type:'infrastructure',name:'Infrastructure Account'},
-  {type:'school_fund',name:'School Fund Account'}
-];
-async function ensureAccountsExist(){
-  try{
-    const snap=await db.collection('financeAccounts').where('schoolId','==',_schoolId).get();
-    if(!snap.empty) return;
-    const batch=db.batch();
-    DEFAULT_ACCOUNTS.forEach(a=>{
-      const ref=db.collection('financeAccounts').doc(`${_schoolId}__${a.type}`);
-      batch.set(ref,{schoolId:_schoolId,accountType:a.type,accountName:a.name,bankName:'',accountNumber:'',openingBalance:0,balance:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  // ── Star picker ──
+  window.setStar = function(val){
+    _star = val;
+    document.querySelectorAll('.star-btn').forEach((b,i)=>{
+      b.classList.toggle('lit', i < val);
     });
-    await batch.commit();
-  }catch(e){ toast('Account setup error: '+e.message,'err'); }
-}
-async function loadAccounts(){
-  try{
-    const snap=await db.collection('financeAccounts').where('schoolId','==',_schoolId).get();
-    allAccounts=[]; snap.forEach(d=>allAccounts.push({id:d.id,...d.data()}));
-    renderAcctStatCards(); populateAcctDropdowns();
-  }catch(e){ toast('Failed to load accounts: '+e.message,'err'); }
-}
-function renderAcctStatCards(){
-  const colorMap={operations:'s-green',infrastructure:'s-amber',school_fund:'s-blue'};
-  el('acctStatCards').innerHTML=allAccounts.map(a=>`<div class="stat-card ${colorMap[a.accountType]||'s-blue'}"><div class="stat-icon">🏦</div><div class="stat-val">${ksh(a.balance||0)}</div><div class="stat-lbl">${esc(a.accountName)}</div></div>`).join('')+
-    `<div class="stat-card s-purple"><div class="stat-icon">📊</div><div class="stat-val">${ksh(allAccounts.reduce((s,a)=>s+(a.balance||0),0))}</div><div class="stat-lbl">Total Funds</div></div>`;
-}
-function populateAcctDropdowns(){
-  ['trFrom','trTo','depAcc','ledgerAcc'].forEach(id=>{
-    const sel=el(id); if(!sel) return;
-    const cur=sel.value;
-    sel.innerHTML=allAccounts.map(a=>`<option value="${a.id}">${esc(a.accountName)}</option>`).join('');
-    if(cur) sel.value=cur;
-  });
-}
-function switchAcctTab(name,btn){
-  document.querySelectorAll('#page-accounts .tab-pane').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('#page-accounts .tab-btn').forEach(t=>t.classList.remove('active'));
-  el('acct-'+name).classList.add('active'); btn.classList.add('active');
-  if(name==='ledger') loadLedger();
-  if(name==='setup') renderAcctSetup();
-}
-async function renderAccountsOverview(){
-  const tbody=el('acctRecentTbody');
-  try{
-    const snap=await db.collection('financeTransactions').where('schoolId','==',_schoolId).orderBy('createdAt','desc').limit(25).get();
-    const txns=[]; snap.forEach(d=>txns.push({id:d.id,...d.data()}));
-    if(!txns.length){ tbody.innerHTML='<tr class="empty-row"><td colspan="5">No transactions yet.</td></tr>'; return; }
-    const typeColor={credit:'green',debit:'red',transfer_in:'blue',transfer_out:'amber'};
-    const typeLabel={credit:'Credit',debit:'Debit',transfer_in:'Transfer In',transfer_out:'Transfer Out'};
-    tbody.innerHTML=txns.map(t=>{
-      const acc=allAccounts.find(a=>a.id===t.accountId);
-      return `<tr><td class="num">${esc(t.transactionDate||'—')}</td><td class="t-strong">${esc(acc?.accountName||'—')}</td>
-        <td><span class="pill ${typeColor[t.type]||'blue'}">${typeLabel[t.type]||t.type}</span></td>
-        <td class="num" style="color:${t.type==='credit'||t.type==='transfer_in'?'var(--green-tx)':'var(--red)'}">${ksh(t.amount)}</td>
-        <td style="font-size:11.5px;color:var(--text3)">${esc(t.description||'—')}</td></tr>`;
+  };
+
+  // ── Submit ──
+  window.submitReview = async function(){
+    const name = document.getElementById('revName').value.trim();
+    const role = document.getElementById('revRole').value.trim();
+    const text = document.getElementById('revText').value.trim();
+    const btn  = document.getElementById('revSubmitBtn');
+
+    if(!_star){ showTT('Please select a star rating first ⭐','#b91c1c'); return; }
+    if(!name)  { showTT('Please enter your name','#b91c1c'); return; }
+    if(text.length < 20){ showTT('Please write at least 20 characters','#b91c1c'); return; }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Posting…';
+    try{
+      await db2.collection(COLL).add({
+        name, role: role||'CBE User', text, rating: _star,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        approved: true
+      });
+      document.getElementById('revName').value='';
+      document.getElementById('revRole').value='';
+      document.getElementById('revText').value='';
+      setStar(0); _star=0;
+      showTT('✅ Thank you! Your review has been posted.','#047857');
+      loadReviews();
+    }catch(e){
+      showTT('Error: '+e.message,'#b91c1c');
+    }
+    btn.disabled=false; btn.innerHTML='📨 Post Review';
+  };
+
+  // ── Load ──
+  async function loadReviews(){
+    try{
+      const snap = await db2.collection(COLL).get();
+      const all = snap.docs
+        .map(d=>({id:d.id,...d.data()}))
+        .filter(d=>d.approved!==false)
+        .sort((a,b)=>{
+          const ta=a.createdAt?.toDate?.()?.getTime()||0;
+          const tb=b.createdAt?.toDate?.()?.getTime()||0;
+          return tb-ta;
+        });
+
+      // All approved → honest summary stats
+      _allDocs = all;
+
+      // Quality gate: 4+ stars, 30+ char review, sorted 5★ first then newest, capped at 9
+      _displayDocs = all
+        .filter(d=>(d.rating||0)>=4 && (d.text||'').trim().length>=30)
+        .sort((a,b)=>{
+          if((b.rating||0)!==(a.rating||0)) return (b.rating||0)-(a.rating||0);
+          const ta=a.createdAt?.toDate?.()?.getTime()||0;
+          const tb=b.createdAt?.toDate?.()?.getTime()||0;
+          return tb-ta;
+        })
+        .slice(0,9);
+
+      _shown = PAGE;
+      renderSummary();
+      renderCards();
+    }catch(e){
+      document.getElementById('testiGrid').innerHTML='<div class="testi-empty">No reviews yet — be the first! ☝️</div>';
+      console.warn('Reviews load error:',e.message);
+    }
+  }
+
+  function renderSummary(){
+    const docs = _allDocs;
+    if(!docs.length){ document.getElementById('testiSummary').style.display='none'; return; }
+    const avg = docs.reduce((a,d)=>a+(d.rating||0),0)/docs.length;
+    const counts = {5:0,4:0,3:0,2:0,1:0};
+    docs.forEach(d=>{ if(d.rating>=1&&d.rating<=5) counts[d.rating]++; });
+
+    document.getElementById('avgScore').textContent = avg.toFixed(1);
+    document.getElementById('avgStars').textContent = starsStr(avg);
+    document.getElementById('revCount').textContent = docs.length + ' review'+(docs.length!==1?'s':'');
+
+    let barsHtml='';
+    for(let i=5;i>=1;i--){
+      const pct = docs.length?(counts[i]/docs.length)*100:0;
+      barsHtml+=`<div class="testi-bar-row">
+        <div class="testi-bar-lbl">${i}⭐</div>
+        <div class="testi-bar-track"><div class="testi-bar-fill" style="width:${pct}%"></div></div>
+        <div class="testi-bar-cnt">${counts[i]}</div>
+      </div>`;
+    }
+    document.getElementById('ratingBars').innerHTML=barsHtml;
+    document.getElementById('testiSummary').style.display='flex';
+
+    // Show filter note if we're hiding some reviews
+    const note = document.getElementById('testiFilterNote');
+    const countEl = document.getElementById('testiTotalCount');
+    if(note && countEl && docs.length > 0){
+      note.style.display = 'block';
+      countEl.textContent = docs.length + ' review'+(docs.length!==1?'s':'');
+    }
+  }
+
+  function renderCards(){
+    const slice = _displayDocs.slice(0, _shown);
+    if(!slice.length){
+      document.getElementById('testiGrid').innerHTML='<div class="testi-empty">No reviews yet — be the first! ☝️</div>';
+      document.getElementById('loadMoreWrap').style.display='none';
+      return;
+    }
+    document.getElementById('testiGrid').innerHTML = slice.map(d=>{
+      const initials = (d.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+      const dateStr  = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'}) : '';
+      const stars    = starsStr(d.rating||0);
+      return `<div class="testi-card">
+        <div class="testi-card-top">
+          <div class="testi-card-stars">${stars}</div>
+          <div class="testi-card-date">${dateStr}</div>
+        </div>
+        <div class="testi-card-text">"${esc2(d.text)}"</div>
+        <div class="testi-card-footer">
+          <div class="testi-avatar">${initials}</div>
+          <div style="flex:1;min-width:0">
+            <div class="testi-author">${esc2(d.name)}</div>
+            <div class="testi-role">${esc2(d.role||'')}</div>
+          </div>
+          <span class="testi-verified">✓ Verified</span>
+        </div>
+      </div>`;
     }).join('');
-  }catch(e){ tbody.innerHTML=`<tr class="empty-row"><td colspan="5">${esc(e.message)}</td></tr>`; }
-}
-async function doTransfer(){
-  const from=el('trFrom').value, to=el('trTo').value, amount=parseFloat(el('trAmount').value)||0;
-  if(!amount){ toast('Enter an amount','err'); return; }
-  if(from===to){ toast('Cannot transfer to the same account','err'); return; }
-  const fromAcc=allAccounts.find(a=>a.id===from), toAcc=allAccounts.find(a=>a.id===to);
-  if(!fromAcc||!toAcc) return;
-  const desc=el('trDesc').value, ref=el('trRef').value, date=todayStr();
-  try{
-    const batch=db.batch();
-    batch.update(db.collection('financeAccounts').doc(from),{balance:(fromAcc.balance||0)-amount});
-    batch.update(db.collection('financeAccounts').doc(to),{balance:(toAcc.balance||0)+amount});
-    const t1=db.collection('financeTransactions').doc();
-    batch.set(t1,{schoolId:_schoolId,accountId:from,type:'transfer_out',amount,description:desc||`Transfer to ${toAcc.accountName}`,reference:ref,transactionDate:date,relatedAccountId:to,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    const t2=db.collection('financeTransactions').doc();
-    batch.set(t2,{schoolId:_schoolId,accountId:to,type:'transfer_in',amount,description:desc||`Transfer from ${fromAcc.accountName}`,reference:ref,transactionDate:date,relatedAccountId:from,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    await batch.commit();
-    fromAcc.balance=(fromAcc.balance||0)-amount; toAcc.balance=(toAcc.balance||0)+amount;
-    renderAcctStatCards(); renderAccountsOverview(); renderOverview();
-    toast(`Transfer of ${ksh(amount)} recorded!`);
-    ['trAmount','trRef','trDesc'].forEach(id=>el(id).value='');
-  }catch(e){ toast('Transfer failed: '+e.message,'err'); }
-}
-async function doDeposit(){
-  const accId=el('depAcc').value, type=el('depType').value, amount=parseFloat(el('depAmount').value)||0;
-  if(!amount){ toast('Enter an amount','err'); return; }
-  const acc=allAccounts.find(a=>a.id===accId); if(!acc) return;
-  const delta = type==='credit' ? amount : -amount;
-  try{
-    await db.collection('financeAccounts').doc(accId).update({balance:(acc.balance||0)+delta});
-    await db.collection('financeTransactions').add({schoolId:_schoolId,accountId:accId,type,amount,description:el('depDesc').value,reference:el('depRef').value,transactionDate:todayStr(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    acc.balance=(acc.balance||0)+delta;
-    renderAcctStatCards(); renderAccountsOverview(); renderOverview();
-    toast('Transaction saved!');
-    ['depAmount','depRef','depDesc'].forEach(id=>el(id).value='');
-  }catch(e){ toast('Failed: '+e.message,'err'); }
-}
-async function loadLedger(){
-  const accId=el('ledgerAcc').value; if(!accId) return;
-  const acc=allAccounts.find(a=>a.id===accId);
-  const tbody=el('ledgerTbody');
-  tbody.innerHTML='<tr class="empty-row"><td colspan="7"><span class="spin-sm"></span></td></tr>';
-  try{
-    const snap=await db.collection('financeTransactions').where('accountId','==',accId).orderBy('createdAt','asc').get();
-    const txns=[]; snap.forEach(d=>txns.push({id:d.id,...d.data()}));
-    let bal=acc?.openingBalance||0;
-    const typeColor={credit:'var(--green-tx)',debit:'var(--red)',transfer_in:'var(--accent)',transfer_out:'var(--amber-tx)'};
-    const typeLabel={credit:'Credit',debit:'Debit',transfer_in:'Transfer In',transfer_out:'Transfer Out'};
-    const rows=txns.map(t=>{
-      const isIn=t.type==='credit'||t.type==='transfer_in';
-      if(isIn) bal+=t.amount; else bal-=t.amount;
-      return `<tr><td class="num">${esc(t.transactionDate||'—')}</td><td>${esc(t.description||'—')}</td><td class="num">${esc(t.reference||'—')}</td>
-        <td><span style="font-size:11px;font-weight:700;color:${typeColor[t.type]}">${typeLabel[t.type]||t.type}</span></td>
-        <td class="num" style="color:var(--green-tx)">${isIn?ksh(t.amount):'—'}</td><td class="num" style="color:var(--red)">${!isIn?ksh(t.amount):'—'}</td>
-        <td class="num t-strong">${ksh(bal)}</td></tr>`;
-    });
-    tbody.innerHTML=rows.join('')||'<tr class="empty-row"><td colspan="7">No transactions for this account.</td></tr>';
-  }catch(e){ tbody.innerHTML=`<tr class="empty-row"><td colspan="7">${esc(e.message)}</td></tr>`; }
-}
-function renderAcctSetup(){
-  el('acctSetupList').innerHTML=allAccounts.map(a=>`
-    <div style="border:1px solid var(--border);border-radius:9px;padding:16px;margin-bottom:12px">
-      <div style="font-size:14px;font-weight:700;margin-bottom:10px">${esc(a.accountName)}</div>
-      <div class="form-grid">
-        <div class="form-group"><label class="fl">Account Name</label><input class="minp" id="su-name-${a.id}" value="${esc(a.accountName)}"></div>
-        <div class="form-group"><label class="fl">Bank Name</label><input class="minp" id="su-bank-${a.id}" value="${esc(a.bankName||'')}"></div>
-        <div class="form-group"><label class="fl">Account Number</label><input class="minp" id="su-accno-${a.id}" value="${esc(a.accountNumber||'')}"></div>
-        <div class="form-group"><label class="fl">Opening Balance</label><input class="minp" type="number" id="su-ob-${a.id}" value="${a.openingBalance||0}"></div>
-      </div>
-      <div class="btn-row"><button class="btn btn-primary btn-sm" onclick="saveAcctSetup('${a.id}')">💾 Save</button></div>
-    </div>`).join('');
-}
-async function saveAcctSetup(id){
-  const data={accountName:el(`su-name-${id}`).value,bankName:el(`su-bank-${id}`).value,accountNumber:el(`su-accno-${id}`).value,openingBalance:parseFloat(el(`su-ob-${id}`).value)||0};
-  try{ await db.collection('financeAccounts').doc(id).update(data); toast('Account updated!'); await loadAccounts(); }
-  catch(e){ toast('Save failed: '+e.message,'err'); }
-}
+    document.getElementById('loadMoreWrap').style.display = _displayDocs.length > _shown ? 'flex' : 'none';
+  }
 
-/* ══════════════════════════════════════════════════════════
-   CAPITATION  (collections: capitationGrants, capitationExpenditure)
-══════════════════════════════════════════════════════════ */
-const CAP_VOTE_HEADS={
-  FPE:[{key:'tuition',name:'Tuition',pct:50},{key:'assembly',name:'Assembly',pct:5},{key:'repairs',name:'Repairs & Maintenance',pct:21},{key:'sanitation',name:'Sanitation',pct:4},{key:'cocurricular',name:'Co-curricular',pct:5},{key:'support_staff',name:'Support Staff',pct:10},{key:'other',name:'Other',pct:5}],
-  NESP:[{key:'tuition',name:'Tuition',pct:55},{key:'assembly',name:'Assembly',pct:5},{key:'repairs',name:'Repairs & Maintenance',pct:18},{key:'sanitation',name:'Sanitation',pct:4},{key:'cocurricular',name:'Co-curricular',pct:5},{key:'support_staff',name:'Support Staff',pct:8},{key:'other',name:'Other',pct:5}],
-  ECDE:[{key:'tuition',name:'Tuition',pct:60},{key:'repairs',name:'Repairs & Maintenance',pct:15},{key:'sanitation',name:'Sanitation',pct:10},{key:'support_staff',name:'Support Staff',pct:10},{key:'other',name:'Other',pct:5}],
-  SNE:[{key:'tuition',name:'Tuition',pct:50},{key:'assembly',name:'Assembly',pct:5},{key:'repairs',name:'Repairs & Maintenance',pct:15},{key:'sanitation',name:'Sanitation',pct:5},{key:'cocurricular',name:'Co-curricular',pct:5},{key:'support_staff',name:'Support Staff',pct:15},{key:'other',name:'Other',pct:5}]
-};
-const CAP_RATES={FPE:{rate:1420,note:'KES 1,420 per pupil per term (2024/25)'},NESP:{rate:1500,note:'KES 1,500 per pupil per term (Junior Secondary)'},ECDE:{rate:1000,note:'KES 1,000 per pupil per term (ECDE)'},SNE:{rate:2000,note:'KES 2,000 per pupil per term (Special Needs)'}};
+  window.loadMoreReviews = function(){
+    _shown = Math.min(_shown + PAGE, 9); // never exceed 9 on landing
+    renderCards();
+  };
 
-async function loadCapitation(){
-  try{
-    const gSnap=await db.collection('capitationGrants').where('schoolId','==',_schoolId).get();
-    allCapGrants={}; gSnap.forEach(d=>allCapGrants[d.id]={id:d.id,...d.data()});
-    const eSnap=await db.collection('capitationExpenditure').where('schoolId','==',_schoolId).get();
-    allCapExp={}; eSnap.forEach(d=>allCapExp[d.id]=d.data());
-  }catch(e){ toast('Failed to load capitation: '+e.message,'err'); }
-}
-function capUpdateRateHint(){
-  const grant=el('capGrant').value, hint=CAP_RATES[grant], box=el('capRateHint');
-  if(hint){ box.textContent='📌 MoE Standard Rate: '+hint.note; box.style.display='block'; if(!el('capRate').value) el('capRate').placeholder=hint.rate; }
-  el('capDate').value=el('capDate').value||todayStr();
-}
-function capCalcAllocation(){
-  const rate=parseFloat(el('capRate').value)||0;
-  const pupils=parseInt(el('capPupils').value)||activeStudents().length||0;
-  const grant=el('capGrant').value;
-  const total=rate*pupils;
-  if(!rate){ el('capAllocBox').style.display='none'; return; }
-  const vhs=CAP_VOTE_HEADS[grant]||CAP_VOTE_HEADS.FPE;
-  el('capAllocRows').innerHTML=vhs.map(vh=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--green)"><span>${vh.name} (${vh.pct}%)</span><span class="num">${ksh(Math.round(total*vh.pct/100))}</span></div>`).join('');
-  el('capAllocTotal').textContent=ksh(total);
-  el('capAllocBox').style.display='block';
-}
-async function saveCapGrant(){
-  const grant=el('capGrant').value, rate=parseFloat(el('capRate').value)||0;
-  if(!rate){ toast('Enter amount per pupil','err'); return; }
-  const pupils=parseInt(el('capPupils').value)||activeStudents().length||0;
-  const total=rate*pupils;
-  const year=curYear(), term=curTerm();
-  const docId=`${_schoolId}__${year}__${term}__${grant}`.replace(/\s+/g,'_');
-  const data={schoolId:_schoolId,academicYear:year,term,grantType:grant,ratePerHead:rate,pupils,totalAmount:total,
-    dateReceived:el('capDate').value||todayStr(),cheque:el('capCheque').value,remarks:el('capRemarks').value,
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  try{
-    await db.collection('capitationGrants').doc(docId).set(data,{merge:true});
-    allCapGrants[docId]={id:docId,...data};
-    toast(`Grant saved! ${fmt(pupils)} pupils × ${ksh(rate)} = ${ksh(total)}`);
-    ['capRate','capPupils','capCheque','capRemarks'].forEach(id=>el(id).value='');
-    el('capAllocBox').style.display='none';
-    updateCapStats(); renderCapHistory(); renderOverview();
-  }catch(e){ toast('Save failed: '+e.message,'err'); }
-}
-function updateCapStats(){
-  const totalRec=Object.values(allCapGrants).reduce((s,g)=>s+(g.totalAmount||0),0);
-  const totalSpent=Object.values(allCapExp).reduce((s,e)=>s+Object.values(e.voteHeads||{}).reduce((ss,v)=>ss+(parseFloat(v)||0),0),0);
-  const pct=totalRec>0?Math.round(totalSpent/totalRec*100):0;
-  el('capStatCards').innerHTML=`
-    <div class="stat-card s-green"><div class="stat-icon">🏛️</div><div class="stat-val">${ksh(totalRec)}</div><div class="stat-lbl">Total Received</div></div>
-    <div class="stat-card s-blue"><div class="stat-icon">🎓</div><div class="stat-val">${fmt(activeStudents().length)}</div><div class="stat-lbl">Total Enrollment</div></div>
-    <div class="stat-card s-amber"><div class="stat-icon">💸</div><div class="stat-val">${ksh(totalSpent)}</div><div class="stat-lbl">Total Spent (${pct}%)</div></div>
-    <div class="stat-card s-red"><div class="stat-icon">📊</div><div class="stat-val">${ksh(Math.max(0,totalRec-totalSpent))}</div><div class="stat-lbl">Unspent Balance</div></div>`;
-}
-function switchCapTab(name,btn){
-  document.querySelectorAll('#page-capitation .tab-pane').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('#page-capitation .tab-btn').forEach(t=>t.classList.remove('active'));
-  el('cap-'+name).classList.add('active'); btn.classList.add('active');
-  if(name==='expenditure') loadExpenditure();
-  if(name==='history') renderCapHistory();
-}
-function capExpDocId(grant){ return `${_schoolId}__${curYear()}__${curTerm()}__${grant}`.replace(/\s+/g,'_'); }
-function loadExpenditure(){
-  const grant=el('expGrantSel').value;
-  const gDocId=`${_schoolId}__${curYear()}__${curTerm()}__${grant}`.replace(/\s+/g,'_');
-  const rec=allCapGrants[gDocId];
-  const total=rec?.totalAmount||0;
-  const vhs=CAP_VOTE_HEADS[grant]||CAP_VOTE_HEADS.FPE;
-  const eDocId=capExpDocId(grant);
-  const saved=(allCapExp[eDocId]&&allCapExp[eDocId].voteHeads)||{};
-  el('expAllocSummary').innerHTML=rec?`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-    <div style="background:var(--green-bg);border:1px solid var(--green);border-radius:7px;padding:10px 14px;min-width:160px">
-      <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:4px">Total Received</div>
-      <div class="num" style="font-size:18px;font-weight:700;color:var(--green-tx)">${ksh(total)}</div>
-      <div style="font-size:11px;color:var(--text3)">${fmt(rec.pupils)} pupils × ${ksh(rec.ratePerHead)}</div>
-    </div></div>` : `<div style="color:var(--amber-tx);font-size:12px;margin-bottom:12px">⚠️ No grant recorded for ${grant} ${curTerm()} ${curYear()}. Record it under "Record Grant" first.</div>`;
-  let tAlloc=0,tSpent=0;
-  const rows=vhs.map(vh=>{
-    const alloc=rec?Math.round(total*vh.pct/100):0; tAlloc+=alloc;
-    const spent=parseFloat(saved[vh.key]||0); tSpent+=spent;
-    const bal=alloc-spent, usedPct=alloc>0?Math.round(spent/alloc*100):0;
-    const barColor=usedPct>100?'var(--red)':usedPct>75?'var(--amber)':'var(--green)';
-    return `<tr><td class="t-strong">${vh.name}</td><td class="num">${ksh(alloc)}</td><td class="num">${vh.pct}%</td>
-      <td><input class="fee-input" type="number" min="0" value="${spent||''}" placeholder="0" data-key="${vh.key}" oninput="capExpInput(this)"></td>
-      <td class="num ${bal<0?'over':''}">${ksh(bal)}</td>
-      <td><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${Math.min(usedPct,100)}%;background:${barColor}"></div></div><span class="prog-pct">${usedPct}%</span></div></td></tr>`;
-  }).join('');
-  el('expTbody').innerHTML=rows+`<tr style="background:var(--surf2)"><td class="t-strong">TOTAL</td><td class="num t-strong">${ksh(tAlloc)}</td><td>100%</td>
-    <td class="num t-strong" style="color:var(--green-tx)">${ksh(tSpent)}</td><td class="num t-strong ${tAlloc-tSpent<0?'over':''}">${ksh(tAlloc-tSpent)}</td>
-    <td class="num">${tAlloc>0?Math.round(tSpent/tAlloc*100):0}%</td></tr>`;
-  window._expDraft={};
-}
-function capExpInput(input){ window._expDraft = window._expDraft||{}; window._expDraft[input.dataset.key]=parseFloat(input.value)||0; }
-async function saveExpenditure(){
-  const grant=el('expGrantSel').value;
-  const docId=capExpDocId(grant);
-  const existing=(allCapExp[docId]&&allCapExp[docId].voteHeads)||{};
-  const merged={...existing,...(window._expDraft||{})};
-  try{
-    await db.collection('capitationExpenditure').doc(docId).set({schoolId:_schoolId,academicYear:curYear(),term:curTerm(),grantType:grant,voteHeads:merged,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    allCapExp[docId]={academicYear:curYear(),term:curTerm(),grantType:grant,voteHeads:merged};
-    toast('Expenditure saved!');
-    loadExpenditure(); updateCapStats();
-  }catch(e){ toast('Save failed: '+e.message,'err'); }
-}
-function renderCapHistory(){
-  const pillMap={FPE:'green',NESP:'blue',ECDE:'amber',SNE:'purple'};
-  const rows=Object.values(allCapGrants).sort((a,b)=>(b.academicYear||'').localeCompare(a.academicYear||'')||(b.term||'').localeCompare(a.term||''));
-  const tbody=el('capHistTbody');
-  if(!rows.length){ tbody.innerHTML='<tr class="empty-row"><td colspan="10">No capitation records yet.</td></tr>'; return; }
-  tbody.innerHTML=rows.map(r=>{
-    const eDocId=`${_schoolId}__${r.academicYear}__${r.term}__${r.grantType}`.replace(/\s+/g,'_');
-    const exp=(allCapExp[eDocId]&&allCapExp[eDocId].voteHeads)||{};
-    const spent=Object.values(exp).reduce((s,v)=>s+(parseFloat(v)||0),0);
-    const bal=(r.totalAmount||0)-spent;
-    return `<tr><td><span class="pill ${pillMap[r.grantType]||'blue'}">${r.grantType}</span></td><td class="num">${r.academicYear}</td><td>${r.term}</td>
-      <td class="num">${fmt(r.pupils)}</td><td class="num">${ksh(r.ratePerHead)}</td><td class="num t-strong" style="color:var(--green-tx)">${ksh(r.totalAmount)}</td>
-      <td class="num" style="color:${spent>0?'var(--green-tx)':'var(--text3)'}">${ksh(spent)}</td><td class="num ${bal<0?'over':''}">${ksh(bal)}</td>
-      <td class="num">${r.dateReceived||'—'}</td><td class="tc"><button class="act-btn" onclick="deleteCapGrant('${r.id}')">🗑️</button></td></tr>`;
-  }).join('');
-}
-async function deleteCapGrant(id){
-  if(!confirm('Delete this grant record? This cannot be undone.')) return;
-  try{
-    await db.collection('capitationGrants').doc(id).delete();
-    delete allCapGrants[id];
-    toast('Grant record deleted'); renderCapHistory(); updateCapStats(); renderOverview();
-  }catch(e){ toast('Delete failed: '+e.message,'err'); }
-}
+  function starsStr(rating){
+    const full = Math.round(rating);
+    return '⭐'.repeat(Math.min(5,Math.max(0,full))) + '☆'.repeat(Math.max(0,5-full));
+  }
+
+  function esc2(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function showTT(msg, bg='#059669'){
+    const t = document.getElementById('testiToast');
+    t.textContent=msg; t.style.background=bg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer=setTimeout(()=>t.classList.remove('show'),3200);
+  }
+
+  // Load on page ready
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',loadReviews); }
+  else{ loadReviews(); }
+})();
+
 </script>
 </body>
 </html>
