@@ -64,9 +64,6 @@
 html{scroll-behavior:smooth}
 body{font-family:'Outfit',sans-serif;background:var(--page);color:var(--ink);font-size:15px;line-height:1.65;overflow-x:hidden}
 
-/* ── APP-WRAPPER HIDE (Median/GoNative) ── */
-body.is-native-app .app-only-hide{display:none !important}
-
 /* ── NAV ── */
 nav{
   position:sticky;top:0;z-index:500;
@@ -563,7 +560,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
       <div class="nav-dropdown-menu">
         <a class="nav-dropdown-item" href="/about"><span class="nav-dropdown-item-ico">🏫</span>About Us</a>
         <a class="nav-dropdown-item" href="/marketer"><span class="nav-dropdown-item-ico">🎯</span>Become a Marketer</a>
-        <a class="nav-dropdown-item app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="nav-dropdown-item-ico">📲</span>Download Android App</a>
+        <a class="nav-dropdown-item" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="nav-dropdown-item-ico">📲</span>Download Android App</a>
 <div class="nav-dropdown-sep"></div>
         <a class="nav-dropdown-item" href="/contact"><span class="nav-dropdown-item-ico">💬</span>Contact</a>
         <div class="nav-dropdown-sep"></div>
@@ -591,7 +588,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
   <a class="mobile-nav-link" href="#features"><span class="mobile-nav-link-ico">⚡</span>Features</a>
   <a class="mobile-nav-link" href="/demo"><span class="mobile-nav-link-ico">▶</span>Try Demo</a>
   <div class="mobile-nav-sep"></div>
-  <a class="mobile-nav-link app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="mobile-nav-link-ico">📲</span>Download Android App</a>
+  <a class="mobile-nav-link" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="mobile-nav-link-ico">📲</span>Download Android App</a>
   <a class="mobile-nav-link" href="/marketer"><span class="mobile-nav-link-ico">🎯</span>Become a Marketer</a>
 <div class="mobile-nav-sep"></div>
   <a class="mobile-nav-link" href="/about"><span class="mobile-nav-link-ico">🏫</span>About Us</a>
@@ -616,7 +613,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
       <a class="btn-primary" href="/registration">Register Your School →</a>
       <a class="btn-outline" href="/login">Teacher Sign In</a>
       <a class="btn-demo" href="/demo">▶ Try Live Demo</a>
-      <a class="btn-app app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk">📲 Download App</a>
+      <a class="btn-app" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk">📲 Download App</a>
     </div>
     <div class="stats-strip">
       <div class="stat"><div class="stat-val">12</div><div class="stat-lbl">CBC Grades</div></div>
@@ -753,7 +750,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
 </div>
 
 <!-- ══ APP DOWNLOAD BANNER ══ -->
-<div class="app-banner app-only-hide">
+<div class="app-banner">
   <div class="app-card">
     <div class="app-left">
       <div class="app-tag">📲 Android App · Free download</div>
@@ -849,7 +846,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
           <a class="foot-col-link" href="/login"><span class="foot-col-link-ico">🔑</span>Teacher Login</a>
           <a class="foot-col-link" href="/admin"><span class="foot-col-link-ico">🛡️</span>Admin Panel</a>
           <a class="foot-col-link" href="/demo"><span class="foot-col-link-ico">▶</span>Try Demo</a>
-          <a class="foot-col-link app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="foot-col-link-ico">📲</span>Download Android App</a>
+          <a class="foot-col-link" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="foot-col-link-ico">📲</span>Download Android App</a>
           <a class="foot-col-link" href="#features"><span class="foot-col-link-ico">⚡</span>Features</a>
           <a class="foot-col-link" href="#how"><span class="foot-col-link-ico">ℹ️</span>How it Works</a>
           <a class="foot-col-link" href="#reviews"><span class="foot-col-link-ico">⭐</span>Reviews</a>
@@ -909,22 +906,6 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
   </div>
   <div class="notif-drawer-foot"><span class="notif-foot-note">Notifications are stored on this device</span></div>
 </div>
-
-<!-- ══ APP-WRAPPER DETECTION (Median / GoNative) ══ -->
-<script>
-(function(){
-  function hideAppStuff(){
-    document.body.classList.add('is-native-app');
-  }
-  // Check immediately — works if Median's user agent string is active
-  if(/median/i.test(navigator.userAgent) || typeof window.median !== 'undefined'){
-    hideAppStuff();
-  }
-  // Median's JS bridge can finish initialising slightly after page load —
-  // this event fires when it's ready, so we re-check then too.
-  window.addEventListener('median_library_ready', hideAppStuff);
-})();
-</script>
 
 <!-- ══ FIREBASE ══ -->
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
