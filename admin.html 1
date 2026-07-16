@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>CBE Admin | Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
@@ -31,9 +31,10 @@
   --r:12px;--r2:7px;
 }
 
+html,body{width:100%;min-height:100vh}
 body{
   font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
-  font-size:13px;min-height:100vh;display:flex;
+  font-size:13px;min-height:100vh;display:flex;overflow-x:hidden;
 }
 
 /* ── SIDEBAR ── */
@@ -109,7 +110,7 @@ body{
 /* ── MAIN AREA ── */
 #main{
   margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;
-  min-height:100vh;
+  min-height:100vh;width:calc(100% - var(--sidebar-w));min-width:0;
 }
 
 /* ── TOPBAR ── */
@@ -134,7 +135,7 @@ body{
 .theme-toggle:hover{background:var(--bg);color:var(--text);border-color:var(--accent)}
 
 /* ── CONTENT ── */
-.outer{padding:20px 24px;flex:1}
+.outer{padding:20px 24px;flex:1;max-width:1440px;margin:0 auto;width:100%}
 .page-view{display:none}
 .page-view.active{display:block}
 
@@ -143,15 +144,14 @@ body{
 #screenLoad .spin{width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .65s linear infinite}
 #screenLoad p{font-size:12px;color:var(--text3);font-weight:600;letter-spacing:.3px}
 @keyframes sp{to{transform:rotate(360deg)}}
-#screenDash{display:none}
-#screenDash.show{display:block}
+#screenDash.show{display:block;width:100%}
 
 /* ── STAT CARDS ── */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px;width:100%}
 .stat-card{
   background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
   padding:14px 16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:4px;
-  animation:fadeUp .3s ease both;
+  animation:fadeUp .3s ease both;min-width:0;
 }
 .stat-card:nth-child(2){animation-delay:.05s}
 .stat-card:nth-child(3){animation-delay:.1s}
@@ -175,9 +175,9 @@ body{
 .btn:disabled{opacity:.5;cursor:not-allowed}
 
 /* ── DASHBOARD GRID ── */
-.dash-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px}
+.dash-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px;width:100%}
 @media (max-width:980px){.dash-grid{grid-template-columns:1fr}}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;animation:fadeUp .3s ease both}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;animation:fadeUp .3s ease both;min-width:0}
 .panel-head{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:7px}
 .panel-body{padding:16px 18px}
@@ -215,7 +215,7 @@ body{
 .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .bar-row:last-child{margin-bottom:0}
 .bar-label{font-size:11.5px;color:var(--text2);font-weight:600;width:64px;flex-shrink:0}
-.bar-track{flex:1;height:18px;background:var(--surf2);border-radius:5px;overflow:hidden;position:relative}
+.bar-track{flex:1;height:18px;background:var(--surf2);border-radius:5px;overflow:hidden;position:relative;min-width:0}
 .bar-fill{height:100%;border-radius:5px;transition:width .5s ease}
 .bar-count{font-size:11.5px;font-weight:700;color:var(--text);width:24px;text-align:right;flex-shrink:0}
 
@@ -230,8 +230,8 @@ body{
 .fsel{height:32px;padding:0 9px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:12.5px;color:var(--text);background:var(--surface);cursor:pointer;outline:none}
 .fsel:focus{border-color:var(--accent)}
 
-.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;animation:fadeUp .35s .1s ease both}
-.tbl-scroll{overflow-x:auto}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;animation:fadeUp .35s .1s ease both;width:100%}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;min-width:820px}
 thead th{background:#1e2d4d;color:#c8d8f8;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:0 14px;text-align:left;height:34px;white-space:nowrap;border-bottom:1px solid #2d3e61}
 thead th.tc{text-align:center}
@@ -257,6 +257,12 @@ tbody td.tc{text-align:center}
 .empty-row td{text-align:center;padding:44px;color:var(--text3)}
 .phone-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-family:monospace;color:var(--green-tx);background:var(--green-bg);padding:1px 7px;border-radius:4px;letter-spacing:.2px}
 .phone-missing{font-size:11px;color:#cbd5e1;font-style:italic}
+
+/* ── LESSON TYPE BADGES (E-learning) ── */
+.tbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700}
+.tbadge.video{background:var(--purple-bg);color:var(--purple-tx)}
+.tbadge.notes{background:var(--alight);color:var(--accent)}
+.tbadge.assignment{background:var(--amber-bg);color:var(--amber-tx)}
 
 /* ── MODALS ── */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;padding:20px}
@@ -341,7 +347,7 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
 /* ── TOASTS ── */
 #renewalDetectedBanner{display:none;position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#064e3b;color:#ecfdf5;border:1.5px solid #10b981;border-radius:10px;padding:12px 24px;font-size:13px;font-weight:700;z-index:900;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:slideDown .3s ease}
 @keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-#tc{position:fixed;top:62px;right:16px;z-index:999;display:flex;flex-direction:column;gap:6px}
+#tc{position:fixed;top:62px;right:16px;z-index:999;display:flex;flex-direction:column;gap:6px;max-width:calc(100vw - 32px)}
 .t{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:500;box-shadow:var(--sh2);animation:tin .25s ease;min-width:210px}
 .t.ok{background:#064e3b;color:#ecfdf5;border-left:3px solid #10b981}
 .t.err{background:#7f1d1d;color:#fef2f2;border-left:3px solid #ef4444}
@@ -375,6 +381,86 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
 [data-theme="dark"] .pov-exp-msg{color:#9aa6c4}
 [data-theme="dark"] .cs-card{background:#131b2e}
 [data-theme="dark"] select.minp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235e6b8a'/%3E%3C/svg%3E")}
+
+/* ── REFERRAL PROGRAM ── */
+.ref-hero{background:linear-gradient(135deg,#0f172a,#1e3a8a 55%,#2563eb);border-radius:var(--r);padding:22px 24px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:var(--sh2);width:100%}
+.ref-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 0%,rgba(147,197,253,.22),transparent 60%)}
+.ref-hero-top{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.ref-hero-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:800;margin-bottom:4px}
+.ref-hero-sub{font-size:12.5px;color:rgba(255,255,255,.7);max-width:440px;line-height:1.6}
+.ref-link-row{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:var(--r2);padding:10px 12px}
+.ref-link-text{flex:1;min-width:160px;font-family:monospace;font-size:12px;color:#fff;background:none;border:none;outline:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ref-copy-btn,.ref-wa-btn{padding:7px 14px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .14s;white-space:nowrap}
+.ref-copy-btn{background:#fff;color:#1e3a8a}.ref-copy-btn:hover{background:#dbeafe}
+.ref-wa-btn{background:#16a34a;color:#fff}.ref-wa-btn:hover{background:#15803d}
+.ref-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;width:100%}
+.ref-tier-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);text-align:center;min-width:0}
+.ref-tier-plan{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.ref-tier-amt{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:800;color:var(--green)}
+.ref-tier-note{font-size:10.5px;color:var(--text3);margin-top:2px}
+.ref-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px;width:100%}
+.rbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700}
+.rbadge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.rbadge.pending{background:var(--amber-bg);color:var(--amber-tx)}.rbadge.pending::before{background:var(--amber)}
+.rbadge.active{background:var(--green-bg);color:var(--green-tx)}.rbadge.active::before{background:var(--green)}
+.rbadge.rewarded{background:var(--purple-bg);color:var(--purple-tx)}.rbadge.rewarded::before{background:var(--purple)}
+
+/* ── MOBILE MENU CONTROLS (hidden on desktop) ── */
+.mobile-menu-btn{display:none;align-items:center;justify-content:center;width:34px;height:34px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;font-size:16px;flex-shrink:0}
+#sidebarBackdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:290}
+#sidebarBackdrop.show{display:block}
+.topbar-more-btn{display:none;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;font-size:16px;flex-shrink:0;position:relative}
+.topbar-more-menu{display:none;position:absolute;top:40px;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--sh2);min-width:170px;z-index:250;overflow:hidden}
+.topbar-more-menu.open{display:block}
+.topbar-more-menu button{display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;border:none;background:none;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer;text-align:left}
+.topbar-more-menu button:hover{background:var(--surf2)}
+
+/* ── RESPONSIVE BREAKPOINTS ── */
+@media (max-width:1500px){
+  .outer{max-width:100%}
+}
+@media (max-width:860px){
+  :root{--sidebar-w:240px}
+  #sidebar{transform:translateX(-100%);transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.35)}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0;width:100%}
+  .mobile-menu-btn{display:inline-flex}
+  #topbar{padding:0 14px;gap:8px}
+  .outer{padding:14px;max-width:100%}
+  .topbar-title{font-size:13px}
+  .topbar-school{display:none}
+  .topbar-actions-full{display:none !important}
+  .topbar-more-btn{display:inline-flex}
+  #subStatusBar{left:0}
+}
+@media (max-width:640px){
+  body{overflow-x:hidden}
+  .outer{padding:12px;width:100%;max-width:100%}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px;width:100%}
+  .stat-card{padding:11px 12px}
+  .stat-val{font-size:22px}
+  .qa-grid{grid-template-columns:1fr;width:100%}
+  .dash-grid{gap:12px;grid-template-columns:1fr !important;width:100%}
+  .panel{width:100%}
+  .sec-head{flex-direction:column;align-items:stretch}
+  .sec-tools{width:100%}
+  .search-wrap{flex:1;width:auto}
+  .search-wrap input{width:100%}
+  .fsel{flex:1}
+  .modal{max-width:94vw !important;max-height:88vh;overflow-y:auto}
+  .ref-hero{padding:18px 16px;width:100%}
+  .ref-tiers{grid-template-columns:1fr;width:100%}
+  .ref-stats{grid-template-columns:repeat(2,1fr);width:100%}
+  .ref-link-text{width:100%}
+  .pb-card{flex-wrap:wrap}
+  .pb-actions{width:100%;justify-content:flex-end}
+  .table-card{width:100%}
+}
+@media (max-width:420px){
+  .stats{grid-template-columns:1fr 1fr}
+  thead th,tbody td{padding:0 8px}
+  table{min-width:680px}
+}
 </style>
 </head>
 <body>
@@ -436,6 +522,11 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
         <span class="sb-item-icon">📈</span>
         <span class="sb-item-label">Analysis</span>
       </a>
+      <button class="sb-item" onclick="sbNav('referrals')" data-page="referrals">
+        <span class="sb-item-icon">🎁</span>
+        <span class="sb-item-label">Referrals</span>
+        <span class="sb-badge" id="sbReferralBadge" style="display:none">0</span>
+      </button>
 
       <div class="sb-divider"></div>
       <div class="sb-section-label">Communication</div>
@@ -450,10 +541,10 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
 
       <div class="sb-divider"></div>
       <div class="sb-section-label">Platform</div>
-      <button class="sb-item" onclick="openComingSoon('BETT E-learning','🎓','Online lessons, exams &amp; courses — powered by BETT LMS','Students get access to live lessons, recorded videos, online exams and digital coursework. All synced automatically from your school roster.')">
+      <button class="sb-item" onclick="sbNav('elearning')" data-page="elearning">
         <span class="sb-item-icon">🎓</span>
         <span class="sb-item-label">E-learning</span>
-        <span class="sb-badge soon">SOON</span>
+        <span class="sb-badge" id="sbLessonBadge" style="display:none">0</span>
       </button>
       <a class="sb-item" href="/settings">
         <span class="sb-item-icon">⚙️</span>
@@ -466,20 +557,34 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
     </div>
   </aside>
 
+  <div id="sidebarBackdrop" onclick="closeMobileMenu()"></div>
+
   <!-- ══ MAIN ══ -->
   <div id="main">
 
     <!-- TOPBAR -->
     <div id="topbar">
+      <button class="mobile-menu-btn" onclick="openMobileMenu()" title="Menu">☰</button>
       <div class="topbar-title-wrap">
         <span class="topbar-title" id="topbarTitle">Dashboard</span>
         <span class="topbar-school" id="topbarSchool"></span>
       </div>
       <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
-      <div class="topbar-actions" id="topbarActionsTeachers" style="display:none">
+      <div class="topbar-actions topbar-actions-full" id="topbarActionsTeachers" style="display:none">
         <button class="btn btn-outline btn-sm" onclick="loadTeachers()">🔄 Refresh</button>
         <button class="btn btn-outline btn-sm" onclick="copyRegLink()">🔗 Reg Link</button>
         <button class="btn btn-primary btn-sm" onclick="openAddTeacher()">➕ Add Teacher</button>
+      </div>
+      <div class="topbar-actions topbar-actions-full" id="topbarActionsElearning" style="display:none">
+        <button class="btn btn-outline btn-sm" onclick="loadLessons()">🔄 Refresh</button>
+      </div>
+      <div class="topbar-more-btn" id="topbarMoreBtn" style="display:none" onclick="toggleTopbarMore(event)">
+        ⋮
+        <div class="topbar-more-menu" id="topbarMoreMenu">
+          <button onclick="loadTeachers();closeTopbarMore()">🔄 Refresh</button>
+          <button onclick="copyRegLink();closeTopbarMore()">🔗 Reg Link</button>
+          <button onclick="openAddTeacher();closeTopbarMore()">➕ Add Teacher</button>
+        </div>
       </div>
     </div>
 
@@ -714,6 +819,21 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
       </div>
     </div>
 
+    <!-- LESSON PREVIEW MODAL -->
+    <div class="overlay" id="lessonViewOverlay">
+      <div class="modal" style="max-width:480px">
+        <div class="modal-head">
+          <div class="modal-title" id="lvTitle">📚 Lesson</div>
+          <button class="modal-close" onclick="el('lessonViewOverlay').classList.remove('open')">✕</button>
+        </div>
+        <div class="modal-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="lvMetaRow"></div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:16px" id="lvDesc">—</div>
+          <a class="btn btn-primary" style="width:100%;justify-content:center" id="lvOpenBtn" href="#" target="_blank">🔗 Open Content</a>
+        </div>
+      </div>
+    </div>
+
     <!-- FORCE SETUP OVERLAY -->
     <div class="overlay" id="setupOverlay" style="z-index:1000;background:rgba(6,12,28,.92);backdrop-filter:blur(16px)">
       <div class="modal" style="max-width:460px;overflow:hidden;border:none;border-radius:16px;box-shadow:0 32px 80px rgba(0,0,0,.6)">
@@ -789,10 +909,10 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
                   <span class="qa-label">Send Announcement</span>
                   <span class="qa-sub">Message all parents</span>
                 </button>
-                <button class="qa-btn" onclick="copyRegLink()">
-                  <span class="qa-icon">🔗</span>
-                  <span class="qa-label">Teacher Reg Link</span>
-                  <span class="qa-sub">Share self-registration link</span>
+                <button class="qa-btn" onclick="sbNav('elearning')">
+                  <span class="qa-icon">🎓</span>
+                  <span class="qa-label">View Lessons</span>
+                  <span class="qa-sub">See what teachers have posted</span>
                 </button>
                 <a class="qa-btn" href="/settings">
                   <span class="qa-icon">⚙️</span>
@@ -890,6 +1010,138 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
 
       </div><!-- /pageTeachers -->
 
+      <!-- ════════════════ E-LEARNING PAGE ════════════════ -->
+      <div class="page-view" id="pageElearning">
+
+        <div class="stats">
+          <div class="stat-card"><div class="stat-icon">🎓</div><div class="stat-val" id="statLessonsTotal">—</div><div class="stat-lbl">Total Lessons</div></div>
+          <div class="stat-card s-active"><div class="stat-icon">🎬</div><div class="stat-val" id="statLessonsVideo">—</div><div class="stat-lbl">Videos</div></div>
+          <div class="stat-card s-results"><div class="stat-icon">📄</div><div class="stat-val" id="statLessonsNotes">—</div><div class="stat-lbl">Notes / PDFs</div></div>
+          <div class="stat-card s-pending"><div class="stat-icon">📝</div><div class="stat-val" id="statLessonsAssign">—</div><div class="stat-lbl">Assignments</div></div>
+          <div class="stat-card s-students"><div class="stat-icon">👩‍🏫</div><div class="stat-val" id="statLessonsTeachers">—</div><div class="stat-lbl">Contributing Teachers</div></div>
+        </div>
+
+        <div class="sec-head">
+          <div class="sec-title">All Lessons</div>
+          <div class="sec-tools">
+            <div class="search-wrap"><input type="text" id="lessonSearchInp" placeholder="Search title, subject, teacher…" oninput="renderLessonsTable()"></div>
+            <select class="fsel" id="lessonFilterType" onchange="renderLessonsTable()">
+              <option value="">All Types</option>
+              <option value="video">🎬 Video</option>
+              <option value="notes">📄 Notes</option>
+              <option value="assignment">📝 Assignment</option>
+            </select>
+            <select class="fsel" id="lessonFilterGrade" onchange="renderLessonsTable()">
+              <option value="">All Grades</option>
+              <option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+              <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option>
+              <option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
+              <option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="tbl-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Lesson</th><th>Type</th><th>Class</th><th>Subject</th>
+                  <th>Teacher</th><th>Posted</th><th class="tc">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="lessonsTbody">
+                <tr class="empty-row"><td colspan="8"><div style="font-size:30px;margin-bottom:8px">⏳</div><div>Loading lessons…</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /pageElearning -->
+
+      <!-- ════════════════ REFERRALS PAGE ════════════════ -->
+      <div class="page-view" id="pageReferrals">
+
+        <div class="ref-hero">
+          <div class="ref-hero-top">
+            <div>
+              <div class="ref-hero-title">🎁 Refer a School, Earn Rewards</div>
+              <div class="ref-hero-sub">Share your unique link with other school admins. When a school you refer subscribes, you earn a reward automatically based on the plan they choose.</div>
+            </div>
+          </div>
+          <div class="ref-link-row">
+            <input type="text" class="ref-link-text" id="refLinkText" readonly value="Loading your referral link…" onclick="this.select()">
+            <button class="ref-copy-btn" onclick="copyReferralLink()">📋 Copy Link</button>
+            <button class="ref-wa-btn" onclick="shareReferralWhatsApp()">💬 WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px">
+          <div class="panel-head">
+            <div class="panel-title">💰 Payout M-Pesa Number</div>
+          </div>
+          <div class="panel-body">
+            <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.6">
+              This is the number that receives your referral rewards when a school you referred subscribes. Keep it up to date.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+              <div class="mfield" style="flex:1;min-width:200px;margin-bottom:0">
+                <label>M-Pesa Number</label>
+                <input class="minp" type="tel" id="refMpesaInput" placeholder="+254712345678">
+              </div>
+              <button class="btn btn-primary" id="refMpesaSaveBtn" onclick="saveReferralMpesaNumber()">💾 Save</button>
+            </div>
+            <div id="refMpesaStatus" style="font-size:11.5px;margin-top:8px;color:var(--text3)"></div>
+          </div>
+        </div>
+
+        <div class="ref-tiers">
+          <div class="ref-tier-card">
+            <div class="ref-tier-plan">Monthly Plan</div>
+            <div class="ref-tier-amt">KES 170</div>
+            <div class="ref-tier-note">per referred school</div>
+          </div>
+          <div class="ref-tier-card">
+            <div class="ref-tier-plan">Termly Plan</div>
+            <div class="ref-tier-amt">KES 500</div>
+            <div class="ref-tier-note">per referred school</div>
+          </div>
+          <div class="ref-tier-card">
+            <div class="ref-tier-plan">Annual Plan</div>
+            <div class="ref-tier-amt">KES 1,000</div>
+            <div class="ref-tier-note">per referred school</div>
+          </div>
+        </div>
+
+        <div class="ref-stats">
+          <div class="stat-card"><div class="stat-icon">🏫</div><div class="stat-val" id="refStatTotal">0</div><div class="stat-lbl">Schools Referred</div></div>
+          <div class="stat-card s-active"><div class="stat-icon">✅</div><div class="stat-val" id="refStatActive">0</div><div class="stat-lbl">Subscribed</div></div>
+          <div class="stat-card s-pending"><div class="stat-icon">⏳</div><div class="stat-val" id="refStatPending">0</div><div class="stat-lbl">Pending</div></div>
+          <div class="stat-card s-results"><div class="stat-icon">💰</div><div class="stat-val" id="refStatEarned">KES 0</div><div class="stat-lbl">Total Earned</div></div>
+        </div>
+
+        <div class="sec-head">
+          <div class="sec-title">Your Referrals</div>
+          <button class="btn btn-outline btn-sm" onclick="loadReferrals()">🔄 Refresh</button>
+        </div>
+
+        <div class="table-card">
+          <div class="tbl-scroll">
+            <table style="min-width:640px">
+              <thead>
+                <tr>
+                  <th>#</th><th>School</th><th>Plan</th><th class="tc">Status</th><th>Reward</th><th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="referralsTbody">
+                <tr class="empty-row"><td colspan="6"><div style="font-size:30px;margin-bottom:8px">🎁</div><div>Share your link to start earning</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /pageReferrals -->
+
     </div><!-- /outer -->
   </div><!-- /main -->
 
@@ -969,9 +1221,6 @@ function _applySchoolName(name, logoUrl){
 }
 
 async function _loadSchoolNameFallback(schoolId){
-  // Always try settings/{schoolId} directly so the name shows even if
-  // applySchoolSettings() (from school-settings.js) targets different elements
-  // or hasn't finished yet.
   try{
     const snap = await db.collection('settings').doc(schoolId).get();
     if(snap.exists){
@@ -981,7 +1230,7 @@ async function _loadSchoolNameFallback(schoolId){
   }catch(e){ log('warn','School name fallback load failed',e.message); }
 }
 
-// ── COMING SOON MODAL ──
+// ── COMING SOON MODAL (kept for future features) ──
 function openComingSoon(title,glyph,sub,desc){
   el('csTitle').textContent=title;
   el('csGlyph').textContent=glyph;
@@ -1005,13 +1254,28 @@ function sbNav(page){
   const target = el('page'+page.charAt(0).toUpperCase()+page.slice(1));
   if(target) target.classList.add('active');
 
-  const titles = {dashboard:'Dashboard', teachers:'Teachers'};
+  const titles = {dashboard:'Dashboard', teachers:'Teachers', referrals:'Referrals', elearning:'E-Learning'};
   el('topbarTitle').textContent = titles[page] || page;
 
   el('topbarActionsTeachers').style.display = (page==='teachers') ? 'flex' : 'none';
+  el('topbarActionsElearning').style.display = (page==='elearning') ? 'flex' : 'none';
+  el('topbarMoreBtn').style.display = (page==='teachers') ? '' : 'none';
+  closeTopbarMore();
 
   if(page==='dashboard') refreshDashboard();
+  if(page==='referrals') loadReferrals();
+  if(page==='elearning') loadLessons();
+  closeMobileMenu();
 }
+
+// ══ MOBILE SIDEBAR DRAWER ══
+function openMobileMenu(){el('sidebar').classList.add('open');el('sidebarBackdrop').classList.add('show');}
+function closeMobileMenu(){el('sidebar').classList.remove('open');el('sidebarBackdrop').classList.remove('show');}
+
+// ══ TOPBAR "MORE" MENU (mobile) ══
+function toggleTopbarMore(e){e.stopPropagation();el('topbarMoreMenu').classList.toggle('open');}
+function closeTopbarMore(){const m=el('topbarMoreMenu');if(m)m.classList.remove('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.topbar-more-btn'))closeTopbarMore();});
 
 function show(screen){
   ['screenLoad','screenDash'].forEach(s=>{const n=el(s);if(!n)return;n.style.display='none';n.classList.remove('show');});
@@ -1047,9 +1311,10 @@ auth.onAuthStateChanged(async u=>{
     checkSchoolSetup();
     loadTeachers();
     loadResultsCount();
+    loadReferrals();
+    loadLessonsBadgeOnly();
     _loadSchoolNameFallback(_schoolId);
     applySchoolSettings(db).then(()=>{
-      // school-settings.js may populate window.schoolSettings — sync name from there too
       if(window.schoolSettings?.name) _applySchoolName(window.schoolSettings.name, window.schoolSettings.logoUrl||window.schoolSettings.logo);
     }).catch(()=>{});
     _patchTeachersSchoolId(_schoolId).catch(()=>{});
@@ -1563,7 +1828,8 @@ el('editOverlay').addEventListener('click',e=>{if(e.target===el('editOverlay'))c
 el('delOverlay').addEventListener('click',e=>{if(e.target===el('delOverlay'))closeDel();});
 el('reassignOverlay').addEventListener('click',e=>{if(e.target===el('reassignOverlay'))closeReassign();});
 el('addTeacherOverlay').addEventListener('click',e=>{if(e.target===el('addTeacherOverlay'))closeAddTeacher();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEdit();closeDel();closeReassign();closeAddTeacher();}});
+el('lessonViewOverlay').addEventListener('click',e=>{if(e.target===el('lessonViewOverlay'))el('lessonViewOverlay').classList.remove('open');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEdit();closeDel();closeReassign();closeAddTeacher();el('lessonViewOverlay').classList.remove('open');}});
 
 // ══ ADD TEACHER ══
 function openAddTeacher(){
@@ -1633,6 +1899,217 @@ function updateRegLink(){let base=el('regBaseUrl').value.trim();if(!base)return;
 function doCopyLink(){const link=el('regLinkText').value;navigator.clipboard.writeText(link).then(()=>toast('✅ Link copied to clipboard')).catch(()=>{el('regLinkText').select?.();document.execCommand('copy');toast('✅ Copied');});}
 function doShareWhatsApp(){const link=el('regLinkText').value;const msg=encodeURIComponent(`Hello! Please use this link to register as a teacher on our CBE Mark Sheet System:\n\n${link}\n\nFill in your details and submit. I will approve your account.`);window.open(`https://wa.me/?text=${msg}`,'_blank');}
 
+// ══════════════════════════════════════════════════════════════════
+//  E-LEARNING — admin-wide lesson visibility across all teachers
+// ══════════════════════════════════════════════════════════════════
+let allLessons=[], _lessonsUnsub=null;
+
+async function loadLessonsBadgeOnly(){
+  if(!_schoolId)return;
+  try{
+    const snap=await db.collection('lessons').where('schoolId','==',_schoolId).get();
+    const badge=el('sbLessonBadge');
+    if(badge){if(snap.size>0){badge.textContent=snap.size;badge.style.display='';}else{badge.style.display='none';}}
+  }catch(e){log('warn','Lesson badge load failed',e.message);}
+}
+
+function loadLessons(){
+  if(!_schoolId)return;
+  if(_lessonsUnsub){_lessonsUnsub();_lessonsUnsub=null;}
+  el('lessonsTbody').innerHTML=`<tr class="empty-row"><td colspan="8"><div style="font-size:30px;margin-bottom:8px">⏳</div><div>Loading lessons…</div></td></tr>`;
+  _lessonsUnsub=db.collection('lessons').where('schoolId','==',_schoolId).onSnapshot(snap=>{
+    allLessons=snap.docs.map(d=>({id:d.id,...d.data()}));
+    allLessons.sort((a,b)=>(b.createdAt?.toMillis?.()??0)-(a.createdAt?.toMillis?.()??0));
+    updateLessonStats();
+    renderLessonsTable();
+    const badge=el('sbLessonBadge');
+    if(badge){if(allLessons.length>0){badge.textContent=allLessons.length;badge.style.display='';}else{badge.style.display='none';}}
+  },e=>{
+    el('lessonsTbody').innerHTML=`<tr class="empty-row"><td colspan="8"><div style="font-size:30px;margin-bottom:8px">❌</div><div>${e.code==='permission-denied'?'Permission denied — check Firestore rules':e.message}</div></td></tr>`;
+  });
+}
+
+function updateLessonStats(){
+  const video=allLessons.filter(l=>l.type==='video').length;
+  const notes=allLessons.filter(l=>l.type==='notes').length;
+  const assign=allLessons.filter(l=>l.type==='assignment').length;
+  const teachers=new Set(allLessons.map(l=>l.teacherId).filter(Boolean));
+  el('statLessonsTotal').textContent=allLessons.length;
+  el('statLessonsVideo').textContent=video;
+  el('statLessonsNotes').textContent=notes;
+  el('statLessonsAssign').textContent=assign;
+  el('statLessonsTeachers').textContent=teachers.size;
+}
+
+function renderLessonsTable(){
+  const q=(el('lessonSearchInp')?.value||'').trim().toLowerCase();
+  const ft=el('lessonFilterType')?.value||'';
+  const fg=el('lessonFilterGrade')?.value||'';
+  const list=allLessons.filter(l=>{
+    const mq=!q||[l.title,l.subject,l.teacherName].some(v=>(v||'').toLowerCase().includes(q));
+    return mq&&(!ft||l.type===ft)&&(!fg||l.grade===fg);
+  });
+  if(!list.length){el('lessonsTbody').innerHTML=`<tr class="empty-row"><td colspan="8"><div style="font-size:30px;margin-bottom:8px">🎓</div><div>No lessons found</div></td></tr>`;return;}
+  const ICONS={video:'🎬',notes:'📄',assignment:'📝'};
+  el('lessonsTbody').innerHTML=list.map((l,i)=>{
+    const date=l.createdAt?.toDate?l.createdAt.toDate().toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'}):'—';
+    const classLabel=l.grade?(l.stream?`${l.grade} · ${l.stream}`:l.grade):'—';
+    return `<tr>
+      <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
+      <td><div class="t-name">${ICONS[l.type]||'📄'} ${l.title||'—'}</div>${l.desc?`<div class="t-email" style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.desc}</div>`:''}</td>
+      <td><span class="tbadge ${l.type}">${l.type}</span></td>
+      <td class="t-meta">${classLabel}</td>
+      <td class="t-meta">${l.subject||'—'}</td>
+      <td class="t-meta">${l.teacherName||'—'}</td>
+      <td class="t-meta">${date}</td>
+      <td><div class="act-wrap">
+        <button class="act-btn" style="background:var(--alight);color:var(--accent)" onclick="viewLesson('${l.id}')">👁️ View</button>
+        <button class="act-btn act-delete" onclick="deleteLesson('${l.id}')" title="Delete">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function viewLesson(id){
+  const l=allLessons.find(x=>x.id===id);if(!l)return;
+  const ICONS={video:'🎬',notes:'📄',assignment:'📝'};
+  el('lvTitle').textContent=`${ICONS[l.type]||'📄'} ${l.title||'Lesson'}`;
+  const classLabel=l.grade?(l.stream?`${l.grade} · ${l.stream}`:l.grade):'—';
+  el('lvMetaRow').innerHTML=`
+    <span class="tbadge ${l.type}">${l.type}</span>
+    <span class="phone-badge" style="color:var(--text2);background:var(--surf2)">🏫 ${classLabel}</span>
+    ${l.subject?`<span class="phone-badge" style="color:var(--text2);background:var(--surf2)">📘 ${l.subject}</span>`:''}
+    ${l.dueDate?`<span class="phone-badge" style="color:var(--amber-tx);background:var(--amber-bg)">⏰ Due ${l.dueDate}</span>`:''}
+  `;
+  el('lvDesc').textContent=l.desc||'No description provided.';
+  const link=l.videoUrl||l.fileUrl;
+  const btn=el('lvOpenBtn');
+  if(link){btn.href=link;btn.style.display='flex';}else{btn.style.display='none';}
+  el('lessonViewOverlay').classList.add('open');
+}
+
+async function deleteLesson(id){
+  const l=allLessons.find(x=>x.id===id);if(!l)return;
+  if(!confirm(`Delete "${l.title}"? This cannot be undone.`))return;
+  try{
+    await db.collection('lessons').doc(id).delete();
+    toast('Lesson deleted');
+  }catch(e){toast('Delete failed: '+e.message,'err');}
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  REFERRAL PROGRAM — schools refer other schools, admin earns rewards
+// ══════════════════════════════════════════════════════════════════
+const REFERRAL_REWARDS = { monthly: 170, termly: 500, annual: 1000 };
+let _referralsUnsub=null, allReferrals=[];
+
+function _referralLink(){
+  if(!_schoolId) return '';
+  const href=window.location.href.split('?')[0].split('#')[0];
+  const base=href.substring(0,href.lastIndexOf('/')+1);
+  return base+'register?ref='+_schoolId;
+}
+function _renderReferralLink(){
+  const inp=el('refLinkText');if(!inp)return;
+  const link=_referralLink();
+  inp.value=link||'—';
+}
+function copyReferralLink(){
+  const link=_referralLink();if(!link){toast('Not logged in','err');return;}
+  navigator.clipboard.writeText(link).then(()=>toast('✅ Referral link copied')).catch(()=>{el('refLinkText').select?.();document.execCommand('copy');toast('✅ Copied');});
+}
+function shareReferralWhatsApp(){
+  const link=_referralLink();if(!link){toast('Not logged in','err');return;}
+  const schoolName=_schoolName||window.schoolSettings?.name||'our school';
+  const msg=encodeURIComponent(`Hello! I'm using CBE Mark Sheet System at ${schoolName} and thought your school might benefit too. Sign up using my referral link:\n\n${link}\n\nYou'll get set up quickly, and it helps our school earn a referral reward. 🎁`);
+  window.open(`https://wa.me/?text=${msg}`,'_blank');
+}
+async function loadReferralMpesaNumber(){
+  if(!_schoolId) return;
+  try{
+    const snap = await db.collection('settings').doc(_schoolId).get();
+    const num = snap.exists ? (snap.data().referralMpesaNumber || '') : '';
+    const inp = el('refMpesaInput'); if(inp) inp.value = num;
+    const status = el('refMpesaStatus');
+    if(status) status.innerHTML = num
+      ? `Currently set to <strong>${num}</strong>`
+      : `⚠️ No M-Pesa number set — rewards can't be paid out until you add one.`;
+  }catch(e){ log('warn','Load referral mpesa number failed',e.message); }
+}
+
+async function saveReferralMpesaNumber(){
+  if(!_schoolId){toast('Not authenticated — please refresh','err');return;}
+  const inp = el('refMpesaInput');
+  const raw = inp.value.trim();
+  if(!raw){toast('Enter a phone number first','err');return;}
+  let digits = raw.replace(/\D/g,'');
+  if(digits.startsWith('0')) digits = '254'+digits.slice(1);
+  if(!digits.startsWith('254')) digits = '254'+digits;
+  if(digits.length !== 12){toast('Enter a valid Kenyan phone number (e.g. 0712345678)','err');return;}
+  const btn = el('refMpesaSaveBtn'); btn.disabled=true; btn.textContent='Saving…';
+  try{
+    const formatted = '+'+digits;
+    await db.collection('settings').doc(_schoolId).set({
+      referralMpesaNumber: formatted,
+      referralMpesaUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+    inp.value = formatted;
+    el('refMpesaStatus').innerHTML = `Currently set to <strong>${formatted}</strong>`;
+    toast('✅ M-Pesa number saved');
+  }catch(e){ toast('Save failed: '+e.message,'err'); }
+  btn.disabled=false; btn.textContent='💾 Save';
+}
+function loadReferrals(){
+  if(!_schoolId)return;
+  if(_referralsUnsub){_referralsUnsub();_referralsUnsub=null;}
+  _renderReferralLink();
+  loadReferralMpesaNumber(); 
+  el('referralsTbody').innerHTML=`<tr class="empty-row"><td colspan="6"><div style="font-size:30px;margin-bottom:8px">⏳</div><div>Loading referrals…</div></td></tr>`;
+  _referralsUnsub=db.collection('referrals').where('referrerSchoolId','==',_schoolId).onSnapshot(snap=>{
+    allReferrals=[];
+    snap.forEach(d=>allReferrals.push({id:d.id,...d.data()}));
+    allReferrals.sort((a,b)=>(b.createdAt?.toMillis?.()??0)-(a.createdAt?.toMillis?.()??0));
+    _renderReferralStats();
+    _renderReferralTable();
+  },e=>{
+    el('referralsTbody').innerHTML=`<tr class="empty-row"><td colspan="6"><div style="font-size:30px;margin-bottom:8px">❌</div><div>${e.code==='permission-denied'?'Permission denied — check Firestore rules':e.message}</div></td></tr>`;
+  });
+}
+function _renderReferralStats(){
+  const total=allReferrals.length;
+  const active=allReferrals.filter(r=>r.status==='active'||r.status==='rewarded').length;
+  const pending=allReferrals.filter(r=>r.status==='pending').length;
+  const earned=allReferrals.reduce((sum,r)=>sum+(r.rewardGranted?(r.rewardAmount||0):0),0);
+  el('refStatTotal').textContent=total;
+  el('refStatActive').textContent=active;
+  el('refStatPending').textContent=pending;
+  el('refStatEarned').textContent='KES '+earned.toLocaleString();
+  const badge=el('sbReferralBadge');
+  if(badge){if(pending>0){badge.textContent=pending;badge.style.display='';}else{badge.style.display='none';}}
+}
+function _renderReferralTable(){
+  if(!allReferrals.length){
+    el('referralsTbody').innerHTML=`<tr class="empty-row"><td colspan="6"><div style="font-size:30px;margin-bottom:8px">🎁</div><div>Share your link to start earning</div></td></tr>`;
+    return;
+  }
+  el('referralsTbody').innerHTML=allReferrals.map((r,i)=>{
+    const date=r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'}):'—';
+    const status=r.status||'pending';
+    const statusLabel=status.charAt(0).toUpperCase()+status.slice(1);
+    const plan=r.plan?r.plan.charAt(0).toUpperCase()+r.plan.slice(1):'—';
+    const rewardAmt=r.rewardAmount||(r.plan&&REFERRAL_REWARDS[r.plan])||0;
+    const rewardCell=r.rewardGranted?`<strong style="color:var(--green-tx)">KES ${rewardAmt.toLocaleString()} ✓</strong>`:(rewardAmt?`KES ${rewardAmt.toLocaleString()} (pending)`:'—');
+    return `<tr>
+      <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
+      <td class="t-name">${r.referredSchoolName||r.referredSchoolId||'—'}</td>
+      <td class="t-meta">${plan}</td>
+      <td class="tc"><span class="rbadge ${r.rewardGranted?'rewarded':status}">${r.rewardGranted?'Rewarded':statusLabel}</span></td>
+      <td class="t-meta">${rewardCell}</td>
+      <td class="t-meta">${date}</td>
+    </tr>`;
+  }).join('');
+}
+
 // ══ SESSION TRACKING ══
 async function _trackSession(user,profile){
   let ip='—';
@@ -1681,8 +2158,8 @@ async function sendAnnouncementSMS(){
 </script>
 
 <script src="school-settings.js"></script>
-<script src="subscription-guard.js?v=2"></script>
-  <script src="dev.js" async></script>
+<script src="subscription-guard.js?v=3"></script>
+  <script src="dev.jss" async></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"9a6fdd38ee454483a9aa3baf59e5691f","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
