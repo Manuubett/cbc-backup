@@ -721,7 +721,7 @@ function _studentAuthEmail(admissionNumber, schoolId){
   const clean=admissionNumber.toLowerCase().replace(/[^a-z0-9]/g,'');
   return `${clean}@${schoolId}.cbeauth.local`;
 }
-function _randomPin(){return String(Math.floor(1000+Math.random()*9000));}
+function _randomPin(){return String(Math.floor(100000+Math.random()*900000));}
 
 let _loginModalStudent=null;
 window.openLoginModal=function(id){
@@ -730,7 +730,7 @@ window.openLoginModal=function(id){
   el('lcStudentName').textContent=s.name;
   el('lcSchoolCode').textContent=_schoolCode||'—';
   el('lcAdmNo').textContent=s.admissionNumber;
-  el('lcPin').textContent='••••';
+  el('lcPin').textContent='••••••';
   el('lcStatus').textContent=s.authUid
     ? 'Login already set up. Generating a new PIN will replace the old one immediately.'
     : 'No login set up yet for this student — generate one now.';
