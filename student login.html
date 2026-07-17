@@ -1,0 +1,269 @@
+<!--
+  CBE E-Learning — Student Login
+  Copyright © 2026 Bett Emanuel — https://bett.website
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<title>Student Login | CBE E-Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Familjen+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#e8ecf4;--surface:#fff;--surf2:#f3f5fa;--border:#dce1ec;
+  --text:#131c2e;--text2:#4f6080;--text3:#9aaabb;
+  --accent:#1a56db;--ah:#1447c0;--alight:#eff4ff;
+  --green:#059669;--green-bg:#d1fae5;--green-tx:#065f46;
+  --red:#dc2626;--red-bg:#fee2e2;--red-tx:#991b1b;
+  --amber:#d97706;--amber-bg:#fef3c7;--amber-tx:#92400e;
+  --sh:0 1px 3px rgba(0,0,0,.05);--sh2:0 12px 32px rgba(20,30,60,.12);
+  --r:12px;--r2:8px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13.5px;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+body.dark{--bg:#0c0f18;--surface:#141924;--surf2:#1a2030;--border:#252d42;--text:#e0e8f8;--text2:#7a90b8;--text3:#3d4f72;--alight:#172050}
+
+.wrap{width:100%;max-width:400px}
+.brand{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:22px;text-align:center}
+.brand-mark{width:52px;height:52px;background:var(--accent);border-radius:14px;display:grid;place-items:center;color:#fff;font-size:26px;box-shadow:0 8px 20px rgba(26,86,219,.25)}
+.brand-title{font-family:'Familjen Grotesk',sans-serif;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.brand-sub{font-size:12px;color:var(--text3)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh2);padding:26px 24px}
+.card-title{font-family:'Familjen Grotesk',sans-serif;font-size:16px;font-weight:800;margin-bottom:4px}
+.card-desc{font-size:12px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+
+.form-row{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.form-row label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+.finp{padding:11px 14px;background:var(--surf2);border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:14px;color:var(--text);outline:none;transition:border-color .15s;width:100%}
+.finp:focus{border-color:var(--accent)}
+.finp.pin{letter-spacing:6px;font-weight:700;text-align:center;font-size:18px}
+.finp.code{text-transform:uppercase}
+.field-err{font-size:11.5px;color:var(--red);margin-top:2px;display:none}
+.field-err.show{display:block}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 16px;border-radius:var(--r2);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .14s;width:100%}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--ah)}
+.btn-primary:disabled{opacity:.6;cursor:default}
+.btn-outline{background:none;border:1.5px solid var(--border);color:var(--text2);margin-top:8px}
+.btn-outline:hover{background:var(--bg)}
+
+.help-row{display:flex;justify-content:center;gap:6px;margin-top:16px;font-size:12px;color:var(--text3)}
+.help-row a{color:var(--accent);text-decoration:none;font-weight:600;cursor:pointer}
+.help-row a:hover{text-decoration:underline}
+
+.spin{width:15px;height:15px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .65s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.step{display:none}
+.step.active{display:block}
+
+.pin-hint{background:var(--alight);border:1px solid #c7d9ff;border-radius:var(--r2);padding:10px 13px;font-size:11.5px;color:var(--accent);margin-bottom:16px;line-height:1.5;display:flex;gap:8px;align-items:flex-start}
+body.dark .pin-hint{background:#172050;border-color:#2a3a7a}
+
+.theme-toggle{position:fixed;top:16px;right:16px;width:36px;height:36px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;font-size:16px;display:grid;place-items:center;box-shadow:var(--sh)}
+
+#tc{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;gap:6px;width:100%;max-width:360px;padding:0 16px}
+.t{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:500;box-shadow:var(--sh2);animation:tin .25s ease}
+.t.ok{background:#064e3b;color:#ecfdf5;border-left:3px solid var(--green)}
+.t.err{background:#7f1d1d;color:#fef2f2;border-left:3px solid var(--red)}
+.t.info{background:#1e3a5f;color:#dbeafe;border-left:3px solid var(--accent)}
+@keyframes tin{from{transform:translateY(-110%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes tout{to{transform:translateY(-110%);opacity:0}}
+</style>
+</head>
+<body>
+<div id="tc"></div>
+<button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
+
+<div class="wrap">
+  <div class="brand">
+    <div class="brand-mark" id="brandMark">🎓</div>
+    <div class="brand-title" id="brandTitle">CBE E-Learning</div>
+    <div class="brand-sub">Student sign in</div>
+  </div>
+
+  <div class="card">
+    <!-- STEP 1: LOGIN -->
+    <div class="step active" id="stepLogin">
+      <div class="card-title">Sign in</div>
+      <div class="card-desc">Use the details your teacher or school gave you.</div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-row">
+          <label>School Code</label>
+          <input class="finp code" id="fSchoolCode" placeholder="e.g. GRNH4821" autocomplete="off">
+          <span class="field-err" id="err-code">Enter the school code your teacher gave you</span>
+        </div>
+        <div class="form-row">
+          <label>Admission Number</label>
+          <input class="finp" id="fAdmNo" placeholder="e.g. JR-2026-001" autocomplete="off">
+          <span class="field-err" id="err-adm">Enter your admission number</span>
+        </div>
+        <div class="form-row">
+          <label>PIN</label>
+          <input class="finp pin" id="fPin" placeholder="••••" maxlength="6" inputmode="numeric" autocomplete="off">
+          <span class="field-err" id="err-pin">Enter your PIN</span>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginBtn">Sign In</button>
+      </form>
+      <div class="help-row"><span>Forgot your PIN? <a onclick="toast('Ask your class teacher to reset it for you','info')">Ask your teacher</a></span></div>
+    </div>
+
+    <!-- STEP 2: FORCED PIN CHANGE (first login) -->
+    <div class="step" id="stepNewPin">
+      <div class="card-title">Choose a new PIN</div>
+      <div class="card-desc">This is your first time signing in. Pick a 4–6 digit PIN only you know.</div>
+      <div class="pin-hint"><span>🔒</span><span>Don't use your admission number or birth year — pick something you'll remember but others won't guess.</span></div>
+      <form id="newPinForm" novalidate>
+        <div class="form-row">
+          <label>New PIN</label>
+          <input class="finp pin" id="fNewPin" maxlength="6" inputmode="numeric" autocomplete="off">
+          <span class="field-err" id="err-newpin">PIN must be 4–6 digits</span>
+        </div>
+        <div class="form-row">
+          <label>Confirm PIN</label>
+          <input class="finp pin" id="fNewPin2" maxlength="6" inputmode="numeric" autocomplete="off">
+          <span class="field-err" id="err-newpin2">PINs don't match</span>
+        </div>
+        <button type="submit" class="btn btn-primary" id="newPinBtn">Save & Continue</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+
+/* ══ THEME ══ */
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  el('themeBtn').textContent=document.body.classList.contains('dark')?'☀️':'🌙';
+  localStorage.setItem('cbe_theme',document.body.classList.contains('dark')?'dark':'light');
+}
+if(localStorage.getItem('cbe_theme')==='dark'){document.body.classList.add('dark');el('themeBtn').textContent='☀️';}
+
+/* ══ TOAST ══ */
+function toast(msg,type='ok'){
+  const t=document.createElement('div');t.className=`t ${type}`;
+  t.innerHTML=`<span>${type==='ok'?'✅':type==='err'?'❌':'ℹ️'}</span>${msg}`;
+  el('tc').appendChild(t);
+  setTimeout(()=>{t.style.animation='tout .25s ease forwards';setTimeout(()=>t.remove(),280);},2800);
+}
+
+/* ══ FIREBASE (same project as the rest of the CBE platform) ══ */
+firebase.initializeApp({
+  apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
+  authDomain:"bett-294a2.firebaseapp.com",
+  projectId:"bett-294a2",
+  storageBucket:"bett-294a2.appspot.com",
+  messagingSenderId:"1055511650032",
+  appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
+});
+const db=firebase.firestore(), auth=firebase.auth();
+auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
+
+function _studentAuthEmail(admissionNumber, schoolId){
+  const clean=admissionNumber.toLowerCase().replace(/[^a-z0-9]/g,'');
+  return `${clean}@${schoolId}.cbeauth.local`;
+}
+
+let _pendingStudentDoc=null, _pendingSchoolId=null;
+
+/* ══ STEP 1: LOGIN ══ */
+el('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const code=el('fSchoolCode').value.trim().toUpperCase();
+  const admNo=el('fAdmNo').value.trim();
+  const pin=el('fPin').value.trim();
+
+  const codeOk=!!code, admOk=!!admNo, pinOk=!!pin;
+  el('err-code').classList.toggle('show', !codeOk);
+  el('err-adm').classList.toggle('show', !admOk);
+  el('err-pin').classList.toggle('show', !pinOk);
+  if(!codeOk || !admOk || !pinOk)return;
+
+  const btn=el('loginBtn');btn.disabled=true;btn.innerHTML='<div class="spin"></div> Signing in…';
+
+  try{
+    // 1. Resolve the school from its short code
+    const settingsSnap=await db.collection('settings').where('code','==',code).limit(1).get();
+    if(settingsSnap.empty){
+      toast('School code not recognised — check with your teacher','err');
+      btn.disabled=false;btn.innerHTML='Sign In';return;
+    }
+    const schoolDoc=settingsSnap.docs[0];
+    const schoolId=schoolDoc.id;
+    const schoolData=schoolDoc.data();
+    if(schoolData.name){el('brandTitle').textContent=schoolData.name;document.title=schoolData.name+' | Student Login';}
+    if(schoolData.logoUrl){el('brandMark').innerHTML=`<img src="${schoolData.logoUrl}" style="width:100%;height:100%;object-fit:contain;border-radius:inherit" onerror="this.parentElement.textContent='🎓'">`;}
+    if(schoolData.primaryColor){document.documentElement.style.setProperty('--accent',schoolData.primaryColor);document.documentElement.style.setProperty('--ah',schoolData.primaryColor);}
+
+    // 2. Sign in with the synthetic email built from admission number + school
+    const email=_studentAuthEmail(admNo, schoolId);
+    const cred=await auth.signInWithEmailAndPassword(email, pin);
+
+    // 3. Fetch the matching student profile
+    const stuSnap=await db.collection('students')
+      .where('schoolId','==',schoolId)
+      .where('authUid','==',cred.user.uid)
+      .limit(1).get();
+    if(stuSnap.empty){
+      toast('Login worked but no student record was found — contact your teacher','err');
+      await auth.signOut();btn.disabled=false;btn.innerHTML='Sign In';return;
+    }
+    const studentDoc=stuSnap.docs[0];
+    const student={id:studentDoc.id,...studentDoc.data()};
+
+    sessionStorage.setItem('cbe_school_id', schoolId);
+    sessionStorage.setItem('cbe_student_id', student.id);
+
+    if(student.mustChangePin){
+      _pendingStudentDoc=student; _pendingSchoolId=schoolId;
+      el('stepLogin').classList.remove('active');
+      el('stepNewPin').classList.add('active');
+      btn.disabled=false;btn.innerHTML='Sign In';
+      return;
+    }
+
+    toast('Welcome back, '+student.name.split(' ')[0]+'!');
+    window.location.href='student-dashboard.html';
+  }catch(err){
+    const msg = err.code==='auth/wrong-password' || err.code==='auth/user-not-found' || err.code==='auth/invalid-credential'
+      ? 'Admission number or PIN is incorrect'
+      : err.message;
+    toast(msg,'err');
+    btn.disabled=false;btn.innerHTML='Sign In';
+  }
+});
+
+/* ══ STEP 2: FORCED PIN CHANGE ══ */
+el('newPinForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const p1=el('fNewPin').value.trim(), p2=el('fNewPin2').value.trim();
+  const validFormat=/^\d{4,6}$/.test(p1);
+  el('err-newpin').classList.toggle('show', !validFormat);
+  el('err-newpin2').classList.toggle('show', validFormat && p1!==p2);
+  if(!validFormat || p1!==p2)return;
+
+  const btn=el('newPinBtn');btn.disabled=true;btn.innerHTML='<div class="spin"></div> Saving…';
+  try{
+    const user=auth.currentUser;
+    await user.updatePassword(p1);
+    await db.collection('students').doc(_pendingStudentDoc.id).update({mustChangePin:false});
+    toast('PIN updated. Welcome, '+_pendingStudentDoc.name.split(' ')[0]+'!');
+    window.location.href='student-dashboard.html';
+  }catch(err){
+    toast(err.message,'err');
+    btn.disabled=false;btn.innerHTML='Save & Continue';
+  }
+});
+</script>
+</body>
+</html>
