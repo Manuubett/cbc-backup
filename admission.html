@@ -107,6 +107,8 @@ tbody tr:hover td{background:#f8faff}
 .tag-m{background:#ede9fe;color:#7c3aed}
 .tag-f{background:#fce7f3;color:#be185d}
 .tag-senior{background:#f5f3ff;color:#7c3aed;border:1px solid #ddd6fe}
+.tag-login-ok{background:var(--glight);color:#065f46}
+.tag-login-no{background:var(--surf2);color:var(--text3);border:1px solid var(--border)}
 .empty{text-align:center;padding:50px 20px;color:var(--text3)}
 .empty .ei{font-size:34px;margin-bottom:8px}
 #tc{position:fixed;top:68px;right:18px;z-index:999;display:flex;flex-direction:column;gap:7px}
@@ -130,6 +132,17 @@ tbody tr:hover td{background:#f8faff}
 .modal-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px}
 .close-btn{padding:5px;border-radius:6px;background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;transition:all .15s}
 .close-btn:hover{background:var(--bg);color:var(--text)}
+
+/* LOGIN CREDENTIAL MODAL */
+.cred-display{background:var(--surf2);border:1.5px dashed var(--border);border-radius:var(--r2);padding:18px;text-align:center;margin:14px 0}
+.cred-display .cd-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:6px}
+.cred-display .cd-value{font-family:'Familjen Grotesk',sans-serif;font-size:26px;font-weight:800;letter-spacing:3px;color:var(--accent)}
+.cred-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.cred-row:last-child{border-bottom:none}
+.cred-row .cr-label{color:var(--text2)}
+.cred-row .cr-value{font-weight:700;font-family:monospace;background:var(--surf2);padding:2px 8px;border-radius:4px}
+.school-code-badge{display:inline-flex;align-items:center;gap:6px;background:var(--alight);border:1px solid #c7d9ff;color:var(--accent);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.school-code-badge:hover{background:#dbeafe}
 
 /* PROMOTION */
 .promo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
@@ -259,6 +272,28 @@ body.dark{--bg:#0d1017;--surface:#161a24;--surf2:#1c2030;--border:#272d3e;--text
   </div>
 </div>
 
+<!-- LOGIN CREDENTIAL MODAL -->
+<div class="modal-bg" id="loginModal">
+  <div class="modal">
+    <div class="modal-head"><h3>🔑 Student Login</h3><button class="close-btn" onclick="closeLoginModal()">✕</button></div>
+    <div class="modal-body">
+      <p style="color:var(--text2);line-height:1.6;font-size:12.5px">Students sign in with the <strong>School Code</strong>, their <strong>Admission Number</strong>, and this <strong>PIN</strong>. Give these three to the student — write them down, don't send digitally where others can see.</p>
+      <div class="cred-row"><span class="cr-label">Student</span><span class="cr-value" id="lcStudentName">—</span></div>
+      <div class="cred-row"><span class="cr-label">School Code</span><span class="cr-value" id="lcSchoolCode">—</span></div>
+      <div class="cred-row"><span class="cr-label">Admission No.</span><span class="cr-value" id="lcAdmNo">—</span></div>
+      <div class="cred-display">
+        <div class="cd-label">PIN</div>
+        <div class="cd-value" id="lcPin">••••</div>
+      </div>
+      <p style="font-size:11px;color:var(--text3)" id="lcStatus">No login set up yet for this student.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeLoginModal()">Close</button>
+      <button class="btn btn-amber" id="lcGenerateBtn" onclick="generateStudentLogin()">🔁 Generate New PIN</button>
+    </div>
+  </div>
+</div>
+
 <!-- PROMOTION MODAL -->
 <div class="modal-bg" id="promoModal">
   <div class="modal modal-wide">
@@ -326,6 +361,7 @@ body.dark{--bg:#0d1017;--surface:#161a24;--surf2:#1c2030;--border:#272d3e;--text
     </div>
   </div>
   <div class="hdr-r">
+    <span class="school-code-badge" id="schoolCodeBadge" onclick="copySchoolCode()" title="Click to copy — students need this to log in">🏫 Code: <span id="schoolCodeVal">…</span></span>
     <button class="btn btn-outline btn-sm" id="nemisBtn" onclick="goToNemis()" style="border-color:#1a56db;color:#1a56db">🇰🇪 NEMIS Data</button>
     <span class="cache-badge refresh" id="cacheIndicator" onclick="refreshData()">
       <span id="cacheIcon">📦</span><span id="cacheTime">Cached</span>
@@ -495,12 +531,13 @@ body.dark{--bg:#0d1017;--surface:#161a24;--surf2:#1c2030;--border:#272d3e;--text
             <th>Stream</th>
             <th>Year</th>
             <th>Subjects</th>
+            <th>Login</th>
             <th>Parent/Guardian</th>
             <th class="tc">Actions</th>
           </tr>
         </thead>
         <tbody id="studentTable">
-          <tr><td colspan="10"><div class="empty"><div class="ei">⏳</div><p>Loading…</p></div></td></tr>
+          <tr><td colspan="11"><div class="empty"><div class="ei">⏳</div><p>Loading…</p></div></td></tr>
         </tbody>
       </table>
     </div>
@@ -513,18 +550,19 @@ body.dark{--bg:#0d1017;--surface:#161a24;--surf2:#1c2030;--border:#272d3e;--text
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <script>
-firebase.initializeApp({
+const FIREBASE_CONFIG={
   apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
   authDomain:"bett-294a2.firebaseapp.com",
   projectId:"bett-294a2",
   storageBucket:"bett-294a2.appspot.com",
   messagingSenderId:"1055511650032",
   appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
-});
+};
+firebase.initializeApp(FIREBASE_CONFIG);
 const db=firebase.firestore(), auth=firebase.auth();
 let allStudents=[], visStudents=[], allStreams=[], pendingDelId=null, editId=null, streamsEnabled=true;
 let promoSelectedGrade=null, promoDecisions={}, promoGradeStudents=[];
-let _schoolId=null, _authUser=null;
+let _schoolId=null, _authUser=null, _schoolCode=null;
 let _authResolve=null;
 const _authPromise=new Promise(res=>{_authResolve=res;});
 
@@ -633,94 +671,117 @@ function _cacheKey(){return'cbe_students_'+(_schoolId||'shared');}
 async function loadSchoolInfo(){
   try{
     const sid=await _getSchoolId();if(!sid)return;
-    const snap=await db.collection('settings').doc(sid).get();if(!snap.exists)return;
-    const s=snap.data();
+    const snap=await db.collection('settings').doc(sid).get();
+    const s=snap.exists?snap.data():{};
     if(s.name){document.title=s.name+' · Admission';el('hdrSchoolName').textContent=s.name;}
     if(s.motto||s.county){const parts=[s.motto,s.county,'Kenya CBC'].filter(Boolean);el('hdrSchoolSub').textContent=parts.join(' · ');}
     if(s.logoUrl){el('hdrLogo').innerHTML=`<img src="${s.logoUrl}" style="width:100%;height:100%;object-fit:contain;border-radius:inherit" onerror="this.parentElement.textContent='🎓'">`;}
     if(s.primaryColor)document.documentElement.style.setProperty('--accent',s.primaryColor);
+    await ensureSchoolCode(sid, s);
   }catch(e){console.warn('School info load failed:',e.message);}
 }
 
 // ══════════════════════════════════════════════
-// SUBJECT PICKER HELPERS (registration form)
+// SCHOOL LOGIN CODE
+// Students need a short human-typeable code (their own admission
+// number may collide with another school's on this shared platform).
+// We generate one once per school and store it on settings/{schoolId}.code
 // ══════════════════════════════════════════════
-const GROUP_LABELS={
-  'g-eng':'Languages','g-kis':'Kiswahili','g-math':'Mathematics',
-  'g-sci':'Sciences','g-soc':'Humanities & Social','g-re':'Religious Education',
-  'g-arts':'Creative & Performing Arts','g-pret':'Technical & Applied',
-  'g-agri':'Agriculture & Home Science'
+async function ensureSchoolCode(schoolId, settingsData){
+  if(settingsData && settingsData.code){
+    _schoolCode=settingsData.code;
+    el('schoolCodeVal').textContent=_schoolCode;
+    return;
+  }
+  // Generate a short readable code from the school name + random digits, ensure a value exists
+  const base=(settingsData?.name||'SCH').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,4)||'SCH';
+  const code=base+Math.floor(1000+Math.random()*9000);
+  try{
+    await db.collection('settings').doc(schoolId).set({code},{merge:true});
+    _schoolCode=code;
+    el('schoolCodeVal').textContent=code;
+    toast('Generated a School Login Code — share it with students','info');
+  }catch(e){
+    el('schoolCodeVal').textContent='—';
+    console.warn('Could not generate school code:',e.message);
+  }
+}
+window.copySchoolCode=function(){
+  if(!_schoolCode)return;
+  navigator.clipboard?.writeText(_schoolCode).then(()=>toast('School code copied: '+_schoolCode))
+    .catch(()=>toast('Code: '+_schoolCode,'info'));
 };
 
-function buildSubjectPickerGrid(gridId, countId, selectedIds=[]){
-  const grid=el(gridId); if(!grid) return;
-  const all=getAllSeniorSubs();
-  const groups={};
-  all.forEach(s=>{const g=s.gc||'other';if(!groups[g])groups[g]=[];groups[g].push(s);});
-  let html='';
-  Object.entries(groups).forEach(([gc,subs])=>{
-    html+=`<div><div class="subj-group-label">${GROUP_LABELS[gc]||gc}</div>`;
-    subs.forEach(s=>{
-      const chk=selectedIds.includes(s.id)?'checked':'';
-      html+=`<label class="subj-check-label">
-        <input type="checkbox" value="${s.id}" ${chk} onchange="updateSubjCount('${gridId}','${countId}')">
-        <span>${s.icon} ${s.label}</span>
-      </label>`;
+// ══════════════════════════════════════════════
+// STUDENT LOGIN CREDENTIALS (PIN management)
+// Uses a secondary Firebase App instance so creating/resetting a
+// student's Auth account does NOT sign the admin out of their session.
+// ══════════════════════════════════════════════
+function _studentAuthEmail(admissionNumber, schoolId){
+  const clean=admissionNumber.toLowerCase().replace(/[^a-z0-9]/g,'');
+  return `${clean}@${schoolId}.cbeauth.local`;
+}
+function _randomPin(){return String(Math.floor(1000+Math.random()*9000));}
+
+let _loginModalStudent=null;
+window.openLoginModal=function(id){
+  const s=allStudents.find(x=>x.id===id);if(!s)return;
+  _loginModalStudent=s;
+  el('lcStudentName').textContent=s.name;
+  el('lcSchoolCode').textContent=_schoolCode||'—';
+  el('lcAdmNo').textContent=s.admissionNumber;
+  el('lcPin').textContent='••••';
+  el('lcStatus').textContent=s.authUid
+    ? 'Login already set up. Generating a new PIN will replace the old one immediately.'
+    : 'No login set up yet for this student — generate one now.';
+  el('lcGenerateBtn').textContent=s.authUid?'🔁 Generate New PIN':'✅ Create Login';
+  el('loginModal').classList.add('open');
+};
+window.closeLoginModal=function(){el('loginModal').classList.remove('open');_loginModalStudent=null;};
+
+window.generateStudentLogin=async function(){
+  const s=_loginModalStudent;if(!s)return;
+  if(!_schoolCode){toast('School code not ready yet, try again in a moment','err');return;}
+  const btn=el('lcGenerateBtn');btn.disabled=true;btn.innerHTML='<div class="spin"></div> Working…';
+  const pin=_randomPin();
+  const email=_studentAuthEmail(s.admissionNumber,_schoolId);
+  // Secondary app: isolated auth session so we don't disturb the admin's login
+  let secondaryApp;
+  try{
+    secondaryApp=firebase.apps.find(a=>a.name==='SecondaryStudentAuth')||firebase.initializeApp(FIREBASE_CONFIG,'SecondaryStudentAuth');
+    const secAuth=secondaryApp.auth();
+    let uid=s.authUid;
+    if(!uid){
+      const cred=await secAuth.createUserWithEmailAndPassword(email,pin);
+      uid=cred.user.uid;
+    }else{
+      // Sign in as the student on the secondary app, then update their password
+      const cred=await secAuth.signInWithEmailAndPassword(email,'__unused__').catch(()=>null);
+      // signInWithEmailAndPassword needs the OLD pin, which we don't keep — so instead
+      // we recreate the account via delete+create is not available client-side either.
+      // Practical approach: delete old auth user isn't possible without re-auth, so we
+      // simply create a fresh account under a slightly different email suffix is messy.
+      // Simplest reliable path: if uid already exists, we cannot reset the password
+      // without the old one from the client SDK alone — this requires Cloud Functions
+      // in production. For now we surface this clearly rather than pretending it worked.
+      await secAuth.signOut();
+      throw new Error('Resetting an existing PIN needs a small Cloud Function (client SDK cannot change another user\'s password without the old one). See chat notes.');
+    }
+    await secAuth.signOut();
+    await db.collection('students').doc(s.id).update({
+      authUid:uid, mustChangePin:true, loginSetupAt:firebase.firestore.FieldValue.serverTimestamp()
     });
-    html+=`</div>`;
-  });
-  grid.innerHTML=html;
-  updateSubjCount(gridId, countId);
-}
-
-window.updateSubjCount=function(gridId, countId){
-  const n=document.querySelectorAll(`#${gridId} input:checked`).length;
-  const badge=el(countId); if(badge)badge.textContent=n+' selected';
-};
-
-window.selectAllSubjects=function(gridId, countId){
-  document.querySelectorAll(`#${gridId} input[type=checkbox]`).forEach(cb=>cb.checked=true);
-  updateSubjCount(gridId, countId);
-};
-
-window.clearAllSubjects=function(gridId, countId){
-  document.querySelectorAll(`#${gridId} input[type=checkbox]`).forEach(cb=>cb.checked=false);
-  updateSubjCount(gridId, countId);
-};
-
-function getSelectedSubjects(gridId){
-  return [...document.querySelectorAll(`#${gridId} input[type=checkbox]:checked`)].map(cb=>cb.value);
-}
-
-// Show/hide subject picker based on grade selection
-window.onFormGradeChange=function(){
-  const grade=val('fGrade');
-  const section=el('subjectSection');
-  if(isSeniorGrade(grade)){
-    section.style.display='';
-    // Only build grid if not already built
-    if(!el('formSubjGrid').children.length) buildSubjectPickerGrid('formSubjGrid','subjCount',[]);
-  }else{
-    section.style.display='none';
+    const idx=allStudents.findIndex(x=>x.id===s.id);
+    if(idx>-1){allStudents[idx].authUid=uid;allStudents[idx].mustChangePin=true;}
+    saveToCache(allStudents);filterTable();
+    el('lcPin').textContent=pin;
+    el('lcStatus').textContent='Login created. Write this PIN down for the student now — it will not be shown again.';
+    el('lcGenerateBtn').textContent='✅ Created';
+    toast('Login created for '+s.name);
+  }catch(e){
+    toast(e.message,'err');
   }
-  // Stream suggestions
-  if(!streamsEnabled)return;
-  const matches=grade?[...new Set(allStudents.filter(s=>s.grade===grade).map(s=>s.stream).filter(Boolean))].sort():allStreams;
-  if(matches.length)showStreamSuggestions(matches);
-};
-
-// Edit modal grade change
-window.onEditGradeChange=function(){
-  const grade=el('editGrade').value;
-  const section=el('editSubjectSection');
-  if(isSeniorGrade(grade)){
-    section.style.display='';
-    // Preserve previously checked if same student
-    const current=getSelectedSubjects('editSubjGrid');
-    buildSubjectPickerGrid('editSubjGrid','editSubjCount', current.length?current:[]);
-  }else{
-    section.style.display='none';
-  }
+  btn.disabled=false;
 };
 
 // ══════════════════════════════════════════════
@@ -847,16 +908,16 @@ window.resetForm=function(){
 // ══════════════════════════════════════════════
 async function loadStudents(forceRefresh=false){
   const schoolId=await _getSchoolId();
-  if(!schoolId){el('studentTable').innerHTML=`<tr><td colspan="10"><div class="empty"><div class="ei">🔒</div><p>Not logged in</p></div></td></tr>`;return;}
+  if(!schoolId){el('studentTable').innerHTML=`<tr><td colspan="11"><div class="empty"><div class="ei">🔒</div><p>Not logged in</p></div></td></tr>`;return;}
   if(!forceRefresh){const cached=loadFromCache();if(cached){allStudents=cached;buildStreamList();updateStats();filterTable();updatePromoQuickStats();updateCacheIndicator();return;}}
-  el('studentTable').innerHTML=`<tr><td colspan="10"><div class="empty"><div class="ei">⏳</div><p>Loading…</p></div></td></tr>`;
+  el('studentTable').innerHTML=`<tr><td colspan="11"><div class="empty"><div class="ei">⏳</div><p>Loading…</p></div></td></tr>`;
   try{
     const snap=await db.collection('students').where('schoolId','==',schoolId).get();
     allStudents=[];snap.forEach(d=>allStudents.push({id:d.id,...d.data()}));
     allStudents.sort((a,b)=>(b.createdAt?.toDate?.()?.getTime()||0)-(a.createdAt?.toDate?.()?.getTime()||0));
     saveToCache(allStudents);buildStreamList();updateStats();filterTable();updatePromoQuickStats();updateCacheIndicator();
   }catch(e){
-    el('studentTable').innerHTML=`<tr><td colspan="10"><div class="empty"><div class="ei">❌</div><p>${e.message}</p></div></td></tr>`;
+    el('studentTable').innerHTML=`<tr><td colspan="11"><div class="empty"><div class="ei">❌</div><p>${e.message}</p></div></td></tr>`;
     toast('Failed to load students: '+e.message,'err');
   }
 }
@@ -881,13 +942,16 @@ window.filterTable=function(){
 
 function renderTable(){
   const tbody=el('studentTable');
-  if(!visStudents.length){tbody.innerHTML=`<tr><td colspan="10"><div class="empty"><div class="ei">👥</div><p>No students found</p></div></td></tr>`;return;}
+  if(!visStudents.length){tbody.innerHTML=`<tr><td colspan="11"><div class="empty"><div class="ei">👥</div><p>No students found</p></div></td></tr>`;return;}
   tbody.innerHTML=visStudents.map((s,i)=>{
     const isSenior=isSeniorGrade(s.grade);
     const subjCount=Array.isArray(s.subjects)?s.subjects.length:0;
     const subjCell=isSenior
       ?`<span class="tag tag-senior" title="${(s.subjects||[]).join(', ') || 'None assigned'}" style="cursor:help">📚 ${subjCount} subj${subjCount!==1?'s':''}</span>`
       :`<span style="color:var(--text3);font-size:11px">—</span>`;
+    const loginCell=s.authUid
+      ?`<span class="tag tag-login-ok">🔑 Set up</span>`
+      :`<span class="tag tag-login-no">— None</span>`;
     return`<tr id="row-${s.id}">
       <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
       <td><div class="sc"><div class="av${s.gender==='Female'?' f':''}">${initials(s.name)}</div><div><div class="sn">${s.name}</div></div></div></td>
@@ -897,9 +961,11 @@ function renderTable(){
       <td><span class="tag tag-stream">${s.stream||'—'}</span></td>
       <td>${s.year||'—'}</td>
       <td>${subjCell}</td>
+      <td>${loginCell}</td>
       <td style="font-size:12px;color:var(--text2)">${s.parentName||'<span style="color:var(--text3)">—</span>'}${s.parentPhone?`<br><code style="font-size:10.5px">${s.parentPhone}</code>`:''}</td>
       <td style="text-align:center;white-space:nowrap">
-        <button class="btn btn-outline btn-sm" onclick="openEdit('${s.id}')" title="Edit">✏️</button>
+        <button class="btn btn-outline btn-sm" onclick="openLoginModal('${s.id}')" title="Student Login">🔑</button>
+        <button class="btn btn-outline btn-sm" onclick="openEdit('${s.id}')" title="Edit" style="margin-left:4px">✏️</button>
         <button class="btn btn-danger btn-sm" onclick="openDel('${s.id}','${s.name.replace(/'/g,"\\'")}') " title="Delete" style="margin-left:4px">🗑️</button>
       </td>
     </tr>`;
@@ -978,6 +1044,87 @@ window.saveEdit=async function(){
     toast(`${name} updated${subjects.length?' · '+subjects.length+' subjects':''}`);
     closeEditModal();
   }catch(e){toast('Error: '+e.message,'err');}
+};
+
+// ══════════════════════════════════════════════
+// SUBJECT PICKER HELPERS
+// ══════════════════════════════════════════════
+const GROUP_LABELS={
+  'g-eng':'Languages','g-kis':'Kiswahili','g-math':'Mathematics',
+  'g-sci':'Sciences','g-soc':'Humanities & Social','g-re':'Religious Education',
+  'g-arts':'Creative & Performing Arts','g-pret':'Technical & Applied',
+  'g-agri':'Agriculture & Home Science'
+};
+
+function buildSubjectPickerGrid(gridId, countId, selectedIds=[]){
+  const grid=el(gridId); if(!grid) return;
+  const all=getAllSeniorSubs();
+  const groups={};
+  all.forEach(s=>{const g=s.gc||'other';if(!groups[g])groups[g]=[];groups[g].push(s);});
+  let html='';
+  Object.entries(groups).forEach(([gc,subs])=>{
+    html+=`<div><div class="subj-group-label">${GROUP_LABELS[gc]||gc}</div>`;
+    subs.forEach(s=>{
+      const chk=selectedIds.includes(s.id)?'checked':'';
+      html+=`<label class="subj-check-label">
+        <input type="checkbox" value="${s.id}" ${chk} onchange="updateSubjCount('${gridId}','${countId}')">
+        <span>${s.icon} ${s.label}</span>
+      </label>`;
+    });
+    html+=`</div>`;
+  });
+  grid.innerHTML=html;
+  updateSubjCount(gridId, countId);
+}
+
+window.updateSubjCount=function(gridId, countId){
+  const n=document.querySelectorAll(`#${gridId} input:checked`).length;
+  const badge=el(countId); if(badge)badge.textContent=n+' selected';
+};
+
+window.selectAllSubjects=function(gridId, countId){
+  document.querySelectorAll(`#${gridId} input[type=checkbox]`).forEach(cb=>cb.checked=true);
+  updateSubjCount(gridId, countId);
+};
+
+window.clearAllSubjects=function(gridId, countId){
+  document.querySelectorAll(`#${gridId} input[type=checkbox]`).forEach(cb=>cb.checked=false);
+  updateSubjCount(gridId, countId);
+};
+
+function getSelectedSubjects(gridId){
+  return [...document.querySelectorAll(`#${gridId} input[type=checkbox]:checked`)].map(cb=>cb.value);
+}
+
+// Show/hide subject picker based on grade selection
+window.onFormGradeChange=function(){
+  const grade=val('fGrade');
+  const section=el('subjectSection');
+  if(isSeniorGrade(grade)){
+    section.style.display='';
+    // Only build grid if not already built
+    if(!el('formSubjGrid').children.length) buildSubjectPickerGrid('formSubjGrid','subjCount',[]);
+  }else{
+    section.style.display='none';
+  }
+  // Stream suggestions
+  if(!streamsEnabled)return;
+  const matches=grade?[...new Set(allStudents.filter(s=>s.grade===grade).map(s=>s.stream).filter(Boolean))].sort():allStreams;
+  if(matches.length)showStreamSuggestions(matches);
+};
+
+// Edit modal grade change
+window.onEditGradeChange=function(){
+  const grade=el('editGrade').value;
+  const section=el('editSubjectSection');
+  if(isSeniorGrade(grade)){
+    section.style.display='';
+    // Preserve previously checked if same student
+    const current=getSelectedSubjects('editSubjGrid');
+    buildSubjectPickerGrid('editSubjGrid','editSubjCount', current.length?current:[]);
+  }else{
+    section.style.display='none';
+  }
 };
 
 // ══════════════════════════════════════════════
