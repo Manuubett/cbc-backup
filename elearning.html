@@ -1,0 +1,568 @@
+<!--
+  CBE E-Learning — Teacher Panel
+  Copyright © 2026 Bett Emanuel — https://bett.website
+  All rights reserved. Unauthorized copying, modification or distribution
+  of this software is strictly prohibited.
+  Contact: wa.me/254704518130
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<title>E-Learning | CBE Mark Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Familjen+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#e8ecf4;--surface:#fff;--surf2:#f3f5fa;--border:#dce1ec;
+  --text:#131c2e;--text2:#4f6080;--text3:#9aaabb;
+  --accent:#1a56db;--ah:#1447c0;--alight:#eff4ff;
+  --green:#059669;--green-bg:#d1fae5;--green-tx:#065f46;
+  --purple:#7c3aed;--purple-bg:#ede9fe;--purple-tx:#5b21b6;
+  --amber:#d97706;--amber-bg:#fef3c7;--amber-tx:#92400e;
+  --red:#dc2626;--red-bg:#fee2e2;--red-tx:#991b1b;
+  --sh:0 1px 3px rgba(0,0,0,.05);--sh2:0 8px 24px rgba(0,0,0,.1);
+  --r:10px;--r2:6px;
+  --drawer-w:280px;--hdr-h:52px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;min-height:100vh;overflow-x:hidden}
+
+/* ── HEADER (identical pattern to marksheet) ── */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;height:var(--hdr-h);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:var(--sh);gap:8px}
+.logo{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.lm{width:30px;height:30px;background:var(--accent);border-radius:7px;display:grid;place-items:center;color:#fff;font-size:15px;flex-shrink:0}
+.lt{font-family:'Familjen Grotesk',sans-serif;font-size:14px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls{font-size:10px;color:var(--text3);white-space:nowrap}
+.hdr-r{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.ham-btn{display:none;align-items:center;justify-content:center;width:34px;height:34px;border-radius:var(--r2);border:1.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-size:18px;transition:all .14s;flex-shrink:0}
+.ham-btn:hover{background:var(--bg);color:var(--text)}
+
+/* ── DRAWER ── */
+.drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;opacity:0;transition:opacity .25s}
+.drawer-overlay.open{display:block;opacity:1}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:var(--drawer-w);background:var(--surface);z-index:301;transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(0,0,0,.15);overflow-y:auto}
+.drawer.open{transform:translateX(0)}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.drawer-title{font-family:'Familjen Grotesk',sans-serif;font-size:15px;font-weight:800;letter-spacing:-.2px}
+.drawer-close{width:30px;height:30px;border-radius:6px;border:1.5px solid var(--border);background:none;cursor:pointer;font-size:16px;color:var(--text3);display:flex;align-items:center;justify-content:center;transition:all .14s}
+.drawer-close:hover{background:var(--bg);color:var(--text)}
+.drawer-user{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:4px}
+.drawer-user-name{font-weight:700;font-size:13px;color:var(--text)}
+.drawer-user-role{font-size:11px;color:var(--accent);font-weight:700;background:var(--alight);border:1px solid #c7d9ff;border-radius:20px;padding:2px 10px;display:inline-block;width:fit-content}
+.drawer-section-label{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);padding:14px 16px 6px}
+.drawer-nav{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.drawer-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--text2);text-decoration:none;cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .14s}
+.drawer-link:hover{background:var(--bg);color:var(--text)}
+.drawer-link.active{background:var(--alight);color:var(--accent)}
+.drawer-link .dl-icon{width:32px;height:32px;border-radius:7px;background:var(--surf2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.drawer-link.active .dl-icon{background:#dbeafe}
+.drawer-link .dl-text{display:flex;flex-direction:column;gap:1px}
+.drawer-link .dl-label{font-size:12.5px;font-weight:700}
+.drawer-link .dl-sub{font-size:10.5px;color:var(--text3);font-weight:500}
+.drawer-divider{height:1px;background:var(--border);margin:8px 16px}
+.drawer-theme-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin:0 8px;border-radius:8px}
+.drawer-theme-row span{font-size:12.5px;font-weight:600;color:var(--text2)}
+.theme-toggle{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;border:1.5px solid var(--border);background:none;font-size:12px;font-weight:700;cursor:pointer;color:var(--text2);transition:all .14s}
+.theme-toggle:hover{background:var(--bg)}
+.drawer-footer{margin-top:auto;padding:12px 8px;border-top:1px solid var(--border)}
+.drawer-signout{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:8px;border:none;background:none;cursor:pointer;font-size:12.5px;font-weight:700;color:#f87171;font-family:inherit;transition:all .14s}
+.drawer-signout:hover{background:#fef2f2}
+.hdr-desktop{display:flex;align-items:center;gap:7px}
+
+/* ── CLASS BADGE BAR ── */
+.classbar{background:var(--surface);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:var(--hdr-h);z-index:190;box-shadow:var(--sh)}
+.classbadge{display:flex;align-items:center;gap:8px;background:var(--alight);border:1px solid #c7d9ff;border-radius:var(--r2);padding:5px 12px}
+.classbadge span:first-child{font-size:13px}
+.classbadge span:last-child{font-size:12px;font-weight:700;color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:var(--r2);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border:none;transition:all .14s;white-space:nowrap;height:32px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--ah)}
+.btn-outline{background:none;border:1.5px solid var(--border);color:var(--text2)}.btn-outline:hover{background:var(--bg);color:var(--text)}
+.btn-sm{padding:3px 9px;font-size:11.5px;height:26px}
+
+/* ── OUTER / TABS ── */
+.outer{padding:16px;max-width:960px;margin:0 auto}
+.tabs{display:flex;gap:4px;background:var(--surf2);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:16px;width:fit-content}
+.tab-btn{padding:7px 16px;border-radius:7px;border:none;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--text2);cursor:pointer;transition:all .14s}
+.tab-btn.active{background:var(--surface);color:var(--accent);box-shadow:var(--sh)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── UPLOAD FORM ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);padding:20px;margin-bottom:16px}
+.card-title{font-family:'Familjen Grotesk',sans-serif;font-size:15px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.type-opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surf2);cursor:pointer;transition:all .14s}
+.type-opt:hover{border-color:var(--accent)}
+.type-opt.sel{border-color:var(--accent);background:var(--alight)}
+.type-opt .ti{font-size:20px}
+.type-opt .tl{font-size:11.5px;font-weight:700;color:var(--text)}
+.form-row{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.form-row label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+.finp,.fsel,.ftxt{padding:9px 13px;background:var(--surf2);border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:13px;color:var(--text);outline:none;transition:border-color .15s;width:100%}
+.finp:focus,.fsel:focus,.ftxt:focus{border-color:var(--accent)}
+.ftxt{resize:vertical;min-height:64px;line-height:1.5}
+.form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.file-drop{border:2px dashed var(--border);border-radius:var(--r2);padding:24px;text-align:center;cursor:pointer;position:relative;background:var(--surf2);transition:all .15s}
+.file-drop:hover,.file-drop.drag{border-color:var(--accent);background:var(--alight)}
+.file-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file-drop .fi{font-size:26px;margin-bottom:6px;display:block}
+.file-drop .ft{font-size:12.5px;font-weight:700;color:var(--text)}
+.file-drop .fs{font-size:11px;color:var(--text3);margin-top:2px}
+.file-chosen{display:none;align-items:center;gap:10px;background:var(--surf2);border:1px solid var(--border);border-radius:var(--r2);padding:10px 12px;margin-top:8px}
+.file-chosen .fc-ico{font-size:18px}
+.file-chosen .fc-name{font-size:12px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-chosen .fc-clear{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px}
+.upload-progress{display:none;margin:10px 0}
+.up-bar-wrap{background:var(--surf2);border-radius:4px;height:6px;overflow:hidden;margin-bottom:6px}
+.up-bar{height:100%;background:var(--accent);border-radius:4px;width:0%;transition:width .25s}
+.up-status{font-size:11.5px;color:var(--text2);display:flex;justify-content:space-between}
+
+/* ── LESSON LIST ── */
+.lesson-filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.lesson-search{flex:1;min-width:160px}
+.lesson-grid{display:flex;flex-direction:column;gap:10px}
+.lesson-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;display:flex;align-items:flex-start;gap:12px;box-shadow:var(--sh)}
+.lesson-ico{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.lesson-ico.video{background:var(--purple-bg);color:var(--purple)}
+.lesson-ico.notes{background:var(--alight);color:var(--accent)}
+.lesson-ico.assignment{background:var(--amber-bg);color:var(--amber)}
+.lesson-body{flex:1;min-width:0}
+.lesson-title{font-weight:700;font-size:13.5px;color:var(--text);margin-bottom:3px}
+.lesson-meta{font-size:11px;color:var(--text3);display:flex;gap:8px;flex-wrap:wrap}
+.lesson-desc{font-size:12px;color:var(--text2);margin-top:5px;line-height:1.5}
+.lesson-actions{display:flex;gap:6px;flex-shrink:0}
+.act-btn{padding:4px 10px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;border:none;transition:all .12s}
+.act-view{background:var(--alight);color:var(--accent)}.act-view:hover{background:#dbeafe}
+.act-del{background:var(--red-bg);color:var(--red-tx)}.act-del:hover{background:#fecaca}
+.badge-type{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-type.video{background:var(--purple-bg);color:var(--purple-tx)}
+.badge-type.notes{background:var(--alight);color:var(--accent)}
+.badge-type.assignment{background:var(--amber-bg);color:var(--amber-tx)}
+.empty-msg{text-align:center;padding:48px 20px;color:var(--text3)}
+.empty-msg .ei{font-size:34px;margin-bottom:10px}
+.spin{width:16px;height:16px;border:2.5px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .65s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+#tc{position:fixed;top:62px;right:16px;z-index:999;display:flex;flex-direction:column;gap:6px}
+.t{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:500;box-shadow:var(--sh2);animation:tin .25s ease;min-width:210px}
+.t.ok{background:#064e3b;color:#ecfdf5;border-left:3px solid #10b981}
+.t.err{background:#7f1d1d;color:#fef2f2;border-left:3px solid #ef4444}
+.t.info{background:#1e3a5f;color:#dbeafe;border-left:3px solid var(--accent)}
+@keyframes tin{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tout{to{transform:translateX(110%);opacity:0}}
+
+/* ── DARK MODE ── */
+body.dark{--bg:#0c0f18;--surface:#141924;--surf2:#1a2030;--border:#252d42;--text:#e0e8f8;--text2:#7a90b8;--text3:#3d4f72;--alight:#172050}
+body.dark .drawer{box-shadow:-8px 0 32px rgba(0,0,0,.5)}
+body.dark .drawer-link:hover{background:var(--surf2)}
+body.dark .drawer-signout:hover{background:#450a0a}
+body.dark .tab-btn.active{background:var(--surface)}
+
+@media(max-width:768px){
+  .ham-btn{display:flex}.hdr-desktop{display:none}
+  .outer{padding:10px}
+  .type-grid{grid-template-columns:1fr 1fr}
+  .form-grid2{grid-template-columns:1fr}
+  .lesson-item{flex-wrap:wrap}
+  .lesson-actions{width:100%;justify-content:flex-end}
+  #tc{right:8px;left:8px}#tc .t{min-width:unset}
+}
+@media(min-width:769px){.ham-btn{display:none}.hdr-desktop{display:flex}}
+</style>
+</head>
+<body>
+<div id="tc"></div>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <span class="drawer-title">Menu</span>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-user" id="drawerUser" style="display:none">
+    <div class="drawer-user-name" id="drawerUserName">—</div>
+    <div class="drawer-user-role" id="drawerUserRole">—</div>
+  </div>
+  <div class="drawer-section-label">Navigation</div>
+  <div class="drawer-nav">
+    <a class="drawer-link" href="marksheet">
+      <div class="dl-icon">📊</div>
+      <div class="dl-text"><span class="dl-label">Mark Sheet</span><span class="dl-sub">Enter & save marks</span></div>
+    </a>
+    <a class="drawer-link active" href="#" onclick="closeDrawer();return false">
+      <div class="dl-icon">🎓</div>
+      <div class="dl-text"><span class="dl-label">E-Learning</span><span class="dl-sub">Lessons for my class</span></div>
+    </a>
+  </div>
+  <div class="drawer-divider"></div>
+  <div class="drawer-section-label">Preferences</div>
+  <div class="drawer-nav">
+    <div class="drawer-theme-row">
+      <span>🌙 Dark mode</span>
+      <button class="theme-toggle" id="drawerThemeBtn" onclick="toggleTheme()">Toggle</button>
+    </div>
+  </div>
+  <div class="drawer-footer">
+    <button class="drawer-signout" onclick="doLogout()">🚪 Sign Out</button>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="lm" id="hdrLogo">🎓</div>
+    <div>
+      <div class="lt" id="hdrSchoolName">CBE E-Learning</div>
+      <div class="ls" id="hdrSchoolSub">Lessons · Notes · Assignments</div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <div class="hdr-desktop" id="hdrUserInfo" style="display:none">
+      <span id="hdrUserName" style="font-size:11.5px;color:var(--text2);font-weight:700"></span>
+    </div>
+    <button class="btn btn-outline btn-sm hdr-desktop" id="themeBtn" onclick="toggleTheme()">🌙</button>
+    <a href="marksheet" class="btn btn-outline btn-sm hdr-desktop">📊 Mark Sheet</a>
+    <button onclick="doLogout()" class="btn btn-outline btn-sm hdr-desktop" style="color:#f87171;border-color:rgba(248,113,113,.3)">🚪 Sign Out</button>
+    <button class="ham-btn" id="hamBtn" onclick="openDrawer()" aria-label="Open menu">☰</button>
+  </div>
+</header>
+
+<div class="classbar">
+  <div class="classbadge"><span>🔒</span><span id="teacherClassBadge">—</span></div>
+  <span style="font-size:11px;color:var(--text3)">Lessons you post are only visible to students in your class</span>
+</div>
+
+<div class="outer">
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtnUpload" onclick="switchTab('upload')">➕ Post Lesson</button>
+    <button class="tab-btn" id="tabBtnMine" onclick="switchTab('mine')">📚 My Lessons <span id="mineCount" style="opacity:.6"></span></button>
+  </div>
+
+  <!-- ═══ UPLOAD TAB ═══ -->
+  <div class="tab-panel active" id="panelUpload">
+    <div class="card">
+      <div class="card-title">📤 Post a new lesson</div>
+
+      <div class="type-grid">
+        <div class="type-opt sel" id="typeOpt_video" onclick="selectType('video')">
+          <span class="ti">🎬</span><span class="tl">Video Link</span>
+        </div>
+        <div class="type-opt" id="typeOpt_notes" onclick="selectType('notes')">
+          <span class="ti">📄</span><span class="tl">Notes / PDF</span>
+        </div>
+        <div class="type-opt" id="typeOpt_assignment" onclick="selectType('assignment')">
+          <span class="ti">📝</span><span class="tl">Assignment</span>
+        </div>
+      </div>
+
+      <div class="form-row"><label>Title *</label><input class="finp" id="lTitle" placeholder="e.g. Introduction to Fractions"></div>
+      <div class="form-grid2">
+        <div class="form-row"><label>Subject</label><select class="fsel" id="lSubject"><option value="">-- Subject --</option></select></div>
+        <div class="form-row" id="dueDateRow" style="display:none"><label>Due Date <span style="text-transform:none;font-weight:400;color:var(--text3)">(optional)</span></label><input class="finp" type="date" id="lDueDate"></div>
+      </div>
+      <div class="form-row"><label>Description</label><textarea class="ftxt" id="lDesc" placeholder="What should students know or do?"></textarea></div>
+
+      <div class="form-row" id="videoUrlRow">
+        <label>YouTube / Video Link *</label>
+        <input class="finp" id="lVideoUrl" placeholder="https://youtube.com/watch?v=…">
+        <span style="font-size:11px;color:var(--text3);margin-top:2px">Paste a YouTube (or other video) link — no upload needed, works even on slow data.</span>
+      </div>
+
+      <div class="form-row" id="fileUploadRow" style="display:none">
+        <label>File *</label>
+        <div class="file-drop" id="dropZone" ondragover="onDrag(event,true)" ondragleave="onDrag(event,false)" ondrop="onDrop(event)">
+          <input type="file" id="fileInput" accept=".pdf,.doc,.docx" onchange="onFileSelect(event)">
+          <span class="fi">📂</span>
+          <div class="ft">Drop file or click to browse</div>
+          <div class="fs">PDF or DOCX · Max 15MB</div>
+        </div>
+        <div class="file-chosen" id="fileChosen">
+          <span class="fc-ico">📄</span>
+          <span class="fc-name" id="fcName">—</span>
+          <button class="fc-clear" onclick="clearFile()">✕</button>
+        </div>
+      </div>
+
+      <div class="upload-progress" id="upProgress">
+        <div class="up-bar-wrap"><div class="up-bar" id="upBar"></div></div>
+        <div class="up-status"><span id="upMsg">Uploading…</span><span id="upPct">0%</span></div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;justify-content:center;height:38px;font-size:13.5px" onclick="postLesson()" id="postBtn">📤 Post Lesson</button>
+    </div>
+  </div>
+
+  <!-- ═══ MY LESSONS TAB ═══ -->
+  <div class="tab-panel" id="panelMine">
+    <div class="lesson-filters">
+      <input class="finp lesson-search" id="mineSearch" placeholder="🔍 Search my lessons…" oninput="renderMine()">
+      <select class="fsel" id="mineTypeFilter" onchange="renderMine()">
+        <option value="">All types</option>
+        <option value="video">🎬 Video</option>
+        <option value="notes">📄 Notes</option>
+        <option value="assignment">📝 Assignment</option>
+      </select>
+    </div>
+    <div class="lesson-grid" id="lessonGrid">
+      <div class="empty-msg"><div class="spin"></div></div>
+    </div>
+  </div>
+</div>
+
+<script src="subjects.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
+<script src="school-settings.js"></script>
+<script>
+const el = id => document.getElementById(id);
+
+/* ══ DRAWER ══ */
+function openDrawer(){el('drawer').classList.add('open');el('drawerOverlay').classList.add('open');document.body.style.overflow='hidden';}
+function closeDrawer(){el('drawer').classList.remove('open');el('drawerOverlay').classList.remove('open');document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+
+/* ══ THEME ══ */
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  const dark=document.body.classList.contains('dark');
+  el('themeBtn').textContent=dark?'☀️':'🌙';
+  el('drawerThemeBtn').textContent=dark?'☀️ Light':'🌙 Dark';
+  localStorage.setItem('cbe_theme',dark?'dark':'light');
+}
+if(localStorage.getItem('cbe_theme')==='dark'){document.body.classList.add('dark');el('themeBtn').textContent='☀️';el('drawerThemeBtn').textContent='☀️ Light';}
+else{el('drawerThemeBtn').textContent='🌙 Dark';}
+
+/* ══ FIREBASE (same project as marksheet/admin) ══ */
+firebase.initializeApp({
+  apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
+  authDomain:"bett-294a2.firebaseapp.com",
+  projectId:"bett-294a2",
+  storageBucket:"bett-294a2.appspot.com",
+  messagingSenderId:"1055511650032",
+  appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
+});
+const db=firebase.firestore(), auth=firebase.auth(), storage=firebase.storage();
+auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
+
+let currentUser=null, selectedType='video', selectedFile=null, allMyLessons=[];
+
+/* ══ AUTH — same lock pattern as marksheet.html ══ */
+auth.onAuthStateChanged(async fbUser=>{
+  if(!fbUser){window.location.href='login';return;}
+  try{
+    const snap=await db.collection('users').doc(fbUser.uid).get();
+    if(!snap.exists){await auth.signOut();window.location.href='login';return;}
+    currentUser=snap.data();currentUser.uid=fbUser.uid;
+    if(currentUser.status==='suspended'){await auth.signOut();window.location.href='login?reason=suspended';return;}
+    if(currentUser.status==='pending'){await auth.signOut();window.location.href='login?reason=pending';return;}
+    if(currentUser.role!=='teacher'){toast('This page is for teachers','err');setTimeout(()=>window.location.href='marksheet',1200);return;}
+    if(currentUser.schoolId){sessionStorage.setItem('cbe_school_id',currentUser.schoolId);window._schoolId=currentUser.schoolId;loadSchoolBranding(currentUser.schoolId).catch(()=>{});}
+
+    const dUser=el('drawerUser');if(dUser)dUser.style.display='';
+    el('drawerUserName').textContent='👤 '+(currentUser.fullName||'Teacher');
+    el('drawerUserRole').textContent=(currentUser.grade||'Teacher')+(currentUser.stream?' · '+currentUser.stream:'');
+    el('hdrUserInfo').style.display='flex';
+    el('hdrUserName').textContent='👤 '+(currentUser.fullName||'Teacher');
+    el('teacherClassBadge').textContent=currentUser.grade?(currentUser.stream?`${currentUser.grade} · ${currentUser.stream}`:currentUser.grade):'No class assigned';
+
+    populateSubjects();
+    loadMyLessons();
+  }catch(e){toast('Auth error: '+e.message,'err');}
+});
+
+async function loadSchoolBranding(schoolId){
+  try{
+    const snap=await db.collection('settings').doc(schoolId).get();
+    if(!snap.exists)return;
+    const s=snap.data();
+    if(s.name){document.title='E-Learning | '+s.name;el('hdrSchoolName').textContent=s.name+' — E-Learning';}
+    if(s.logoUrl){el('hdrLogo').innerHTML=`<img src="${s.logoUrl}" style="width:100%;height:100%;object-fit:contain;border-radius:inherit" onerror="this.parentElement.textContent='🎓'">`;}
+    if(s.primaryColor){document.documentElement.style.setProperty('--accent',s.primaryColor);document.documentElement.style.setProperty('--ah',s.primaryColor);}
+  }catch(e){}
+}
+
+function populateSubjects(){
+  const sel=el('lSubject');
+  let subs=[];
+  try{ if(typeof getSubs==='function') subs=getSubs(currentUser.grade||'Grade 7'); }catch(_){}
+  const names=subs.length?subs.map(s=>s.label):['Mathematics','English','Kiswahili','Science','Social Studies','Religious Education','Creative Arts','Agriculture'];
+  sel.innerHTML='<option value="">-- Subject --</option>'+names.map(n=>`<option>${n}</option>`).join('');
+}
+
+/* ══ TABS ══ */
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  el('tabBtn'+(tab==='upload'?'Upload':'Mine')).classList.add('active');
+  el('panel'+(tab==='upload'?'Upload':'Mine')).classList.add('active');
+  if(tab==='mine')renderMine();
+}
+
+/* ══ TYPE SELECT ══ */
+function selectType(type){
+  selectedType=type;
+  document.querySelectorAll('.type-opt').forEach(o=>o.classList.remove('sel'));
+  el('typeOpt_'+type).classList.add('sel');
+  el('videoUrlRow').style.display=type==='video'?'':'none';
+  el('fileUploadRow').style.display=type==='video'?'none':'';
+  el('dueDateRow').style.display=type==='assignment'?'':'none';
+}
+
+/* ══ FILE HANDLING ══ */
+function onDrag(e,active){e.preventDefault();el('dropZone').classList.toggle('drag',active);}
+function onDrop(e){e.preventDefault();el('dropZone').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)setFile(f);}
+function onFileSelect(e){const f=e.target.files[0];if(f)setFile(f);}
+function setFile(f){
+  const allowed=['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword'];
+  if(!allowed.includes(f.type)){toast('Only PDF and DOCX files allowed','err');return;}
+  if(f.size>15*1024*1024){toast('File exceeds 15MB limit','err');return;}
+  selectedFile=f;
+  el('fcName').textContent=f.name;
+  el('fileChosen').style.display='flex';
+  el('dropZone').style.display='none';
+}
+function clearFile(){selectedFile=null;el('fileInput').value='';el('fileChosen').style.display='none';el('dropZone').style.display='';}
+
+/* ══ POST LESSON ══ */
+async function postLesson(){
+  if(!currentUser?.grade){toast('You have no class assigned — contact your admin','err');return;}
+  const title=el('lTitle').value.trim();
+  const subject=el('lSubject').value;
+  const desc=el('lDesc').value.trim();
+  if(!title){toast('Enter a title','err');return;}
+
+  let fileUrl=null, videoUrl=null, dueDate=null;
+
+  if(selectedType==='video'){
+    videoUrl=el('lVideoUrl').value.trim();
+    if(!videoUrl){toast('Paste a video link','err');return;}
+    if(!/^https?:\/\//.test(videoUrl)){toast('Enter a valid URL starting with http(s)://','err');return;}
+  }else{
+    if(!selectedFile){toast('Choose a file to upload','err');return;}
+    if(selectedType==='assignment')dueDate=el('lDueDate').value||null;
+  }
+
+  const btn=el('postBtn');btn.disabled=true;btn.innerHTML='<div class="spin"></div> Posting…';
+
+  try{
+    if(selectedType!=='video'){
+      const prog=el('upProgress');prog.style.display='block';
+      const bar=el('upBar'),msg=el('upMsg'),pct=el('upPct');
+      const path=`lessons/${currentUser.schoolId}/${currentUser.grade}/${Date.now()}_${selectedFile.name}`;
+      const ref=storage.ref().child(path);
+      const task=ref.put(selectedFile);
+      fileUrl=await new Promise((resolve,reject)=>{
+        task.on('state_changed',
+          snap=>{const p=Math.round((snap.bytesTransferred/snap.totalBytes)*100);bar.style.width=p+'%';pct.textContent=p+'%';msg.textContent='Uploading…';},
+          err=>reject(err),
+          async()=>{msg.textContent='✅ Uploaded';resolve(await task.snapshot.ref.getDownloadURL());}
+        );
+      });
+    }
+
+    await db.collection('lessons').add({
+      schoolId:currentUser.schoolId,
+      grade:currentUser.grade,
+      stream:currentUser.stream||'',
+      teacherId:currentUser.uid,
+      teacherName:currentUser.fullName||'',
+      title, subject:subject||'', desc,
+      type:selectedType,
+      videoUrl:videoUrl||null,
+      fileUrl:fileUrl||null,
+      dueDate:dueDate||null,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    toast(`✅ "${title}" posted to ${currentUser.grade}${currentUser.stream?' '+currentUser.stream:''}`);
+    el('lTitle').value='';el('lDesc').value='';el('lVideoUrl').value='';el('lSubject').value='';
+    if(el('lDueDate'))el('lDueDate').value='';
+    clearFile();
+    el('upProgress').style.display='none';el('upBar').style.width='0%';
+    loadMyLessons();
+  }catch(e){
+    toast('Post failed: '+e.message,'err');
+  }
+  btn.disabled=false;btn.innerHTML='📤 Post Lesson';
+}
+
+/* ══ LOAD / RENDER MY LESSONS ══ */
+async function loadMyLessons(){
+  if(!currentUser)return;
+  el('lessonGrid').innerHTML=`<div class="empty-msg"><div class="spin"></div></div>`;
+  try{
+    const snap=await db.collection('lessons').where('teacherId','==',currentUser.uid).orderBy('createdAt','desc').get();
+    allMyLessons=snap.docs.map(d=>({id:d.id,...d.data()}));
+    el('mineCount').textContent=allMyLessons.length?`(${allMyLessons.length})`:'';
+    renderMine();
+  }catch(e){
+    el('lessonGrid').innerHTML=`<div class="empty-msg"><div class="ei">❌</div><p>${e.message}</p></div>`;
+  }
+}
+function renderMine(){
+  const q=(el('mineSearch')?.value||'').toLowerCase();
+  const tf=el('mineTypeFilter')?.value||'';
+  const rows=allMyLessons.filter(l=>{
+    const qm=!q||l.title.toLowerCase().includes(q)||(l.subject||'').toLowerCase().includes(q);
+    const tm=!tf||l.type===tf;
+    return qm&&tm;
+  });
+  const grid=el('lessonGrid');
+  if(!rows.length){
+    grid.innerHTML=`<div class="empty-msg"><div class="ei">🎓</div><p>No lessons yet — post your first one in the "Post Lesson" tab</p></div>`;
+    return;
+  }
+  const ICONS={video:'🎬',notes:'📄',assignment:'📝'};
+  grid.innerHTML=rows.map(l=>{
+    const date=l.createdAt?.toDate?l.createdAt.toDate().toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'}):'—';
+    const link=l.videoUrl||l.fileUrl;
+    return `<div class="lesson-item">
+      <div class="lesson-ico ${l.type}">${ICONS[l.type]||'📄'}</div>
+      <div class="lesson-body">
+        <div class="lesson-title">${l.title}</div>
+        <div class="lesson-meta">
+          <span class="badge-type ${l.type}">${l.type}</span>
+          ${l.subject?`<span>${l.subject}</span>`:''}
+          <span>${date}</span>
+          ${l.dueDate?`<span>⏰ Due ${l.dueDate}</span>`:''}
+        </div>
+        ${l.desc?`<div class="lesson-desc">${l.desc}</div>`:''}
+      </div>
+      <div class="lesson-actions">
+        ${link?`<button class="act-btn act-view" onclick="window.open('${link}','_blank')">👁️ View</button>`:''}
+        <button class="act-btn act-del" onclick="deleteLesson('${l.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function deleteLesson(id){
+  if(!confirm('Delete this lesson? This cannot be undone.'))return;
+  try{
+    await db.collection('lessons').doc(id).delete();
+    allMyLessons=allMyLessons.filter(l=>l.id!==id);
+    el('mineCount').textContent=allMyLessons.length?`(${allMyLessons.length})`:'';
+    renderMine();
+    toast('Lesson deleted');
+  }catch(e){toast('Delete failed: '+e.message,'err');}
+}
+
+/* ══ TOAST ══ */
+function toast(msg,type='ok'){
+  const t=document.createElement('div');t.className=`t ${type}`;
+  t.innerHTML=`<span>${type==='ok'?'✅':type==='err'?'❌':'ℹ️'}</span>${msg}`;
+  el('tc').appendChild(t);
+  setTimeout(()=>{t.style.animation='tout .25s ease forwards';setTimeout(()=>t.remove(),280);},2600);
+}
+
+/* ══ LOGOUT ══ */
+async function doLogout(){
+  try{await auth.signOut();window.location.href='login';}
+  catch(e){toast('Sign out failed: '+e.message,'err');}
+}
+</script>
+</body>
+</html>
