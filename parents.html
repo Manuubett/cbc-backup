@@ -1,0 +1,291 @@
+<!--
+  CBE E-Learning — Parent Login (Phone OTP)
+  Copyright © 2026 Bett Emanuel — https://bett.website
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<title>Parent Login | CBE E-Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Familjen+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#e8ecf4;--surface:#fff;--surf2:#f3f5fa;--border:#dce1ec;
+  --text:#131c2e;--text2:#4f6080;--text3:#9aaabb;
+  --accent:#1a56db;--ah:#1447c0;--alight:#eff4ff;
+  --green:#059669;--green-bg:#d1fae5;--green-tx:#065f46;
+  --red:#dc2626;--red-bg:#fee2e2;--red-tx:#991b1b;
+  --amber:#d97706;--amber-bg:#fef3c7;--amber-tx:#92400e;
+  --sh:0 1px 3px rgba(0,0,0,.05);--sh2:0 12px 32px rgba(20,30,60,.12);
+  --r:12px;--r2:8px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13.5px;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+body.dark{--bg:#0c0f18;--surface:#141924;--surf2:#1a2030;--border:#252d42;--text:#e0e8f8;--text2:#7a90b8;--text3:#3d4f72;--alight:#172050}
+
+.wrap{width:100%;max-width:420px}
+.brand{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:22px;text-align:center}
+.brand-mark{width:52px;height:52px;background:var(--accent);border-radius:14px;display:grid;place-items:center;color:#fff;font-size:26px;box-shadow:0 8px 20px rgba(26,86,219,.25)}
+.brand-title{font-family:'Familjen Grotesk',sans-serif;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.brand-sub{font-size:12px;color:var(--text3)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh2);padding:26px 24px}
+.card-title{font-family:'Familjen Grotesk',sans-serif;font-size:16px;font-weight:800;margin-bottom:4px}
+.card-desc{font-size:12px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+
+.form-row{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.form-row label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+.phone-wrap{display:flex;gap:8px}
+.phone-prefix{display:flex;align-items:center;justify-content:center;padding:0 12px;background:var(--surf2);border:1.5px solid var(--border);border-radius:var(--r2);font-weight:700;color:var(--text2);font-size:14px;flex-shrink:0}
+.finp{padding:11px 14px;background:var(--surf2);border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:14px;color:var(--text);outline:none;transition:border-color .15s;width:100%}
+.finp:focus{border-color:var(--accent)}
+.finp.otp{letter-spacing:8px;font-weight:700;text-align:center;font-size:20px}
+.field-err{font-size:11.5px;color:var(--red);margin-top:2px;display:none}
+.field-err.show{display:block}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 16px;border-radius:var(--r2);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .14s;width:100%}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--ah)}
+.btn-primary:disabled{opacity:.6;cursor:default}
+.btn-outline{background:none;border:1.5px solid var(--border);color:var(--text2);margin-top:8px}
+.btn-outline:hover{background:var(--bg)}
+
+.help-row{display:flex;justify-content:center;gap:6px;margin-top:16px;font-size:12px;color:var(--text3)}
+.help-row a{color:var(--accent);text-decoration:none;font-weight:600;cursor:pointer}
+.help-row a:hover{text-decoration:underline}
+
+.spin{width:15px;height:15px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .65s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.step{display:none}
+.step.active{display:block}
+
+.pin-hint{background:var(--alight);border:1px solid #c7d9ff;border-radius:var(--r2);padding:10px 13px;font-size:11.5px;color:var(--accent);margin-bottom:16px;line-height:1.5;display:flex;gap:8px;align-items:flex-start}
+body.dark .pin-hint{background:#172050;border-color:#2a3a7a}
+
+.child-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--r2);cursor:pointer;transition:all .14s;margin-bottom:8px}
+.child-card:hover{border-color:var(--accent);background:var(--alight)}
+.child-avatar{width:38px;height:38px;border-radius:9px;background:var(--alight);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center;flex-shrink:0}
+.child-info{flex:1;min-width:0}
+.child-name{font-weight:700;font-size:13px}
+.child-meta{font-size:11px;color:var(--text3);margin-top:1px}
+.child-arrow{color:var(--text3);font-size:16px}
+
+.theme-toggle{position:fixed;top:16px;right:16px;width:36px;height:36px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;font-size:16px;display:grid;place-items:center;box-shadow:var(--sh)}
+
+#recaptcha-container{display:flex;justify-content:center;margin-bottom:12px}
+
+#tc{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;gap:6px;width:100%;max-width:380px;padding:0 16px}
+.t{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:500;box-shadow:var(--sh2);animation:tin .25s ease}
+.t.ok{background:#064e3b;color:#ecfdf5;border-left:3px solid var(--green)}
+.t.err{background:#7f1d1d;color:#fef2f2;border-left:3px solid var(--red)}
+.t.info{background:#1e3a5f;color:#dbeafe;border-left:3px solid var(--accent)}
+@keyframes tin{from{transform:translateY(-110%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes tout{to{transform:translateY(-110%);opacity:0}}
+</style>
+</head>
+<body>
+<div id="tc"></div>
+<button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
+
+<div class="wrap">
+  <div class="brand">
+    <div class="brand-mark">👨‍👩‍👧</div>
+    <div class="brand-title">CBE E-Learning</div>
+    <div class="brand-sub">Parent portal</div>
+  </div>
+
+  <div class="card">
+    <!-- STEP 1: PHONE NUMBER -->
+    <div class="step active" id="stepPhone">
+      <div class="card-title">Sign in as a parent</div>
+      <div class="card-desc">Use the phone number your child's school has on file. We'll text you a one-time code — no password needed.</div>
+      <form id="phoneForm" novalidate>
+        <div class="form-row">
+          <label>Phone Number</label>
+          <div class="phone-wrap">
+            <span class="phone-prefix">🇰🇪 +254</span>
+            <input class="finp" id="fPhone" placeholder="712 345 678" inputmode="numeric" autocomplete="off">
+          </div>
+          <span class="field-err" id="err-phone">Enter the phone number the school has on file</span>
+        </div>
+        <div id="recaptcha-container"></div>
+        <button type="submit" class="btn btn-primary" id="sendOtpBtn">Send Code</button>
+      </form>
+    </div>
+
+    <!-- STEP 2: OTP -->
+    <div class="step" id="stepOtp">
+      <div class="card-title">Enter the code</div>
+      <div class="card-desc">We sent a 6-digit code by SMS to <strong id="otpPhoneDisplay">—</strong>.</div>
+      <form id="otpForm" novalidate>
+        <div class="form-row">
+          <label>Verification Code</label>
+          <input class="finp otp" id="fOtp" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+          <span class="field-err" id="err-otp">Enter the 6-digit code</span>
+        </div>
+        <button type="submit" class="btn btn-primary" id="verifyBtn">Verify & Continue</button>
+        <button type="button" class="btn btn-outline" onclick="backToPhone()">← Use a different number</button>
+      </form>
+    </div>
+
+    <!-- STEP 3: CHILD PICKER (multiple children on one phone) -->
+    <div class="step" id="stepChildren">
+      <div class="card-title">Whose progress would you like to see?</div>
+      <div class="card-desc">This phone number is linked to more than one student.</div>
+      <div id="childList"></div>
+    </div>
+
+    <!-- STEP 4: NO CHILD FOUND -->
+    <div class="step" id="stepNone">
+      <div class="card-title">No student found</div>
+      <div class="pin-hint"><span>ℹ️</span><span>We couldn't find a student linked to this number. It may not match what the school has on file — ask the school office to confirm or update your phone number.</span></div>
+      <button class="btn btn-outline" onclick="backToPhone()">← Try a different number</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  el('themeBtn').textContent=document.body.classList.contains('dark')?'☀️':'🌙';
+  localStorage.setItem('cbe_theme',document.body.classList.contains('dark')?'dark':'light');
+}
+if(localStorage.getItem('cbe_theme')==='dark'){document.body.classList.add('dark');el('themeBtn').textContent='☀️';}
+
+function toast(msg,type='ok'){
+  const t=document.createElement('div');t.className=`t ${type}`;
+  t.innerHTML=`<span>${type==='ok'?'✅':type==='err'?'❌':'ℹ️'}</span>${msg}`;
+  el('tc').appendChild(t);
+  setTimeout(()=>{t.style.animation='tout .25s ease forwards';setTimeout(()=>t.remove(),280);},2800);
+}
+function initials(n){return(n||'?').split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();}
+
+firebase.initializeApp({
+  apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
+  authDomain:"bett-294a2.firebaseapp.com",
+  projectId:"bett-294a2",
+  storageBucket:"bett-294a2.appspot.com",
+  messagingSenderId:"1055511650032",
+  appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
+});
+const db=firebase.firestore(), auth=firebase.auth();
+auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
+
+function showStep(id){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  el(id).classList.add('active');
+}
+
+/* ══ reCAPTCHA (invisible) ══ */
+let recaptchaVerifier=null, confirmationResult=null, e164Phone=null;
+function ensureRecaptcha(){
+  if(recaptchaVerifier)return recaptchaVerifier;
+  recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'invisible'});
+  return recaptchaVerifier;
+}
+
+/* ══ STEP 1: SEND OTP ══ */
+el('phoneForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const digits=el('fPhone').value.replace(/\D/g,'').replace(/^0/,''); // strip leading 0 if present
+  const valid=/^7\d{8}$|^1\d{8}$/.test(digits); // Kenyan mobile: 7xxxxxxxx or 1xxxxxxxx
+  el('err-phone').classList.toggle('show', !valid);
+  if(!valid)return;
+  e164Phone='+254'+digits;
+
+  const btn=el('sendOtpBtn');btn.disabled=true;btn.innerHTML='<div class="spin"></div> Sending code…';
+  try{
+    const verifier=ensureRecaptcha();
+    confirmationResult=await auth.signInWithPhoneNumber(e164Phone, verifier);
+    el('otpPhoneDisplay').textContent=e164Phone;
+    showStep('stepOtp');
+    toast('Code sent by SMS');
+  }catch(err){
+    toast(err.message,'err');
+    if(recaptchaVerifier){recaptchaVerifier.clear();recaptchaVerifier=null;}
+  }
+  btn.disabled=false;btn.innerHTML='Send Code';
+});
+
+function backToPhone(){
+  el('fOtp').value='';
+  showStep('stepPhone');
+}
+
+/* ══ STEP 2: VERIFY OTP ══ */
+el('otpForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const code=el('fOtp').value.trim();
+  const valid=/^\d{6}$/.test(code);
+  el('err-otp').classList.toggle('show', !valid);
+  if(!valid)return;
+
+  const btn=el('verifyBtn');btn.disabled=true;btn.innerHTML='<div class="spin"></div> Verifying…';
+  try{
+    const cred=await confirmationResult.confirm(code);
+    const authedPhone=cred.user.phoneNumber; // canonical E.164, e.g. +254712345678
+    sessionStorage.setItem('cbe_parent_phone', authedPhone);
+
+    // Find children linked to this exact phone number. This depends on
+    // parentPhone being stored in the same E.164 format at registration —
+    // see the note in chat about normalizing phone numbers on admission.html.
+    const snap=await db.collection('students').where('parentPhone','==',authedPhone).get();
+    const children=snap.docs.map(d=>({id:d.id,...d.data()}));
+
+    if(!children.length){
+      showStep('stepNone');
+      btn.disabled=false;btn.innerHTML='Verify & Continue';
+      return;
+    }
+
+    if(children.length===1){
+      selectChild(children[0]);
+      return;
+    }
+
+    // Multiple children — fetch school names for context, then let parent pick
+    const schoolIds=[...new Set(children.map(c=>c.schoolId))];
+    const schoolNames={};
+    await Promise.all(schoolIds.map(async sid=>{
+      try{const s=await db.collection('settings').doc(sid).get();schoolNames[sid]=s.exists?(s.data().name||'School'):'School';}
+      catch(_){schoolNames[sid]='School';}
+    }));
+    el('childList').innerHTML=children.map(c=>`
+      <div class="child-card" onclick='selectChildById("${c.id}")'>
+        <div class="child-avatar">${initials(c.name)}</div>
+        <div class="child-info">
+          <div class="child-name">${c.name}</div>
+          <div class="child-meta">${c.grade}${c.stream?' · '+c.stream:''} · ${schoolNames[c.schoolId]||'School'}</div>
+        </div>
+        <div class="child-arrow">→</div>
+      </div>`).join('');
+    window._parentChildren=children;
+    showStep('stepChildren');
+  }catch(err){
+    const msg=err.code==='auth/invalid-verification-code'?'That code is incorrect — check and try again':err.message;
+    toast(msg,'err');
+  }
+  btn.disabled=false;btn.innerHTML='Verify & Continue';
+});
+
+window.selectChildById=function(id){
+  const child=(window._parentChildren||[]).find(c=>c.id===id);
+  if(child) selectChild(child);
+};
+function selectChild(child){
+  sessionStorage.setItem('cbe_school_id', child.schoolId);
+  sessionStorage.setItem('cbe_parent_student_id', child.id);
+  toast('Welcome! Loading '+child.name.split(' ')[0]+'\'s progress…');
+  window.location.href='parent-dashboard.html';
+}
+</script>
+</body>
+</html>
