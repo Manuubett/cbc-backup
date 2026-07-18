@@ -124,7 +124,6 @@ body::after{content:'';position:fixed;top:0;left:0;right:0;height:3px;background
 .rb-value.mono{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)}
 .redirect-bar{display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;color:var(--text2);margin-bottom:18px;}
 .redirect-spin{width:14px;height:14px;border:2px solid var(--accent-light);border-top-color:var(--accent);border-radius:50%;animation:sp .6s linear infinite;}
-/* Writing to Firestore status box */
 .firestore-status{display:none;align-items:center;gap:10px;background:#eff4ff;border:1px solid #b8cef5;border-radius:var(--r2);padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:var(--accent);font-weight:600;}
 .firestore-status.show{display:flex}
 .firestore-status.done{background:var(--green-bg);border-color:var(--green-bdr);color:var(--green-tx)}
@@ -269,7 +268,6 @@ body::after{content:'';position:fixed;top:0;left:0;right:0;height:3px;background
           <div class="success-title">Payment Successful!</div>
           <div class="success-msg" id="successMsg">Your payment has been confirmed. Activating your subscription…</div>
 
-          <!-- THE KEY ADDITION: shows Firestore write status so user sees what's happening -->
           <div class="firestore-status" id="firestoreStatus">
             <div class="spin-sm" style="border-top-color:var(--accent);border-color:rgba(18,68,176,.2)"></div>
             <span id="firestoreStatusMsg">Activating subscription…</span>
@@ -332,6 +330,18 @@ let selectedPlanId = 'monthly';
 let currentTxRef   = null;
 let pollInterval   = null;
 let pollCount      = 0;
+// ── Idempotency key for /api/stk-push ────────────────────────────────────
+// Sent as `requestId` so the backend's dedupe guard can recognize an exact
+// repeat click/submit within its short window and return a clean 409
+// instead of firing a second STK push at Paynecta (which has its own
+// per-number cooldown and rejects the 2nd request with a 422).
+let currentRequestId = null;
+function makeRequestId(){
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+    return window.crypto.randomUUID();
+  }
+  return 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+}
 
 const urlParams    = new URLSearchParams(window.location.search);
 const fromRegister = urlParams.get('from') === 'register';
@@ -416,16 +426,11 @@ function sendTelegramAlert(text){
 }
 
 // ── Phone normalization ──────────────────────────────────────────────────────
-// Safaricom's Daraja API requires phone numbers in the 2547XXXXXXXX /
-// 2541XXXXXXXX format — no leading "+", no leading "0", no spaces or dashes.
-// Sending anything else (e.g. "+254797612155" straight from the input) makes
-// Daraja reject the STK push request, which is what was causing "STK Push
-// failed" even though the number itself was valid.
 function normalizePhone(raw){
-  let p = (raw || '').trim().replace(/[\s\-()]/g, ''); // strip spaces, dashes, parens
-  if(p.startsWith('+')) p = p.slice(1);                 // strip leading +
-  if(p.startsWith('0')) p = '254' + p.slice(1);         // 07... / 01... -> 2547... / 2541...
-  else if(/^(7|1)\d{8}$/.test(p)) p = '254' + p;         // 7... / 1... (no 0, no 254) -> 254...
+  let p = (raw || '').trim().replace(/[\s\-()]/g, '');
+  if(p.startsWith('+')) p = p.slice(1);
+  if(p.startsWith('0')) p = '254' + p.slice(1);
+  else if(/^(7|1)\d{8}$/.test(p)) p = '254' + p;
   return p;
 }
 function isValidSafaricomNumber(p){
@@ -453,14 +458,24 @@ async function initiatePayment(){
   btn.disabled = true;
   btnText.innerHTML = '<div class="spin-sm"></div> Sending prompt…';
   const plan = PLANS[selectedPlanId];
-  const payload = { amount:plan.amount, phone, userId: fromRegister ? null : (uidFromUrl || auth.currentUser?.uid || null), plan:selectedPlanId, type:fromRegister?'registration':'renewal' };
+
+  // Fresh idempotency key for this click, so the backend's dedupe guard can
+  // tell a genuine new attempt from an accidental double-submit of the same
+  // click (some mobile browsers fire onclick twice for a single tap).
+  currentRequestId = makeRequestId();
+
+  const payload = {
+    amount:  plan.amount,
+    phone,
+    userId:  fromRegister ? null : (uidFromUrl || auth.currentUser?.uid || null),
+    plan:    selectedPlanId,
+    type:    fromRegister ? 'registration' : 'renewal',
+    requestId: currentRequestId
+  };
   console.log('[STK DEBUG] Sending request to', `${BACKEND}/api/stk-push`, 'with payload:', payload);
 
   let res;
   try{
-    // Step 1: the network call itself. If this throws, the request never
-    // reached the server — this is a CORS block, DNS failure, mixed-content
-    // block, ad-blocker, or the server being completely unreachable.
     res = await fetch(`${BACKEND}/api/stk-push`,{
       method:'POST',
       headers:{'Content-Type':'application/json'},
@@ -476,7 +491,6 @@ async function initiatePayment(){
     return;
   }
 
-  // Step 2: we got an HTTP response — check status and parse body.
   let rawText;
   try{
     rawText = await res.text();
@@ -490,19 +504,32 @@ async function initiatePayment(){
     return;
   }
 
+  // Try to parse JSON regardless of status — both success and error bodies
+  // (including the 409 dedupe response and Paynecta's own cooldown error)
+  // are JSON with a human-readable `message`, so we want it either way.
+  let data = null;
+  try{ data = JSON.parse(rawText); }catch(_e){ /* not JSON, handled below */ }
+
   if(!res.ok){
-    console.error('[STK DEBUG] Non-2xx HTTP status from server:', res.status, rawText);
+    console.warn('[STK DEBUG] Non-2xx HTTP status from server:', res.status, rawText);
     btn.disabled = false;
     btnText.textContent = 'Send M-Pesa Prompt →';
-    el('errorMsg').textContent = `Server error (HTTP ${res.status}). ${rawText.slice(0,150)}`;
+
+    if(res.status === 409 && data){
+      // Our own backend's dedupe guard caught an exact repeat submission.
+      el('errorMsg').textContent = data.message || 'This request was already sent moments ago — check your phone before retrying.';
+    } else if(data && data.message){
+      // Covers Paynecta's own per-number cooldown ("wait a few seconds…")
+      // as well as any other structured error the backend forwards.
+      el('errorMsg').textContent = data.message;
+    } else {
+      el('errorMsg').textContent = `Server error (HTTP ${res.status}). ${rawText.slice(0,150)}`;
+    }
     el('paymentError').classList.add('show');
     return;
   }
 
-  let data;
-  try{
-    data = JSON.parse(rawText);
-  }catch(parseErr){
+  if(!data){
     console.error('[STK DEBUG] Response was not valid JSON:', rawText);
     btn.disabled = false;
     btnText.textContent = 'Send M-Pesa Prompt →';
@@ -572,7 +599,7 @@ function showRetry(msg){
 }
 function retryPayment(){
   if(pollInterval) clearInterval(pollInterval);
-  pollCount = 0; currentTxRef = null;
+  pollCount = 0; currentTxRef = null; currentRequestId = null;
   el('stkPending').style.display = 'none';
   el('phoneField').style.display = '';
   el('payBtn').style.display     = '';
@@ -585,52 +612,42 @@ function retryPayment(){
 }
 
 // ── THE CRITICAL FIX: write new subscriptionExpiry to Firestore ────────────
-// Previously this function only wrote to localStorage and redirected.
-// The guard and admin.html never saw a Firestore change, so they kept
-// showing the expired gate even after payment.
 async function onPaymentConfirmed(){
   const plan  = PLANS[selectedPlanId];
   const phone = normalizePhone(el('phoneNumber').value.trim());
   const now   = new Date();
   const txRef = currentTxRef;
 
-  // Show success screen immediately so user sees feedback
   showScreen(3);
   el('firestoreStatus').classList.add('show');
   el('firestoreStatusMsg').textContent = 'Activating your subscription…';
 
-  // ── Compute new expiry date ──────────────────────────────────────────────
   const expiry = new Date(now);
   expiry.setMonth(expiry.getMonth() + plan.months);
   const expiryStr = expiry.toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'});
 
-  // ── Write to Firestore (this is what makes the gate disappear) ───────────
   let firestoreOk = false;
   let uid = null;
-  
 
   try{
-    // Get the currently logged-in user's UID
     const user = auth.currentUser;
     uid = uidFromUrl || user?.uid || sessionStorage.getItem('cbe_school_id') || localStorage.getItem('cbe_reg_uid');
-console.log('[Renew DEBUG] Final resolved uid:', uid);
+    console.log('[Renew DEBUG] Final resolved uid:', uid);
     console.log('[Renew DEBUG] auth.currentUser at write time:', user ? user.uid : 'NULL — writing while unauthenticated!');
     if(uid){
       const batch = db.batch();
 
-      // 1. approvedSchools/{uid} — what admin.html and subscription-guard.js watch
       const approvedRef = db.collection('approvedSchools').doc(uid);
       batch.set(approvedRef, {
         status:             'approved',
         subscription:       plan.name.toLowerCase(),
         subscriptionExpiry: firebase.firestore.Timestamp.fromDate(expiry),
-        message:            '',          // clear any owner block message
+        message:            '',
         renewedAt:          firebase.firestore.FieldValue.serverTimestamp(),
         renewedByTxRef:     txRef,
         renewedPlan:        selectedPlanId
       }, { merge: true });
 
-      // 2. users/{uid} — legacy path still read by old guard versions
       const userRef = db.collection('users').doc(uid);
       batch.set(userRef, {
         subscription: {
@@ -656,13 +673,10 @@ console.log('[Renew DEBUG] Final resolved uid:', uid);
       firestoreOk = true;
       console.log('[Renew] Firestore updated. New expiry:', expiry.toISOString());
 
-      // Update firestoreStatus UI
       el('firestoreStatus').classList.add('done');
       el('firestoreStatusMsg').textContent = '✅ Subscription activated — expires ' + expiryStr;
 
     } else {
-      // No UID available (registration flow before account creation)
-      // Just store in localStorage; the register page will write Firestore
       console.warn('[Renew] No UID available — skipping Firestore write (registration flow)');
       el('firestoreStatus').classList.add('done');
       el('firestoreStatusMsg').textContent = '✅ Payment confirmed — completing setup…';
@@ -672,10 +686,8 @@ console.log('[Renew DEBUG] Final resolved uid:', uid);
     console.error('[Renew DEBUG] Firestore write FAILED. Full error:', e);
     console.error('[Renew DEBUG] Error code:', e.code, '| Error message:', e.message);
 
-    // Don't block the user — localStorage is the fallback
     el('firestoreStatus').classList.add('err');
     el('firestoreStatusMsg').textContent = '⚠️ Could not activate automatically — admin will approve shortly.';
-    // Log to ownerLog so the developer can see failures
     db.collection('ownerLog').add({
       type:      'renewal_firestore_error',
       message:   'Firestore write failed after payment: ' + e.message,
@@ -685,16 +697,13 @@ console.log('[Renew DEBUG] Final resolved uid:', uid);
     }).catch(()=>{});
   }
 
-  // ── Update localStorage ──────────────────────────────────────────────────
   localStorage.setItem('cbe_pay_confirmed', 'true');
   localStorage.setItem('cbe_pay_txRef',     txRef);
   localStorage.setItem('cbe_pay_phone',     phone);
   localStorage.setItem('cbe_pay_date',      now.toISOString());
   localStorage.setItem('cbe_pay_plan',      selectedPlanId);
-  // Clear session guard cache so next page load re-checks Firestore
   try{ sessionStorage.removeItem('cbe_sub_checked'); }catch(e){}
 
-  // ── Populate receipt ─────────────────────────────────────────────────────
   el('receiptPlan').textContent   = `${plan.name} (${plan.duration})`;
   el('receiptAmount').textContent = plan.display;
   el('receiptExpiry').textContent = expiryStr;
@@ -702,7 +711,6 @@ console.log('[Renew DEBUG] Final resolved uid:', uid);
   el('receiptDate').textContent   = now.toLocaleString('en-KE');
   el('receiptBox').style.display  = '';
 
-  // ── Telegram notification ────────────────────────────────────────────────
   sendTelegramAlert(
     `✅ <b>PAYMENT CONFIRMED${firestoreOk?' + FIRESTORE UPDATED':' (localStorage only)'}</b>\n\n`+
     `📋 Plan: ${plan.name} — ${plan.display}\n`+
@@ -714,8 +722,6 @@ console.log('[Renew DEBUG] Final resolved uid:', uid);
     `🎯 Type: ${fromRegister?'Registration':'Renewal'}`
   );
 
-  // ── Redirect ─────────────────────────────────────────────────────────────
-  // Wait 3s so user can read the receipt, then redirect
   el('redirectBar').style.display    = '';
   el('manualRedirect').style.display = '';
   el('redirectMsg').textContent      = fromGuard || !fromRegister
@@ -742,7 +748,6 @@ function init(){
 }
 init();
 
-// Catch payment confirmation if tab was backgrounded during STK prompt
 document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState==='visible' && currentTxRef && pollInterval){
     fetch(`${BACKEND}/api/pay/status/${currentTxRef}`)
