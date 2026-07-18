@@ -415,14 +415,40 @@ function sendTelegramAlert(text){
     body:JSON.stringify({text, apiKey:NOTIFY_KEY})}).catch(()=>{});
 }
 
+// ── Phone normalization ──────────────────────────────────────────────────────
+// Safaricom's Daraja API requires phone numbers in the 2547XXXXXXXX /
+// 2541XXXXXXXX format — no leading "+", no leading "0", no spaces or dashes.
+// Sending anything else (e.g. "+254797612155" straight from the input) makes
+// Daraja reject the STK push request, which is what was causing "STK Push
+// failed" even though the number itself was valid.
+function normalizePhone(raw){
+  let p = (raw || '').trim().replace(/[\s\-()]/g, ''); // strip spaces, dashes, parens
+  if(p.startsWith('+')) p = p.slice(1);                 // strip leading +
+  if(p.startsWith('0')) p = '254' + p.slice(1);         // 07... / 01... -> 2547... / 2541...
+  else if(/^(7|1)\d{8}$/.test(p)) p = '254' + p;         // 7... / 1... (no 0, no 254) -> 254...
+  return p;
+}
+function isValidSafaricomNumber(p){
+  return /^254(7|1)\d{8}$/.test(p);
+}
+
 // ── STK Push ───────────────────────────────────────────────────────────────
 async function initiatePayment(){
-  const phone = el('phoneNumber').value.trim();
-  if(!phone){
+  const rawPhone = el('phoneNumber').value.trim();
+  if(!rawPhone){
     el('errorMsg').textContent = 'Please enter your M-Pesa phone number.';
     el('paymentError').classList.add('show');
     return;
   }
+
+  const phone = normalizePhone(rawPhone);
+  if(!isValidSafaricomNumber(phone)){
+    el('errorMsg').textContent = 'Enter a valid Safaricom number, e.g. 0712345678 or 254712345678.';
+    el('paymentError').classList.add('show');
+    return;
+  }
+
+  el('paymentError').classList.remove('show');
   const btn = el('payBtn'), btnText = el('payBtnText');
   btn.disabled = true;
   btnText.innerHTML = '<div class="spin-sm"></div> Sending prompt…';
@@ -511,7 +537,7 @@ function retryPayment(){
 // showing the expired gate even after payment.
 async function onPaymentConfirmed(){
   const plan  = PLANS[selectedPlanId];
-  const phone = el('phoneNumber').value.trim();
+  const phone = normalizePhone(el('phoneNumber').value.trim());
   const now   = new Date();
   const txRef = currentTxRef;
 
@@ -571,8 +597,6 @@ console.log('[Renew DEBUG] Final resolved uid:', uid);
         newStatus: 'approved',
         newExpiry: expiry.toISOString()
       });
-
-      await batch.commit();
 
       await batch.commit();
 
