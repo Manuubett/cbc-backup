@@ -453,31 +453,84 @@ async function initiatePayment(){
   btn.disabled = true;
   btnText.innerHTML = '<div class="spin-sm"></div> Sending prompt…';
   const plan = PLANS[selectedPlanId];
+  const payload = { amount:plan.amount, phone, userId: fromRegister ? null : (uidFromUrl || auth.currentUser?.uid || null), plan:selectedPlanId, type:fromRegister?'registration':'renewal' };
+  console.log('[STK DEBUG] Sending request to', `${BACKEND}/api/stk-push`, 'with payload:', payload);
+
+  let res;
   try{
-    const res  = await fetch(`${BACKEND}/api/stk-push`,{
+    // Step 1: the network call itself. If this throws, the request never
+    // reached the server — this is a CORS block, DNS failure, mixed-content
+    // block, ad-blocker, or the server being completely unreachable.
+    res = await fetch(`${BACKEND}/api/stk-push`,{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ amount:plan.amount, phone, userId: fromRegister ? null : (uidFromUrl || auth.currentUser?.uid || null), plan:selectedPlanId, type:fromRegister?'registration':'renewal' })
+      body:JSON.stringify(payload)
     });
-    const data = await res.json();
-    if(!data.success) throw new Error(data.message||'STK push failed');
-    currentTxRef = data.txRef;
-    btn.style.display     = 'none';
-    el('phoneField').style.display = 'none';
-    el('stkPending').style.display = 'block';
-    toast('✅ Payment prompt sent — check your phone!');
-    startPolling();
-    sendTelegramAlert(
-      `📱 <b>${fromRegister?'REGISTRATION':'RENEWAL'} PAYMENT INITIATED</b>\n\n`+
-      `📋 Plan: ${plan.name} — ${plan.display}\n📞 Phone: ${phone}\n`+
-      `🔖 TxRef: <code>${currentTxRef}</code>\n⏰ ${new Date().toLocaleString('en-KE')}`
-    );
-  }catch(error){
+    console.log('[STK DEBUG] Fetch completed. HTTP status:', res.status, res.statusText);
+  }catch(networkErr){
+    console.error('[STK DEBUG] Network-level failure — request never completed:', networkErr);
     btn.disabled = false;
     btnText.textContent = 'Send M-Pesa Prompt →';
-    el('errorMsg').textContent = error.message||'Failed to initiate payment. Try again.';
+    el('errorMsg').textContent = 'Could not reach the payment server (network/CORS error). Check your connection and try again, or contact support if this persists.';
     el('paymentError').classList.add('show');
+    return;
   }
+
+  // Step 2: we got an HTTP response — check status and parse body.
+  let rawText;
+  try{
+    rawText = await res.text();
+    console.log('[STK DEBUG] Raw response body:', rawText);
+  }catch(readErr){
+    console.error('[STK DEBUG] Could not read response body:', readErr);
+    btn.disabled = false;
+    btnText.textContent = 'Send M-Pesa Prompt →';
+    el('errorMsg').textContent = 'Server returned an unreadable response. Try again.';
+    el('paymentError').classList.add('show');
+    return;
+  }
+
+  if(!res.ok){
+    console.error('[STK DEBUG] Non-2xx HTTP status from server:', res.status, rawText);
+    btn.disabled = false;
+    btnText.textContent = 'Send M-Pesa Prompt →';
+    el('errorMsg').textContent = `Server error (HTTP ${res.status}). ${rawText.slice(0,150)}`;
+    el('paymentError').classList.add('show');
+    return;
+  }
+
+  let data;
+  try{
+    data = JSON.parse(rawText);
+  }catch(parseErr){
+    console.error('[STK DEBUG] Response was not valid JSON:', rawText);
+    btn.disabled = false;
+    btnText.textContent = 'Send M-Pesa Prompt →';
+    el('errorMsg').textContent = 'Server returned an unexpected response format.';
+    el('paymentError').classList.add('show');
+    return;
+  }
+
+  if(!data.success){
+    console.warn('[STK DEBUG] Server reported failure:', data);
+    btn.disabled = false;
+    btnText.textContent = 'Send M-Pesa Prompt →';
+    el('errorMsg').textContent = data.message || 'STK push failed';
+    el('paymentError').classList.add('show');
+    return;
+  }
+
+  currentTxRef = data.txRef;
+  btn.style.display     = 'none';
+  el('phoneField').style.display = 'none';
+  el('stkPending').style.display = 'block';
+  toast('✅ Payment prompt sent — check your phone!');
+  startPolling();
+  sendTelegramAlert(
+    `📱 <b>${fromRegister?'REGISTRATION':'RENEWAL'} PAYMENT INITIATED</b>\n\n`+
+    `📋 Plan: ${plan.name} — ${plan.display}\n📞 Phone: ${phone}\n`+
+    `🔖 TxRef: <code>${currentTxRef}</code>\n⏰ ${new Date().toLocaleString('en-KE')}`
+  );
 }
 
 // ── Poll backend ────────────────────────────────────────────────────────────
