@@ -14,6 +14,12 @@
   and used to fill (and lock) the fields below, cutting down on typos.
   The raw message is also sent to the backend as `rawMessage` so the
   owner has extra context when verifying on the admin page.
+
+  UPDATE 2: after submitting, the page now polls
+  GET /api/manual-payments/status/:id (the id returned by /submit) every
+  few seconds, the same way renew.html polls /api/pay/status/:txRef for
+  STK payments, and updates the success card live once the owner
+  approves/rejects instead of leaving the user with a static message.
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -85,6 +91,16 @@ textarea.inp{height:auto;min-height:80px;padding:11px 13px;resize:vertical;font-
 .footer{text-align:center;font-size:12px;color:var(--text3);margin-top:20px}
 .footer a{color:var(--accent);text-decoration:none;font-weight:600}
 .edit-toggle{background:none;border:none;color:var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;padding:0;margin-top:4px}
+
+/* ── Status polling UI ── */
+.status-box{margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+.status-row{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:600;color:var(--text2);padding:12px 14px;border-radius:var(--r2);background:var(--surf2);border:1px solid var(--border)}
+.status-row.pending{background:var(--amber-bg);border-color:#f3c97a;color:var(--amber-tx)}
+.status-row.approved{background:var(--green-bg);border-color:var(--green-bdr);color:var(--green-tx)}
+.status-row.rejected{background:var(--red-bg);border-color:#f8a0a0;color:var(--red-tx)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0;animation:dotpulse 1.6s infinite}
+@keyframes dotpulse{0%,100%{opacity:1}50%{opacity:.3}}
+.status-actions{margin-top:14px}
 </style>
 </head>
 <body>
@@ -164,12 +180,20 @@ textarea.inp{height:auto;min-height:80px;padding:11px 13px;resize:vertical;font-
   <div class="card" id="successCard" style="display:none">
     <div class="card-body">
       <div class="success-card">
-        <div class="success-icon">✅</div>
-        <div class="success-title">Submitted!</div>
-        <div class="success-msg">
+        <div class="success-icon" id="successIcon">✅</div>
+        <div class="success-title" id="successTitle">Submitted!</div>
+        <div class="success-msg" id="successMsg">
           We've received your payment details and will verify them against our M-Pesa records shortly.
           Your account will be activated once confirmed — this usually takes a few hours.
           <br><br>Keep your confirmation code safe in case we need to follow up.
+        </div>
+
+        <div class="status-box">
+          <div class="status-row pending" id="statusRow">
+            <div class="status-dot"></div>
+            <span id="statusRowText">Waiting for verification…</span>
+          </div>
+          <div class="status-actions" id="statusActions" style="display:none"></div>
         </div>
       </div>
     </div>
@@ -271,6 +295,94 @@ function handlePasteParse(){
 el('rawMessage').addEventListener('input', handlePasteParse);
 el('rawMessage').addEventListener('blur', handlePasteParse);
 
+// ══ STATUS POLLING ═══════════════════════════════════════════════════════════
+// Polls GET /api/manual-payments/status/:id (public, no adminKey — the id
+// is only ever known to the browser that just submitted it) every few
+// seconds after a successful submit, mirroring how renew.html polls
+// /api/pay/status/:txRef for STK payments. Stops once the owner has
+// approved/rejected, or after a reasonable time limit so it doesn't poll
+// forever in an abandoned tab.
+let _statusPollTimer   = null;
+let _statusPollStopped = false;
+const STATUS_POLL_INTERVAL_MS = 5000;
+const STATUS_POLL_MAX_MS       = 30 * 60 * 1000; // give up polling after 30 min
+
+function startStatusPolling(submissionId){
+  const startedAt = Date.now();
+  _statusPollStopped = false;
+
+  const poll = async () => {
+    if(_statusPollStopped) return;
+
+    if(Date.now() - startedAt > STATUS_POLL_MAX_MS){
+      setStatusRow('pending', "Still pending — this is taking longer than usual. We'll keep verifying; feel free to check back later or message us on WhatsApp.");
+      showWhatsAppFallback();
+      return; // stop polling, but leave the last message visible
+    }
+
+    try{
+      const res  = await fetch(`${BACKEND}/api/manual-payments/status/${submissionId}`);
+      if(res.ok){
+        const data = await res.json();
+        applyStatus(data);
+        if(data.status === 'confirmed' || data.status === 'rejected'){
+          _statusPollStopped = true;
+          return; // terminal state — stop polling
+        }
+      }
+      // any other response (404, 503, transient network error): just retry
+    }catch(_){
+      // network hiccup — silently retry on the next tick
+    }
+
+    _statusPollTimer = setTimeout(poll, STATUS_POLL_INTERVAL_MS);
+  };
+
+  poll();
+}
+
+function applyStatus(data){
+  const status = data.status;
+
+  if(status === 'pending'){
+    setStatusRow('pending', 'Waiting for verification…');
+  } else if(status === 'confirmed'){
+    setStatusRow('approved', '✅ Payment verified — your account is now active!');
+    el('successIcon').textContent = '🎉';
+    el('successTitle').textContent = 'You\'re all set!';
+    el('successMsg').innerHTML = 'Your payment has been verified and your account is now active. You can sign in and start using the system.';
+    showContinueButton();
+  } else if(status === 'verified_awaiting_account'){
+    setStatusRow('approved', '✅ Payment verified — waiting for your account to be created.');
+    el('successMsg').innerHTML = 'Your payment has been verified. Once your account is created (via registration), it will be activated automatically.';
+  } else if(status === 'rejected'){
+    setStatusRow('rejected', '❌ We could not verify this payment.');
+    const note = data.rejectionNote ? ` Note: ${data.rejectionNote}` : '';
+    el('successIcon').textContent = '⚠️';
+    el('successTitle').textContent = 'Payment not verified';
+    el('successMsg').innerHTML = `We couldn't match this submission to a payment in our records.${note} Please double-check your code and amount, or contact us on WhatsApp.`;
+    showWhatsAppFallback();
+  }
+}
+
+function setStatusRow(type, text){
+  const row = el('statusRow');
+  row.className = `status-row ${type}`;
+  el('statusRowText').textContent = text;
+}
+
+function showContinueButton(){
+  const box = el('statusActions');
+  box.style.display = '';
+  box.innerHTML = `<a href="/register" class="btn-primary" style="text-decoration:none">Continue to Sign In →</a>`;
+}
+
+function showWhatsAppFallback(){
+  const box = el('statusActions');
+  box.style.display = '';
+  box.innerHTML = `<a href="https://wa.me/254704518130" target="_blank" class="btn-primary" style="text-decoration:none;background:#16a34a;box-shadow:0 4px 16px rgba(22,163,74,.3)">💬 Message us on WhatsApp</a>`;
+}
+
 async function submitManualPayment(){
   const plan       = el('plan').value;
   const rawPhone   = el('phone').value.trim();
@@ -322,6 +434,10 @@ async function submitManualPayment(){
     el('successCard').style.display = '';
     window.scrollTo({top:0, behavior:'smooth'});
 
+    if(data.id){
+      startStatusPolling(data.id);
+    }
+
   }catch(err){
     btn.disabled = false;
     btnText.textContent = 'Submit for Verification →';
@@ -333,6 +449,12 @@ function showErr(msg){
   el('errorMsg').textContent = msg;
   el('formError').classList.add('show');
 }
+
+// Stop polling cleanly if the user navigates away
+window.addEventListener('beforeunload', () => {
+  _statusPollStopped = true;
+  if(_statusPollTimer) clearTimeout(_statusPollTimer);
+});
 </script>
 </body>
 </html>
