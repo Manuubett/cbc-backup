@@ -1,0 +1,241 @@
+<!--
+  CBE Mark Sheet System - Manual M-Pesa Payment (Stopgap)
+  Copyright © 2026 Bett Emanuel — https://bett.website
+  PURPOSE: While STK Push is unreliable, let customers pay your Till
+  directly and submit the M-Pesa confirmation code for manual verification.
+  Owner verifies against their own M-Pesa SMS and approves via
+  manual-payments-admin.html.
+
+  ⚠️ CONFIRM BEFORE GOING LIVE: TILL_NUMBER / TILL_NAME below must be
+  YOUR OWN till/paybill, not a payment aggregator's routing display.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual Payment | CBE Mark Sheet System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f8;--surface:#ffffff;--surf2:#f6f7fb;--surf3:#eef0f8;
+  --border:#dde1ef;--border2:#cdd2e8;--text:#0d1526;--text2:#4a5578;--text3:#8a95b0;
+  --accent:#1244b0;--accent-light:#e8eefb;
+  --green:#077b50;--green-bg:#e6f5ef;--green-tx:#055c3c;--green-bdr:#9adbc2;
+  --amber:#b45c0a;--amber-bg:#fef5e7;--amber-tx:#8a4208;
+  --red:#b91c1c;--red-bg:#fde8e8;--red-tx:#8b1616;
+  --r:12px;--r2:8px;--r3:6px;
+  --sh2:0 8px 32px rgba(12,28,80,.13),0 2px 8px rgba(12,28,80,.07);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13.5px;min-height:100vh;line-height:1.5;}
+.page{max-width:520px;margin:0 auto;padding:36px 20px 72px}
+.hd{text-align:center;margin-bottom:22px}
+.hd-logo{width:54px;height:54px;background:var(--accent);border-radius:14px;display:grid;place-items:center;font-size:26px;margin:0 auto 14px;box-shadow:0 6px 20px rgba(18,68,176,.35);}
+.hd-title{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px}
+.hd-sub{font-size:12.5px;color:var(--text3);font-weight:500}
+.notice{background:var(--amber-bg);border:1.5px solid #f3c97a;border-radius:var(--r2);padding:12px 14px;font-size:12.5px;color:var(--amber-tx);margin-bottom:18px;line-height:1.6}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh2);overflow:hidden}
+.card-head{padding:16px 24px;background:var(--surf2);border-bottom:1px solid var(--border);}
+.card-head-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700}
+.card-head-sub{font-size:11.5px;color:var(--text3);margin-top:2px}
+.card-body{padding:24px}
+.till-box{background:var(--accent-light);border:1.5px solid #b8cef5;border-radius:var(--r2);padding:18px;text-align:center;margin-bottom:20px;}
+.till-label{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.till-number{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--text);letter-spacing:1px;}
+.till-name{font-size:13px;color:var(--text2);margin-top:4px;font-weight:600}
+.steps{list-style:none;margin-bottom:20px}
+.steps li{display:flex;gap:10px;font-size:12.5px;color:var(--text2);margin-bottom:8px;line-height:1.6}
+.step-num{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex-shrink:0;margin-top:1px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.inp,select.inp{width:100%;height:42px;padding:0 13px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--text);background:var(--surface);outline:none;}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(18,68,176,.12)}
+.hint{font-size:11.5px;color:var(--text3);margin-top:5px}
+.btn-primary{width:100%;height:46px;background:var(--accent);color:#fff;border:none;border-radius:var(--r2);font-family:'Space Grotesk',sans-serif;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(18,68,176,.3);margin-top:6px;}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed}
+.spin-sm{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .55s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.alert{display:none;gap:8px;padding:10px 13px;border-radius:var(--r3);font-size:12.5px;font-weight:500;line-height:1.55;margin-bottom:16px;}
+.alert.show{display:flex}
+.alert.err{background:var(--red-bg);border:1px solid #f8a0a0;color:var(--red-tx)}
+.alert.ok{background:var(--green-bg);border:1px solid var(--green-bdr);color:var(--green-tx)}
+.success-card{text-align:center;padding:10px 0}
+.success-icon{font-size:52px;margin-bottom:14px}
+.success-title{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;margin-bottom:10px}
+.success-msg{font-size:13px;color:var(--text2);line-height:1.8}
+.footer{text-align:center;font-size:12px;color:var(--text3);margin-top:20px}
+.footer a{color:var(--accent);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hd">
+    <div class="hd-logo">🧾</div>
+    <div class="hd-title">Manual M-Pesa Payment</div>
+    <div class="hd-sub">Pay directly, then submit your confirmation code below</div>
+  </div>
+
+  <div class="notice">
+    ⚠️ Our automatic M-Pesa checkout is temporarily unavailable. Use this manual method instead — pay directly below, then submit your M-Pesa code. Your account will be activated once we verify the payment (usually within a few hours).
+  </div>
+
+  <div class="card" id="formCard">
+    <div class="card-head">
+      <div class="card-head-title">Step 1 — Pay via M-Pesa</div>
+      <div class="card-head-sub">Buy Goods and Services (Till Number)</div>
+    </div>
+    <div class="card-body">
+      <div class="till-box">
+        <div class="till-label">Till Number</div>
+        <!-- ⚠️ CONFIRM: replace with your actual Till/Paybill before going live -->
+        <div class="till-number" id="tillNumber">4585402</div>
+        <div class="till-name" id="tillName">CBE ANALYSER</div>
+      </div>
+      <ul class="steps">
+        <li><div class="step-num">1</div>Go to M-Pesa → Lipa na M-Pesa → Buy Goods and Services</li>
+        <li><div class="step-num">2</div>Enter Till Number <strong id="tillInline">4585402</strong> and the amount for your chosen plan</li>
+        <li><div class="step-num">3</div>Enter your M-Pesa PIN to complete payment</li>
+        <li><div class="step-num">4</div>Copy the confirmation code from the SMS you receive (e.g. QAB1C2D3E4) and submit it below</li>
+      </ul>
+
+      <div class="alert err" id="formError"><span>⚠️</span><span id="errorMsg"></span></div>
+
+      <div class="field">
+        <label>Plan</label>
+        <select class="inp" id="plan">
+          <option value="monthly">Monthly — Ksh 1,399</option>
+          <option value="termly">Termly (3 months) — Ksh 3,499</option>
+          <option value="annual">Annual (12 months) — Ksh 13,388</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Your M-Pesa Phone Number</label>
+        <input class="inp" id="phone" type="tel" placeholder="0712 345 678" autocomplete="tel">
+      </div>
+
+      <div class="field">
+        <label>M-Pesa Confirmation Code</label>
+        <input class="inp" id="mpesaCode" type="text" placeholder="e.g. QAB1C2D3E4" style="text-transform:uppercase" autocomplete="off">
+        <div class="hint">Found in the M-Pesa SMS confirming your payment</div>
+      </div>
+
+      <div class="field">
+        <label>School Name (optional, helps us find you faster)</label>
+        <input class="inp" id="schoolName" type="text" placeholder="e.g. Green Valley Academy">
+      </div>
+
+      <button class="btn-primary" id="submitBtn" onclick="submitManualPayment()">
+        <span id="submitBtnText">Submit for Verification →</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card" id="successCard" style="display:none">
+    <div class="card-body">
+      <div class="success-card">
+        <div class="success-icon">✅</div>
+        <div class="success-title">Submitted!</div>
+        <div class="success-msg">
+          We've received your payment details and will verify them against our M-Pesa records shortly.
+          Your account will be activated once confirmed — this usually takes a few hours.
+          <br><br>Keep your confirmation code safe in case we need to follow up.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <a href="/register">← Back to Registration</a> &nbsp;·&nbsp; CBE Mark Sheet System
+  </div>
+</div>
+
+<script>
+const el = id => document.getElementById(id);
+const BACKEND = 'https://instasend-backend.onrender.com';
+
+const PLAN_AMOUNTS = { monthly: 1399, termly: 3499, annual: 13388 };
+
+const urlParams   = new URLSearchParams(window.location.search);
+const schoolIdUrl = urlParams.get('uid');
+const typeUrl     = urlParams.get('type') || 'renewal';
+
+const _recentSubmitKeys = new Set();
+
+function normalizePhone(raw){
+  let p = (raw || '').trim().replace(/[\s\-()]/g, '');
+  if(p.startsWith('+')) p = p.slice(1);
+  if(p.startsWith('0')) p = '254' + p.slice(1);
+  else if(/^(7|1)\d{8}$/.test(p)) p = '254' + p;
+  return p;
+}
+function isValidSafaricomNumber(p){ return /^254(7|1)\d{8}$/.test(p); }
+
+async function submitManualPayment(){
+  const plan       = el('plan').value;
+  const rawPhone   = el('phone').value.trim();
+  const rawCode    = el('mpesaCode').value.trim();
+  const schoolName = el('schoolName').value.trim();
+
+  el('formError').classList.remove('show');
+
+  if(!rawPhone){ showErr('Enter your M-Pesa phone number.'); return; }
+  const phone = normalizePhone(rawPhone);
+  if(!isValidSafaricomNumber(phone)){ showErr('Enter a valid Safaricom number, e.g. 0712345678.'); return; }
+  if(!rawCode || rawCode.length < 6){ showErr('Enter the full M-Pesa confirmation code from your SMS.'); return; }
+
+  const btn = el('submitBtn'), btnText = el('submitBtnText');
+  btn.disabled = true;
+  btnText.innerHTML = '<div class="spin-sm"></div> Submitting…';
+
+  const requestId = 'manualpay_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+
+  const payload = {
+    schoolId:   schoolIdUrl || null,
+    schoolName,
+    phone,
+    mpesaCode:  rawCode,
+    amount:     PLAN_AMOUNTS[plan],
+    plan,
+    type:       typeUrl,
+    requestId
+  };
+
+  try{
+    const res  = await fetch(`${BACKEND}/api/manual-payments/submit`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(()=>null);
+
+    if(!res.ok || !data || !data.success){
+      btn.disabled = false;
+      btnText.textContent = 'Submit for Verification →';
+      showErr((data && data.message) || 'Could not submit. Please try again.');
+      return;
+    }
+
+    el('formCard').style.display    = 'none';
+    el('successCard').style.display = '';
+    window.scrollTo({top:0, behavior:'smooth'});
+
+  }catch(err){
+    btn.disabled = false;
+    btnText.textContent = 'Submit for Verification →';
+    showErr('Could not reach the server. Check your connection and try again.');
+  }
+}
+
+function showErr(msg){
+  el('errorMsg').textContent = msg;
+  el('formError').classList.add('show');
+}
+
+// Sync till amount hint if you later make the till dynamic per plan
+el('plan').addEventListener('change', ()=>{});
+</script>
+</body>
+</html>
