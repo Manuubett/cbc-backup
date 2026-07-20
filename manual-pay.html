@@ -27,6 +27,17 @@
   users/{uid} in Firestore, then auto-redirects back to /admin (renewal)
   or /register (new registration), instead of just showing a static
   "you're all set" message with a manual continue link.
+
+  UPDATE 4 (BUGFIX): new-registration submissions get approved into the
+  'verified_awaiting_account' status (no schoolId/uid exists yet at
+  submit time), NOT 'confirmed'. That branch used to only update the
+  status text and never actually continue the flow, so approved
+  registrations got stuck here forever. It now calls
+  activateSubscriptionAndContinue() just like 'confirmed' does —
+  activateSubscriptionAndContinue() already handles the no-uid case
+  gracefully (skips the Firestore write, still sets the localStorage
+  payment flags and redirects to /register so the user can create
+  their account), exactly mirroring renew.html's STK flow.
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -379,7 +390,7 @@ function startStatusPolling(submissionId){
       if(res.ok){
         const data = await res.json();
         applyStatus(data);
-        if(data.status === 'confirmed' || data.status === 'rejected'){
+        if(data.status === 'confirmed' || data.status === 'verified_awaiting_account' || data.status === 'rejected'){
           _statusPollStopped = true;
           return; // terminal state — stop polling
         }
@@ -409,8 +420,23 @@ function applyStatus(data){
     // write the new subscriptionExpiry to Firestore, then move on.
     activateSubscriptionAndContinue(data);
   } else if(status === 'verified_awaiting_account'){
-    setStatusRow('approved', '✅ Payment verified — waiting for your account to be created.');
-    el('successMsg').innerHTML = 'Your payment has been verified. Once your account is created (via registration), it will be activated automatically.';
+    // BUGFIX: this used to be a dead end — it only changed the status text
+    // and never actually continued the flow, so approved *new registration*
+    // submissions (which don't have a schoolId/uid yet at submit time) got
+    // stuck here forever with no way to reach account creation.
+    //
+    // This status IS an approval — there's just no uid to write Firestore
+    // data to yet. activateSubscriptionAndContinue() already handles that
+    // case gracefully (skips the Firestore batch write, still sets the
+    // cbe_pay_confirmed/cbe_pay_plan/etc. localStorage flags used by
+    // register.html, shows the receipt, and redirects to /register so the
+    // user can create their account) — exactly mirroring what renew.html
+    // does after a confirmed STK payment with no uid yet.
+    setStatusRow('approved', '✅ Payment verified!');
+    el('successIcon').textContent = '🎉';
+    el('successTitle').textContent = 'You\'re all set!';
+    el('successMsg').innerHTML = 'Your payment has been verified. Taking you to create your account…';
+    activateSubscriptionAndContinue(data);
   } else if(status === 'rejected'){
     setStatusRow('rejected', '❌ We could not verify this payment.');
     const note = data.rejectionNote ? ` Note: ${data.rejectionNote}` : '';
@@ -440,9 +466,11 @@ function showWhatsAppFallback(){
 }
 
 // ── THE ACTIVATION STEP — mirrors renew.html's onPaymentConfirmed() ────────
-// Once the owner approves a manual submission ("confirmed"), write the new
-// subscriptionExpiry to approvedSchools/{uid} and users/{uid}, show a
-// receipt, then auto-redirect — exactly like the STK flow does after
+// Handles BOTH terminal-approval statuses ('confirmed' and
+// 'verified_awaiting_account'). Once the owner approves a manual
+// submission, write the new subscriptionExpiry to approvedSchools/{uid}
+// and users/{uid} (when a uid is already known), show a receipt, then
+// auto-redirect — exactly like the STK flow does after
 // /api/pay/status/:txRef reports "confirmed".
 let _activationStarted = false;
 async function activateSubscriptionAndContinue(data){
@@ -466,7 +494,7 @@ async function activateSubscriptionAndContinue(data){
 
   try{
     const user = auth.currentUser;
-    uid = schoolIdUrl || user?.uid || sessionStorage.getItem('cbe_school_id') || localStorage.getItem('cbe_reg_uid');
+    uid = schoolIdUrl || (data && data.schoolId) || user?.uid || sessionStorage.getItem('cbe_school_id') || localStorage.getItem('cbe_reg_uid');
 
     if(uid){
       const batch = db.batch();
@@ -503,6 +531,9 @@ async function activateSubscriptionAndContinue(data){
       el('firestoreStatusMsg').textContent = '✅ Subscription activated — expires ' + expiryStr;
 
     } else {
+      // No uid yet — this is the new-registration path. That's expected
+      // (the Firebase Auth account doesn't exist until the user creates
+      // it on /register), so we don't treat this as an error.
       console.warn('[ManualPay] No UID available — skipping Firestore write (registration flow)');
       el('firestoreStatus').classList.add('done');
       el('firestoreStatusMsg').textContent = '✅ Payment confirmed — completing setup…';
@@ -522,6 +553,11 @@ async function activateSubscriptionAndContinue(data){
     }).catch(()=>{});
   }
 
+  // These flags are what register.html's checkPaymentAndRoute() reads to
+  // skip straight to "Create Your Admin Account" (screen 2) — same
+  // mechanism the STK flow uses. This is the actual fix: previously
+  // these were never set for 'verified_awaiting_account', so the user
+  // never got here.
   localStorage.setItem('cbe_pay_confirmed', 'true');
   localStorage.setItem('cbe_pay_txRef',     ref);
   localStorage.setItem('cbe_pay_phone',     submittedPhone || '');
