@@ -1,6 +1,7 @@
 <!--
   CBE Mark Sheet System - Payment/Renewal Page
-  Copyright © 2026 Bett Emanuel — https://bett.website
+  Copyright © 2026 Bett Emanuel — https://betS
+t.website
   All rights reserved.
   PURPOSE: Handle plan selection and M-Pesa payment ONLY
   After successful payment, writes new subscriptionExpiry to Firestore,
