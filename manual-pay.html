@@ -20,6 +20,13 @@
   few seconds, the same way renew.html polls /api/pay/status/:txRef for
   STK payments, and updates the success card live once the owner
   approves/rejects instead of leaving the user with a static message.
+
+  UPDATE 3: once the owner approves ("confirmed"), this page now does
+  the SAME activation step renew.html does after a successful STK
+  payment — it writes subscriptionExpiry to approvedSchools/{uid} and
+  users/{uid} in Firestore, then auto-redirects back to /admin (renewal)
+  or /register (new registration), instead of just showing a static
+  "you're all set" message with a manual continue link.
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -101,6 +108,20 @@ textarea.inp{height:auto;min-height:80px;padding:11px 13px;resize:vertical;font-
 .status-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0;animation:dotpulse 1.6s infinite}
 @keyframes dotpulse{0%,100%{opacity:1}50%{opacity:.3}}
 .status-actions{margin-top:14px}
+
+/* ── Activation / receipt UI (mirrors renew.html) ── */
+.firestore-status{display:none;align-items:center;gap:10px;background:#eff4ff;border:1px solid #b8cef5;border-radius:var(--r2);padding:10px 14px;margin-top:14px;font-size:12.5px;color:var(--accent);font-weight:600;}
+.firestore-status.show{display:flex}
+.firestore-status.done{background:var(--green-bg);border-color:var(--green-bdr);color:var(--green-tx)}
+.firestore-status.err{background:var(--red-bg);border-color:#f8a0a0;color:var(--red-tx)}
+.receipt-box{display:none;background:var(--surf2);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;text-align:left;margin-top:14px;}
+.rb-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.rb-row:last-child{border-bottom:none;padding-bottom:0}
+.rb-label{color:var(--text3);font-weight:600}
+.rb-value{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text)}
+.rb-value.mono{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)}
+.redirect-bar{display:none;align-items:center;justify-content:center;gap:9px;font-size:13px;color:var(--text2);margin-top:16px;}
+.redirect-spin{width:14px;height:14px;border:2px solid var(--accent-light);border-top-color:var(--accent);border-radius:50%;animation:sp .6s linear infinite;}
 </style>
 </head>
 <body>
@@ -193,6 +214,26 @@ textarea.inp{height:auto;min-height:80px;padding:11px 13px;resize:vertical;font-
             <div class="status-dot"></div>
             <span id="statusRowText">Waiting for verification…</span>
           </div>
+
+          <!-- Same activation feedback as renew.html shows after STK confirms -->
+          <div class="firestore-status" id="firestoreStatus">
+            <div class="spin-sm" style="border-top-color:var(--accent);border-color:rgba(18,68,176,.2)"></div>
+            <span id="firestoreStatusMsg">Activating subscription…</span>
+          </div>
+
+          <div class="receipt-box" id="receiptBox">
+            <div class="rb-row"><span class="rb-label">Plan</span><span class="rb-value" id="receiptPlan">—</span></div>
+            <div class="rb-row"><span class="rb-label">Amount Paid</span><span class="rb-value" id="receiptAmount">—</span></div>
+            <div class="rb-row"><span class="rb-label">Expires</span><span class="rb-value" id="receiptExpiry">—</span></div>
+            <div class="rb-row"><span class="rb-label">M-Pesa Code</span><span class="rb-value mono" id="receiptRef">—</span></div>
+            <div class="rb-row"><span class="rb-label">Payment Date</span><span class="rb-value" id="receiptDate">—</span></div>
+          </div>
+
+          <div class="redirect-bar" id="redirectBar">
+            <div class="redirect-spin"></div>
+            <span id="redirectMsg">Redirecting…</span>
+          </div>
+
           <div class="status-actions" id="statusActions" style="display:none"></div>
         </div>
       </div>
@@ -204,15 +245,42 @@ textarea.inp{height:auto;min-height:80px;padding:11px 13px;resize:vertical;font-
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <script>
+firebase.initializeApp({
+  apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
+  authDomain:"bett-294a2.firebaseapp.com",
+  projectId:"bett-294a2",
+  storageBucket:"bett-294a2.appspot.com",
+  messagingSenderId:"1055511650032",
+  appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
+});
+const db   = firebase.firestore();
+const auth = firebase.auth();
+
 const el = id => document.getElementById(id);
 const BACKEND = 'https://instasend-backend.onrender.com';
 
+// Same plan table as renew.html — amount for display/parsing, months for
+// computing the new subscriptionExpiry on activation.
+const PLANS = {
+  monthly: { name:'Monthly', duration:'1 Month',   months:1,  amount:1399,  display:'Ksh 1,399' },
+  termly:  { name:'Termly',  duration:'3 Months',   months:3,  amount:3499,  display:'Ksh 3,499' },
+  annual:  { name:'Annual',  duration:'12 Months',  months:12, amount:13388, display:'Ksh 13,388' }
+};
 const PLAN_AMOUNTS = { monthly: 1399, termly: 3499, annual: 13388 };
 
 const urlParams   = new URLSearchParams(window.location.search);
 const schoolIdUrl = urlParams.get('uid');
-const typeUrl     = urlParams.get('type') || 'renewal';
+const typeUrl     = urlParams.get('type') || 'renewal'; // 'renewal' | 'registration'
+
+// Captured at submit time so we still know what was paid for once the
+// form is hidden and polling/activation kicks in later.
+let submittedPlanId = 'monthly';
+let submittedPhone  = null;
+let submittedCode   = null;
 
 function normalizePhone(raw){
   let p = (raw || '').trim().replace(/[\s\-()]/g, '');
@@ -224,11 +292,6 @@ function normalizePhone(raw){
 function isValidSafaricomNumber(p){ return /^254(7|1)\d{8}$/.test(p); }
 
 // ── M-Pesa message parser ──────────────────────────────────────────────
-// Handles the common "Buy Goods" / "Paybill" confirmation formats, e.g.:
-//   "QAB1C2D3E4 Confirmed. Ksh1,399.00 paid to CBE ANALYSER. on 20/7/26 at 2:30 PM..."
-//   "QAB1C2D3E4 Confirmed. Ksh500.00 sent to JOHN DOE for account 12345 on..."
-// M-Pesa confirmation codes are always 10 characters, start with a letter,
-// and are the first token in the message.
 function parseMpesaMessage(text){
   const result = { code: null, amount: null };
   if(!text || !text.trim()) return result;
@@ -251,9 +314,6 @@ function closestPlan(amount){
     const diff = Math.abs(amt - amount);
     if(diff < bestDiff){ bestDiff = diff; best = plan; }
   }
-  // Only auto-select if it's an exact or near-exact match (within Ksh 5,
-  // to allow for rounding) — otherwise leave the plan dropdown alone so
-  // we don't silently guess wrong on an unrelated payment.
   return bestDiff <= 5 ? best : null;
 }
 
@@ -296,12 +356,6 @@ el('rawMessage').addEventListener('input', handlePasteParse);
 el('rawMessage').addEventListener('blur', handlePasteParse);
 
 // ══ STATUS POLLING ═══════════════════════════════════════════════════════════
-// Polls GET /api/manual-payments/status/:id (public, no adminKey — the id
-// is only ever known to the browser that just submitted it) every few
-// seconds after a successful submit, mirroring how renew.html polls
-// /api/pay/status/:txRef for STK payments. Stops once the owner has
-// approved/rejected, or after a reasonable time limit so it doesn't poll
-// forever in an abandoned tab.
 let _statusPollTimer   = null;
 let _statusPollStopped = false;
 const STATUS_POLL_INTERVAL_MS = 5000;
@@ -347,11 +401,13 @@ function applyStatus(data){
   if(status === 'pending'){
     setStatusRow('pending', 'Waiting for verification…');
   } else if(status === 'confirmed'){
-    setStatusRow('approved', '✅ Payment verified — your account is now active!');
+    setStatusRow('approved', '✅ Payment verified!');
     el('successIcon').textContent = '🎉';
     el('successTitle').textContent = 'You\'re all set!';
-    el('successMsg').innerHTML = 'Your payment has been verified and your account is now active. You can sign in and start using the system.';
-    showContinueButton();
+    el('successMsg').innerHTML = 'Your payment has been verified. Activating your subscription…';
+    // Same next step renew.html takes once an STK payment is confirmed:
+    // write the new subscriptionExpiry to Firestore, then move on.
+    activateSubscriptionAndContinue(data);
   } else if(status === 'verified_awaiting_account'){
     setStatusRow('approved', '✅ Payment verified — waiting for your account to be created.');
     el('successMsg').innerHTML = 'Your payment has been verified. Once your account is created (via registration), it will be activated automatically.';
@@ -383,6 +439,121 @@ function showWhatsAppFallback(){
   box.innerHTML = `<a href="https://wa.me/254704518130" target="_blank" class="btn-primary" style="text-decoration:none;background:#16a34a;box-shadow:0 4px 16px rgba(22,163,74,.3)">💬 Message us on WhatsApp</a>`;
 }
 
+// ── THE ACTIVATION STEP — mirrors renew.html's onPaymentConfirmed() ────────
+// Once the owner approves a manual submission ("confirmed"), write the new
+// subscriptionExpiry to approvedSchools/{uid} and users/{uid}, show a
+// receipt, then auto-redirect — exactly like the STK flow does after
+// /api/pay/status/:txRef reports "confirmed".
+let _activationStarted = false;
+async function activateSubscriptionAndContinue(data){
+  if(_activationStarted) return; // guard against double-firing if a poll tick races the terminal stop
+  _activationStarted = true;
+
+  const planId = (data && data.plan) || submittedPlanId || 'monthly';
+  const plan   = PLANS[planId] || PLANS.monthly;
+  const now    = new Date();
+  const ref    = (data && data.mpesaCode) || submittedCode || '—';
+
+  el('firestoreStatus').classList.add('show');
+  el('firestoreStatusMsg').textContent = 'Activating your subscription…';
+
+  const expiry = new Date(now);
+  expiry.setMonth(expiry.getMonth() + plan.months);
+  const expiryStr = expiry.toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'});
+
+  let firestoreOk = false;
+  let uid = null;
+
+  try{
+    const user = auth.currentUser;
+    uid = schoolIdUrl || user?.uid || sessionStorage.getItem('cbe_school_id') || localStorage.getItem('cbe_reg_uid');
+
+    if(uid){
+      const batch = db.batch();
+
+      const approvedRef = db.collection('approvedSchools').doc(uid);
+      batch.set(approvedRef, {
+        status:             'approved',
+        subscription:       plan.name.toLowerCase(),
+        subscriptionExpiry: firebase.firestore.Timestamp.fromDate(expiry),
+        message:            '',
+        renewedAt:          firebase.firestore.FieldValue.serverTimestamp(),
+        renewedByTxRef:     ref,
+        renewedPlan:        planId
+      }, { merge: true });
+
+      const userRef = db.collection('users').doc(uid);
+      batch.set(userRef, {
+        subscription: {
+          plan:       planId,
+          status:     'active',
+          paidAt:     firebase.firestore.Timestamp.fromDate(now),
+          expiresAt:  firebase.firestore.Timestamp.fromDate(expiry),
+          lastTxRef:  ref
+        },
+        status:   'active',
+        approved: true,
+        suspended:false
+      }, { merge: true });
+
+      await batch.commit();
+
+      firestoreOk = true;
+      el('firestoreStatus').classList.add('done');
+      el('firestoreStatusMsg').textContent = '✅ Subscription activated — expires ' + expiryStr;
+
+    } else {
+      console.warn('[ManualPay] No UID available — skipping Firestore write (registration flow)');
+      el('firestoreStatus').classList.add('done');
+      el('firestoreStatusMsg').textContent = '✅ Payment confirmed — completing setup…';
+    }
+
+  }catch(e){
+    console.error('[ManualPay] Firestore write FAILED:', e);
+    el('firestoreStatus').classList.add('err');
+    el('firestoreStatusMsg').textContent = '⚠️ Could not activate automatically — admin will finish approval shortly.';
+    db.collection('ownerLog').add({
+      type:      'manual_payment_firestore_error',
+      message:   'Firestore write failed after manual payment approval: ' + e.message,
+      submissionId: (data && data.id) || null,
+      mpesaCode: ref,
+      uid:       uid || 'unknown',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(()=>{});
+  }
+
+  localStorage.setItem('cbe_pay_confirmed', 'true');
+  localStorage.setItem('cbe_pay_txRef',     ref);
+  localStorage.setItem('cbe_pay_phone',     submittedPhone || '');
+  localStorage.setItem('cbe_pay_date',      now.toISOString());
+  localStorage.setItem('cbe_pay_plan',      planId);
+  try{ sessionStorage.removeItem('cbe_sub_checked'); }catch(e){}
+
+  el('receiptPlan').textContent   = `${plan.name} (${plan.duration})`;
+  el('receiptAmount').textContent = plan.display;
+  el('receiptExpiry').textContent = expiryStr;
+  el('receiptRef').textContent    = ref;
+  el('receiptDate').textContent   = now.toLocaleString('en-KE');
+  el('receiptBox').style.display  = '';
+
+  el('redirectBar').style.display = 'flex';
+  el('redirectMsg').textContent   = typeUrl === 'registration' ? 'Returning to registration…' : 'Returning to dashboard…';
+
+  const box = el('statusActions');
+  box.style.display = '';
+  const dest = typeUrl === 'registration' ? '/register' : '/admin';
+  box.innerHTML = `<a href="${dest}" class="btn-primary" style="text-decoration:none">Continue now →</a>`;
+
+  setTimeout(()=>{ doRedirect(); }, 3000);
+}
+
+function doRedirect(){
+  try{ sessionStorage.removeItem('cbe_sub_checked'); }catch(e){}
+  localStorage.removeItem('cbe_reg_email');
+  localStorage.removeItem('cbe_reg_uid');
+  window.location.href = typeUrl === 'registration' ? '/register' : '/admin';
+}
+
 async function submitManualPayment(){
   const plan       = el('plan').value;
   const rawPhone   = el('phone').value.trim();
@@ -402,6 +573,12 @@ async function submitManualPayment(){
   btnText.innerHTML = '<div class="spin-sm"></div> Submitting…';
 
   const requestId = 'manualpay_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+
+  // Remember what was submitted so the later activation step (which runs
+  // once the owner approves, potentially minutes later) still has it.
+  submittedPlanId = plan;
+  submittedPhone  = phone;
+  submittedCode   = rawCode;
 
   const payload = {
     schoolId:   schoolIdUrl || null,
