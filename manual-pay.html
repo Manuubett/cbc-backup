@@ -38,6 +38,18 @@
   gracefully (skips the Firestore write, still sets the localStorage
   payment flags and redirects to /register so the user can create
   their account), exactly mirroring renew.html's STK flow.
+
+  UPDATE 5: submissions now survive a page reload/revisit. Right after
+  a successful /submit, we stash {id, plan, phone, code, schoolId,
+  type, submittedAt} in localStorage. On load, before showing the form,
+  we check for that stash — if it's there we skip straight to the
+  success card and resume polling GET /api/manual-payments/status/:id
+  instead of making the user fill everything out again. The stash is
+  cleared once a terminal status is reached (confirmed /
+  verified_awaiting_account / rejected) so a fresh visit after that
+  shows the normal form again. A rejected submission also gets a
+  "Submit a different payment" button that clears the stash and
+  reloads into the blank form.
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -119,6 +131,7 @@ textarea.inp{height:auto;min-height:80px;padding:11px 13px;resize:vertical;font-
 .status-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0;animation:dotpulse 1.6s infinite}
 @keyframes dotpulse{0%,100%{opacity:1}50%{opacity:.3}}
 .status-actions{margin-top:14px}
+.status-actions .btn-secondary{width:100%;height:44px;background:var(--surf2);color:var(--text2);border:1.5px solid var(--border2);border-radius:var(--r2);font-family:'Space Grotesk',sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:10px;}
 
 /* ── Activation / receipt UI (mirrors renew.html) ── */
 .firestore-status{display:none;align-items:center;gap:10px;background:#eff4ff;border:1px solid #b8cef5;border-radius:var(--r2);padding:10px 14px;margin-top:14px;font-size:12.5px;color:var(--accent);font-weight:600;}
@@ -287,8 +300,9 @@ const urlParams   = new URLSearchParams(window.location.search);
 const schoolIdUrl = urlParams.get('uid');
 const typeUrl     = urlParams.get('type') || 'renewal'; // 'renewal' | 'registration'
 
-// Captured at submit time so we still know what was paid for once the
-// form is hidden and polling/activation kicks in later.
+// Captured at submit time (or restored from the pending stash on reload)
+// so we still know what was paid for once the form is hidden and
+// polling/activation kicks in later.
 let submittedPlanId = 'monthly';
 let submittedPhone  = null;
 let submittedCode   = null;
@@ -366,6 +380,73 @@ function handlePasteParse(){
 el('rawMessage').addEventListener('input', handlePasteParse);
 el('rawMessage').addEventListener('blur', handlePasteParse);
 
+// ══ PENDING-SUBMISSION PERSISTENCE ═══════════════════════════════════════════
+// So a user who submits, then closes the tab / navigates away / refreshes,
+// doesn't have to fill the whole form out again while their payment is
+// still sitting in "pending" waiting on the owner. We stash just enough
+// to resume polling and to re-run the activation step later.
+const PENDING_KEY = 'cbe_manual_pay_pending';
+
+function pendingStorageKey(){
+  // Scope the stash to this school/registration context so switching
+  // between /pay?uid=X and /pay?type=registration on the same device
+  // doesn't cross-contaminate each other's pending submission.
+  return `${PENDING_KEY}:${schoolIdUrl || 'noUid'}:${typeUrl}`;
+}
+
+function savePendingSubmission(id){
+  try{
+    localStorage.setItem(pendingStorageKey(), JSON.stringify({
+      id,
+      plan:        submittedPlanId,
+      phone:       submittedPhone,
+      code:        submittedCode,
+      schoolId:    schoolIdUrl || null,
+      type:        typeUrl,
+      submittedAt: new Date().toISOString()
+    }));
+  }catch(e){
+    console.warn('[ManualPay] Could not persist pending submission:', e);
+  }
+}
+
+function loadPendingSubmission(){
+  try{
+    const raw = localStorage.getItem(pendingStorageKey());
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){
+    return null;
+  }
+}
+
+function clearPendingSubmission(){
+  try{ localStorage.removeItem(pendingStorageKey()); }catch(e){}
+}
+
+function startOverWithFreshForm(){
+  clearPendingSubmission();
+  window.location.reload();
+}
+
+// Runs on every page load, before anything else. If there's a submission
+// still waiting on the owner (or one that was approved but the redirect
+// never fired), skip the form entirely and resume exactly where the user
+// left off instead of asking them to submit again.
+function restorePendingSubmission(){
+  const pending = loadPendingSubmission();
+  if(!pending || !pending.id) return;
+
+  submittedPlanId = pending.plan  || 'monthly';
+  submittedPhone  = pending.phone || null;
+  submittedCode   = pending.code  || null;
+
+  el('formCard').style.display    = 'none';
+  el('successCard').style.display = '';
+  setStatusRow('pending', 'Checking your submission…');
+
+  startStatusPolling(pending.id);
+}
+
 // ══ STATUS POLLING ═══════════════════════════════════════════════════════════
 let _statusPollTimer   = null;
 let _statusPollStopped = false;
@@ -382,7 +463,10 @@ function startStatusPolling(submissionId){
     if(Date.now() - startedAt > STATUS_POLL_MAX_MS){
       setStatusRow('pending', "Still pending — this is taking longer than usual. We'll keep verifying; feel free to check back later or message us on WhatsApp.");
       showWhatsAppFallback();
-      return; // stop polling, but leave the last message visible
+      // Don't clear the pending stash here — the submission is still
+      // legitimately unresolved. A later visit will resume polling from
+      // scratch instead of forcing a resubmit.
+      return; // stop this session's polling loop, but leave state intact
     }
 
     try{
@@ -443,7 +527,11 @@ function applyStatus(data){
     el('successIcon').textContent = '⚠️';
     el('successTitle').textContent = 'Payment not verified';
     el('successMsg').innerHTML = `We couldn't match this submission to a payment in our records.${note} Please double-check your code and amount, or contact us on WhatsApp.`;
+    // Terminal, unresolved-in-our-favor state — clear the stash so a
+    // fresh visit shows the blank form instead of re-polling a dead id.
+    clearPendingSubmission();
     showWhatsAppFallback();
+    showStartOverButton();
   }
 }
 
@@ -465,6 +553,12 @@ function showWhatsAppFallback(){
   box.innerHTML = `<a href="https://wa.me/254704518130" target="_blank" class="btn-primary" style="text-decoration:none;background:#16a34a;box-shadow:0 4px 16px rgba(22,163,74,.3)">💬 Message us on WhatsApp</a>`;
 }
 
+function showStartOverButton(){
+  const box = el('statusActions');
+  box.style.display = '';
+  box.insertAdjacentHTML('beforeend', `<button type="button" class="btn-secondary" onclick="startOverWithFreshForm()">Submit a different payment</button>`);
+}
+
 // ── THE ACTIVATION STEP — mirrors renew.html's onPaymentConfirmed() ────────
 // Handles BOTH terminal-approval statuses ('confirmed' and
 // 'verified_awaiting_account'). Once the owner approves a manual
@@ -476,6 +570,11 @@ let _activationStarted = false;
 async function activateSubscriptionAndContinue(data){
   if(_activationStarted) return; // guard against double-firing if a poll tick races the terminal stop
   _activationStarted = true;
+
+  // Approved — whether we get to write Firestore now or the redirect
+  // finishes the job, this submission is resolved, so stop treating it
+  // as "still pending" on future visits.
+  clearPendingSubmission();
 
   const planId = (data && data.plan) || submittedPlanId || 'monthly';
   const plan   = PLANS[planId] || PLANS.monthly;
@@ -611,7 +710,8 @@ async function submitManualPayment(){
   const requestId = 'manualpay_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
 
   // Remember what was submitted so the later activation step (which runs
-  // once the owner approves, potentially minutes later) still has it.
+  // once the owner approves, potentially minutes later, possibly after a
+  // reload) still has it.
   submittedPlanId = plan;
   submittedPhone  = phone;
   submittedCode   = rawCode;
@@ -648,6 +748,7 @@ async function submitManualPayment(){
     window.scrollTo({top:0, behavior:'smooth'});
 
     if(data.id){
+      savePendingSubmission(data.id);
       startStatusPolling(data.id);
     }
 
@@ -668,6 +769,9 @@ window.addEventListener('beforeunload', () => {
   _statusPollStopped = true;
   if(_statusPollTimer) clearTimeout(_statusPollTimer);
 });
+
+// Resume any in-flight submission for this context as soon as the page loads.
+restorePendingSubmission();
 </script>
 </body>
 </html>
