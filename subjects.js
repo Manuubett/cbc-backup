@@ -161,21 +161,91 @@ window.clearCustomSubs = function(gradeStr) {
 };
 
 // ─────────────────────────────────────────────────────────────
+// SCHOOL-LEVEL SUBJECT PREFERENCES  (Grades 1–9)
+// ─────────────────────────────────────────────────────────────
+// Two things vary school-to-school below Senior School, and
+// neither should require renaming any Firestore field (that
+// would orphan already-saved marks):
+//
+//  1) Religious Education "flavour" — CRE / IRE / HRE.
+//     The underlying subject slot keeps its existing id
+//     ('cre' in Lower, 're' in Upper/Junior) — we only swap
+//     the LABEL and ICON shown in the table header. Scores
+//     already saved under cre_score / re_score keep working
+//     no matter which flavour the school later switches to.
+//
+//  2) Computer Studies as a stand-alone subject in Upper /
+//     Junior (off by default — many schools fold this into
+//     Pre-Technical / Science and Technology instead).
+//     This is a genuinely NEW subject, id:'comp' (same id
+//     Senior School already uses for Computer Studies). No
+//     collision with English's "Composition" part — that one
+//     lives under the field eng_comp, not comp_score.
+//
+// Read from window.schoolSettings (populated by
+// loadSchoolBranding() in marksheet.html from the school's
+// settings/{schoolId} Firestore doc). Expected fields:
+//   religiousEd:            'CRE' | 'IRE' | 'HRE'   (default 'CRE')
+//   includeComputerStudies: true | false             (default false)
+// ─────────────────────────────────────────────────────────────
+const RE_VARIANTS = {
+  CRE: { label:'CRE', icon:'✝️' },
+  IRE: { label:'IRE', icon:'☪️' },
+  HRE: { label:'HRE', icon:'🕉️' },
+};
+
+const CS_SUBJECT = { id:'comp', label:'Computer Studies', icon:'🖥️', gc:'g-pret', sc:'s-pret' };
+
+function _applySchoolPrefs(baseArr, gradeNum) {
+  const settings = window.schoolSettings || {};
+  const reChoice = RE_VARIANTS[settings.religiousEd] ? settings.religiousEd : 'CRE';
+  const variant = RE_VARIANTS[reChoice];
+
+  let arr = baseArr.map(s => {
+    if (s.id === 'cre' || s.id === 're') {
+      return { ...s, label: variant.label, icon: variant.icon };
+    }
+    return s;
+  });
+
+  if (settings.includeComputerStudies && gradeNum >= 4 && gradeNum <= 9 && !arr.some(s => s.id === 'comp')) {
+    arr = [...arr, CS_SUBJECT];
+  }
+
+  return arr;
+}
+
+/**
+ * Lets a school set its Religious Education flavour and whether
+ * Computer Studies shows as its own subject in Grades 4–9.
+ * Call this once after loading settings (marksheet.html already
+ * exposes window.schoolSettings — this is just a convenience
+ * setter if you'd rather not touch that object directly).
+ */
+window.setSchoolSubjectPrefs = function({ religiousEd, includeComputerStudies } = {}) {
+  window.schoolSettings = window.schoolSettings || {};
+  if (religiousEd && RE_VARIANTS[religiousEd]) window.schoolSettings.religiousEd = religiousEd;
+  if (typeof includeComputerStudies === 'boolean') window.schoolSettings.includeComputerStudies = includeComputerStudies;
+};
+
+// ─────────────────────────────────────────────────────────────
 // PUBLIC API
 // ─────────────────────────────────────────────────────────────
 
 /**
  * Returns the subject array for a grade string like "Grade 7".
- * Respects custom overrides set via setCustomSubs().
+ * Respects custom overrides set via setCustomSubs(), and — for
+ * Grades 1–9 — the school's Religious Ed. flavour / Computer
+ * Studies preference (see _applySchoolPrefs above).
  */
 window.getSubs = function(gradeStr) {
   if (_customSubs[gradeStr]) return _customSubs[gradeStr];
   const n = parseInt((gradeStr || '').replace(/\D/g, ''), 10) || 0;
-  if (n >= 1  && n <= 3)  return SUBS_LOWER;
-  if (n >= 4  && n <= 6)  return SUBS_UPPER;
-  if (n >= 7  && n <= 9)  return SUBS_JUNIOR;
+  if (n >= 1  && n <= 3)  return _applySchoolPrefs(SUBS_LOWER, n);
+  if (n >= 4  && n <= 6)  return _applySchoolPrefs(SUBS_UPPER, n);
+  if (n >= 7  && n <= 9)  return _applySchoolPrefs(SUBS_JUNIOR, n);
   if (n >= 10 && n <= 12) return SUBS_SENIOR_DEFAULT;
-  return SUBS_JUNIOR; // fallback
+  return _applySchoolPrefs(SUBS_JUNIOR, n); // fallback
 };
 
 /**
@@ -274,7 +344,60 @@ window.getSubjectOof = function(rec, sub, DEFAULT_OOF = 100) {
 };
 
 // ─────────────────────────────────────────────────────────────
-// SUBJECT PICKER MODAL HELPER
+// SCHOOL SUBJECT-PREFERENCES PICKER (Grades 1–9)
+// Small settings widget an admin page can render — lets the
+// school pick CRE / IRE / HRE and toggle Computer Studies.
+// Call renderSubjectPrefsPicker(containerId, currentSettings, onSave)
+// onSave(prefs) receives { religiousEd, includeComputerStudies }
+// so the caller can persist it to settings/{schoolId} in Firestore.
+// ─────────────────────────────────────────────────────────────
+window.renderSubjectPrefsPicker = function(containerId, currentSettings, onSave) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const cur = currentSettings || window.schoolSettings || {};
+  const reChoice = RE_VARIANTS[cur.religiousEd] ? cur.religiousEd : 'CRE';
+  const csOn = !!cur.includeComputerStudies;
+
+  container.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div>
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:6px">
+          Religious Education (Grades 1–9)
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${Object.entries(RE_VARIANTS).map(([key, v]) => `
+            <label style="display:flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid var(--border);
+                          border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600">
+              <input type="radio" name="_reChoice" value="${key}" ${reChoice===key?'checked':''}
+                     style="accent-color:var(--accent)">
+              <span>${v.icon} ${v.label}</span>
+            </label>`).join('')}
+        </div>
+      </div>
+      <div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:600">
+          <input type="checkbox" id="_csToggle" ${csOn?'checked':''} style="width:14px;height:14px;accent-color:var(--accent)">
+          <span>🖥️ Show Computer Studies as its own subject (Grades 4–9)</span>
+        </label>
+      </div>
+      <div>
+        <button id="_prefsSaveBtn" style="padding:6px 18px;background:var(--accent);color:#fff;border:none;
+                border-radius:6px;font-weight:700;cursor:pointer;font-size:13px">
+          ✅ Save Preferences
+        </button>
+      </div>
+    </div>`;
+
+  container.querySelector('#_prefsSaveBtn').addEventListener('click', () => {
+    const religiousEd = container.querySelector('input[name="_reChoice"]:checked')?.value || 'CRE';
+    const includeComputerStudies = container.querySelector('#_csToggle')?.checked || false;
+    window.setSchoolSubjectPrefs({ religiousEd, includeComputerStudies });
+    if (typeof onSave === 'function') onSave({ religiousEd, includeComputerStudies });
+  });
+};
+
+// ─────────────────────────────────────────────────────────────
+// SUBJECT PICKER MODAL HELPER (Senior School only, Grade 10+)
 // Call renderSubjectPicker(containerId, gradeStr, onSave)
 // to render a checkbox grid of all senior subjects so the admin
 // can pick which ones appear in the mark sheet.
@@ -285,7 +408,7 @@ window.renderSubjectPicker = function(containerId, gradeStr, onSave) {
 
   const n = parseInt((gradeStr || '').replace(/\D/g, ''), 10) || 0;
   if (n < 10) {
-    container.innerHTML = '<p style="color:var(--text3);font-size:12px">Subject picker only available for Senior School (Grade 10+).</p>';
+    container.innerHTML = '<p style="color:var(--text3);font-size:12px">Subject picker only available for Senior School (Grade 10+). For Grades 1–9, use renderSubjectPrefsPicker() to set Religious Education flavour and Computer Studies.</p>';
     return;
   }
 
