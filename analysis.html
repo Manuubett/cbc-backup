@@ -234,7 +234,7 @@ body{
 .stu-avg{font-family:'Familjen Grotesk',sans-serif;font-size:22px;font-weight:800;color:var(--accent)}
 .stu-bars{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
 .stu-bar{height:100%;flex:1;border-radius:1px}
-.rank-no{font-family:'Familjen Grotesk',sans-serif;font-size:17px;font-weight:800;color:var(--text3);width:32px;text-align:center}
+.rank-no{font-family:'Familjen Grotesk',sans-serif;font-size:20px;font-weight:800;color:var(--text3);width:32px;text-align:center}
 .rank-no.gold{color:#d97706}.rank-no.silver{color:#6b7280}.rank-no.bronze{color:#92400e}
 .lbadge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10.5px;font-weight:800;white-space:nowrap}
 .ee1{background:var(--ee1-bg);color:var(--ee1-tx)}.ee2{background:var(--ee2-bg);color:var(--ee2-tx)}
@@ -349,7 +349,7 @@ body.dark .sw-lbl{color:#6ee7b7}
 .print-rank-table th{background:#1e2d4d;color:#c8d8f8;padding:5px 8px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
 .print-rank-table td{padding:5px 8px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
 .print-rank-table tr:nth-child(even) td{background:#f8f9fc}
-.print-rank-no{font-family:'Familjen Grotesk',sans-serif;font-size:15px;font-weight:800;text-align:center}
+.print-rank-no{font-family:'Familjen Grotesk',sans-serif;font-size:18px;font-weight:800;text-align:center}
 .print-dist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .print-dist-box{border:1px solid #dce1ec;border-radius:5px;padding:6px 8px;text-align:center}
 .print-dist-count{font-family:'Familjen Grotesk',sans-serif;font-size:20px;font-weight:800}
@@ -1276,9 +1276,9 @@ window.openStudent=function(sid){
       <div><div class="print-avg-lbl">${usesCats?pd.currentCat+' Average':'Overall Average'}</div><div class="print-avg">${avg}%</div></div>
       <div><div class="print-avg-lbl">CBC Level</div><div class="print-level-big">${lv.l}</div><div class="print-pts">${lv.p} Points</div></div>
       <div class="print-bar-wrap">
-        <div style="font-size:10px;opacity:.75;margin-bottom:3px">Class Position</div>
+        <div style="font-size:11px;opacity:.85;margin-bottom:3px;font-weight:700">Class Position</div>
         <div class="print-bar-track"><div class="print-bar-fill" style="width:${avg}%"></div></div>
-        <div style="font-size:11px;font-weight:800;color:#1e293b;margin-top:5px">${rank}<span style="font-size:9px;font-weight:600;color:#64748b"> / ${totalEnrolled} students</span></div>
+        <div style="font-size:20px;font-weight:800;color:#fff;margin-top:6px;line-height:1">Rank #${rank}<span style="font-size:13px;font-weight:600;color:#e2e8f0"> of ${totalEnrolled} students</span></div>
       </div>
     </div>
     ${catMiniHtml}
@@ -1289,7 +1289,13 @@ window.openStudent=function(sid){
       <div class="print-meta-box"><div class="print-meta-lbl">Term / Year</div><div class="print-meta-val">${rec.term} / ${rec.year}</div></div>
       <div class="print-meta-box" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #93c5fd">
         <div class="print-meta-lbl" style="color:#1e40af">Class Position</div>
-        <div class="print-meta-val" style="color:#1e40af;font-size:18px">${rank} <span style="font-size:11px;font-weight:600;color:#3b82f6">of ${totalEnrolled}</span></div>
+        <div class="print-meta-val" style="color:#1e40af;font-size:26px;font-weight:800;line-height:1.1">${rank} <span style="font-size:13px;font-weight:600;color:#3b82f6">of ${totalEnrolled}</span></div>
+      </div>
+    </div>
+    <div class="print-section" style="margin-top:-6px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="print-meta-box"><div class="print-meta-lbl">🔴 Closing Date</div><div class="print-meta-val">${schoolSettings.closingDate||'To be advised'}</div></div>
+        <div class="print-meta-box"><div class="print-meta-lbl">🟢 Opening Date (Next Term)</div><div class="print-meta-val">${schoolSettings.openingDate||'To be advised'}</div></div>
       </div>
     </div>
     <div class="print-section">
@@ -1438,9 +1444,9 @@ function buildStudentPrintHtml(s,rec,avg,lv,rank,total,pd,autoRemark=''){
       <div><div class="print-avg-lbl">Overall Average</div><div class="print-avg">${avg}%</div></div>
       <div><div class="print-avg-lbl">CBC Level</div><div class="print-level-big">${lv.l}</div><div class="print-pts">${lv.p} Points</div></div>
       <div class="print-bar-wrap">
-        <div style="font-size:10px;opacity:.75;margin-bottom:3px">Class Position</div>
+        <div style="font-size:11px;opacity:.85;margin-bottom:3px;font-weight:700">Class Position</div>
         <div class="print-bar-track"><div class="print-bar-fill" style="width:${avg}%"></div></div>
-        <div style="font-size:17px;font-weight:800;color:#fff;opacity:1;margin-top:6px;line-height:1">Rank #${rank}<span style="font-size:12px;font-weight:600;opacity:.85"> of ${total}</span></div>
+        <div style="font-size:22px;font-weight:800;color:#fff;opacity:1;margin-top:6px;line-height:1">Rank #${rank}<span style="font-size:14px;font-weight:600;opacity:.9"> of ${total}</span></div>
       </div>
     </div>
     <div class="print-meta-grid">
@@ -1450,7 +1456,7 @@ function buildStudentPrintHtml(s,rec,avg,lv,rank,total,pd,autoRemark=''){
       <div class="print-meta-box"><div class="print-meta-lbl">Term / Year</div><div class="print-meta-val">${rec.term}${examLabel} / ${rec.year}</div></div>
       <div class="print-meta-box" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #93c5fd">
         <div class="print-meta-lbl" style="color:#1e40af">Class Position</div>
-        <div class="print-meta-val" style="color:#1e40af;font-size:22px;font-weight:800;line-height:1.1">${rank}<span style="font-size:12px;font-weight:600;color:#3b82f6"> of ${total}</span></div>
+        <div class="print-meta-val" style="color:#1e40af;font-size:28px;font-weight:800;line-height:1.1">${rank}<span style="font-size:14px;font-weight:600;color:#3b82f6"> of ${total}</span></div>
       </div>
     </div>
     <div class="print-section">
