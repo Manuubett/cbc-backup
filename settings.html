@@ -209,8 +209,8 @@ textarea.inp{height:auto;padding:9px 11px;resize:vertical;min-height:70px}
   </div>
   <div class="hdr-r">
     <span class="admin-badge">ADMIN</span>
-    <a href="admin.html" class="btn btn-outline btn-sm">👥 Teachers</a>
-    <a href="marksheet.html" class="btn btn-outline btn-sm">📊 Mark Sheet</a>
+    <a class='btn btn-outline btn-sm' href='/admin'>👥 Teachers</a>
+    <a class='btn btn-outline btn-sm' href='/marksheet'>📊 Mark Sheet</a>
     <button class="btn btn-outline btn-sm" style="color:#ef4444;border-color:rgba(239,68,68,.3)" onclick="doLogout()">🚪 Sign Out</button>
   </div>
 </header>
@@ -342,6 +342,18 @@ textarea.inp{height:auto;padding:9px 11px;resize:vertical;min-height:70px}
         </div>
       </div>
       <div class="hint">This pre-fills the term and year selectors on the Mark Sheet page.</div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="field">
+          <label>🔴 Closing Date</label>
+          <input class="inp" id="setClosingDate" type="date">
+          <div class="hint">Shown on printed report cards as the term closing date.</div>
+        </div>
+        <div class="field">
+          <label>🟢 Opening Date (Next Term)</label>
+          <input class="inp" id="setOpeningDate" type="date">
+          <div class="hint">Shown on printed report cards as the next term's opening date.</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -615,6 +627,22 @@ function updatePreview(){
   }
 }
 
+// ── Date formatting helpers ──
+// Firestore/report side reads schoolSettings.closingDate / openingDate as plain
+// display strings (e.g. "24th Oct 2026"). The <input type="date"> control needs
+// ISO format (YYYY-MM-DD) to populate correctly, so we store BOTH:
+//  - closingDate / openingDate  → human-readable string used directly on reports
+//  - closingDateISO / openingDateISO → ISO string used to repopulate this form
+function _isoToHuman(iso){
+  if(!iso) return '';
+  const d = new Date(iso + 'T00:00:00');
+  if(isNaN(d)) return '';
+  const day = d.getDate();
+  const suffix = (day%10===1&&day!==11)?'st':(day%10===2&&day!==12)?'nd':(day%10===3&&day!==13)?'rd':'th';
+  const month = d.toLocaleString('en-US',{month:'short'});
+  return `${day}${suffix} ${month} ${d.getFullYear()}`;
+}
+
 // ── Load existing settings ──
 async function loadSettings(){
   try{
@@ -629,6 +657,8 @@ async function loadSettings(){
     el('setPrincipal').value = s.principal || '';
     el('setYear').value      = s.currentYear || 2026;
     el('setTerm').value      = s.currentTerm || 'Term 1';
+    el('setClosingDate').value = s.closingDateISO || '';
+    el('setOpeningDate').value = s.openingDateISO || '';
 
     if(s.primaryColor) onColorChange(s.primaryColor);
 
@@ -664,6 +694,9 @@ async function saveSettings(){
   txt.innerHTML = '<div class="spin-sm"></div> Saving…';
 
   try{
+    const closingIso = el('setClosingDate').value;
+    const openingIso = el('setOpeningDate').value;
+
     const data = {
       name,
       shortName:   el('setShortName').value.trim(),
@@ -676,6 +709,10 @@ async function saveSettings(){
       primaryColor: el('colorHex').value || '#1a56db',
       logoUrl:     currentLogoUrl || '',
       streams,
+      closingDateISO: closingIso,
+      openingDateISO: openingIso,
+      closingDate: _isoToHuman(closingIso),
+      openingDate: _isoToHuman(openingIso),
       updatedAt:   firebase.firestore.FieldValue.serverTimestamp()
     };
 
