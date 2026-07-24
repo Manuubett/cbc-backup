@@ -797,6 +797,7 @@ async function loadSchoolSettings(){
 function applySchoolSettings(s){
   if(!s) return;
   schoolSettings={...schoolSettings,...s};
+  window.schoolSettings=schoolSettings;
   const nameEl=el('hdrSchoolName'); if(nameEl&&s.name) nameEl.textContent=s.name+' · Analysis';
   const subEl=el('hdrSchoolSub'); if(subEl) subEl.textContent=[s.motto,s.county,'Kenya CBC'].filter(Boolean).join(' · ');
   if(s.logoUrl){
@@ -927,6 +928,7 @@ window.loadAnalysis=async function(){
   const grade=el('selGrade').value,stream=el('selStream').value,
         term=el('selTerm').value,year=el('selYear').value;
   if(!grade) return;
+  if(!_schoolSettingsReady) await _schoolSettingsPromise;
   SUBS=getSubsForGrade(grade);
   applyCatUI(grade);
   const streamWrap=el('streamWrap');
@@ -1436,9 +1438,9 @@ function buildStudentPrintHtml(s,rec,avg,lv,rank,total,pd,autoRemark=''){
       <div><div class="print-avg-lbl">Overall Average</div><div class="print-avg">${avg}%</div></div>
       <div><div class="print-avg-lbl">CBC Level</div><div class="print-level-big">${lv.l}</div><div class="print-pts">${lv.p} Points</div></div>
       <div class="print-bar-wrap">
-        <div style="font-size:10px;opacity:.75;margin-bottom:3px">Class Performance</div>
+        <div style="font-size:10px;opacity:.75;margin-bottom:3px">Class Position</div>
         <div class="print-bar-track"><div class="print-bar-fill" style="width:${avg}%"></div></div>
-        <div style="font-size:10px;opacity:.7;margin-top:5px">Rank #${rank} of ${total}</div>
+        <div style="font-size:17px;font-weight:800;color:#fff;opacity:1;margin-top:6px;line-height:1">Rank #${rank}<span style="font-size:12px;font-weight:600;opacity:.85"> of ${total}</span></div>
       </div>
     </div>
     <div class="print-meta-grid">
@@ -1446,6 +1448,10 @@ function buildStudentPrintHtml(s,rec,avg,lv,rank,total,pd,autoRemark=''){
       <div class="print-meta-box"><div class="print-meta-lbl">Adm Number</div><div class="print-meta-val">${s.admissionNumber||'—'}</div></div>
       <div class="print-meta-box"><div class="print-meta-lbl">${rec.stream?"Grade & Stream":"Grade"}</div><div class="print-meta-val">${rec.grade}${rec.stream?" "+rec.stream:""}</div></div>
       <div class="print-meta-box"><div class="print-meta-lbl">Term / Year</div><div class="print-meta-val">${rec.term}${examLabel} / ${rec.year}</div></div>
+      <div class="print-meta-box" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #93c5fd">
+        <div class="print-meta-lbl" style="color:#1e40af">Class Position</div>
+        <div class="print-meta-val" style="color:#1e40af;font-size:22px;font-weight:800;line-height:1.1">${rank}<span style="font-size:12px;font-weight:600;color:#3b82f6"> of ${total}</span></div>
+      </div>
     </div>
     <div class="print-section">
       <div class="print-section-title">Subject Performance Breakdown</div>
@@ -1457,6 +1463,7 @@ function buildStudentPrintHtml(s,rec,avg,lv,rank,total,pd,autoRemark=''){
   const _editEl=document.getElementById('aiRemarkEdit');
   const _remarkText=autoRemark||(_editEl&&_editEl.value.trim())||'';
   h+=`<div class="print-section"><div class="print-section-title">Remarks &amp; Signature</div><div class="print-remarks"><div class="print-remarks-lbl">Class Teacher's Remarks</div>${_remarkText?`<div style="font-size:12px;color:#131c2e;line-height:1.75;padding:6px 0 10px;border-bottom:1px dashed #dce1ec">${_remarkText}</div>`:`<div style="border-bottom:1px dashed #dce1ec;height:28px;margin-bottom:8px"></div><div style="border-bottom:1px dashed #dce1ec;height:28px"></div>`}</div><div style="display:flex;gap:28px;margin-top:18px"><div class="print-sig-line">Class Teacher</div><div class="print-sig-line">Head Teacher</div><div class="print-sig-line">Parent/Guardian</div><div class="print-sig-line">Date</div></div></div>`;
+  h+=`<div class="print-section"><div class="print-section-title">Term Dates</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="print-meta-box"><div class="print-meta-lbl">🔴 Closing Date</div><div class="print-meta-val">${schoolSettings.closingDate||'To be advised'}</div></div><div class="print-meta-box"><div class="print-meta-lbl">🟢 Opening Date (Next Term)</div><div class="print-meta-val">${schoolSettings.openingDate||'To be advised'}</div></div></div></div>`;
   h+=`<div class="print-footer"><div>${schoolSettings.name||'CBE Mark Sheet System'} · ${schoolSettings.county||'Kenya CBC'}</div><div>Printed: ${new Date().toLocaleString()}</div></div></div>`;
   return h;
 }
@@ -1488,7 +1495,7 @@ window.printClassReport=async function(){
     h+=`</tr>`; });
   h+=`</tbody></table></div><div class="print-section"><div class="print-section-title">Subject Performance Summary</div><table class="print-rank-table"><thead><tr><th>Subject</th><th style="text-align:center">Class Avg %</th><th style="text-align:center">Level</th><th style="text-align:center">Students</th><th style="text-align:center">Highest %</th><th style="text-align:center">Lowest %</th></tr></thead><tbody>`;
   subjectStats.forEach(({sub,avg,count})=>{ if(avg===null){ h+=`<tr><td>${sub.icon} ${sub.label}</td><td colspan="5" style="text-align:center;color:#9aaabb">No data</td></tr>`; return; } const lv=getLevel(Number(avg)),subPcts=scored.map(s=>{ const rec=resMap[s.id],sc=getSubjectScore(rec,sub); if(sc===null)return null; return(sc/getSubjectOof(rec,sub))*100; }).filter(v=>v!==null); h+=`<tr><td style="font-weight:600">${sub.icon} ${sub.label}</td><td style="text-align:center;font-weight:800;color:#1a56db">${avg}%</td><td style="text-align:center"><span class="lbadge ${lv.c}">${lv.l}</span></td><td style="text-align:center">${count}</td><td style="text-align:center;color:#059669;font-weight:700">${Math.max(...subPcts).toFixed(1)}%</td><td style="text-align:center;color:#dc2626;font-weight:700">${Math.min(...subPcts).toFixed(1)}%</td></tr>`; });
-  h+=`</tbody></table></div><div style="display:flex;gap:28px;margin-top:20px"><div class="print-sig-line">Class Teacher</div><div class="print-sig-line">Head Teacher</div><div class="print-sig-line">Date</div></div><div class="print-footer"><div>${schoolSettings.name||'CBE Mark Sheet System'} · ${schoolSettings.county||'Kenya CBC'}</div><div>${schoolSettings.principal?'Principal: '+schoolSettings.principal+' · ':''}Printed: ${new Date().toLocaleString()}</div></div></div>`;
+  h+=`</tbody></table></div><div class="print-section"><div class="print-section-title">Term Dates</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="print-meta-box"><div class="print-meta-lbl">🔴 Closing Date</div><div class="print-meta-val">${schoolSettings.closingDate||'To be advised'}</div></div><div class="print-meta-box"><div class="print-meta-lbl">🟢 Opening Date (Next Term)</div><div class="print-meta-val">${schoolSettings.openingDate||'To be advised'}</div></div></div></div><div style="display:flex;gap:28px;margin-top:20px"><div class="print-sig-line">Class Teacher</div><div class="print-sig-line">Head Teacher</div><div class="print-sig-line">Date</div></div><div class="print-footer"><div>${schoolSettings.name||'CBE Mark Sheet System'} · ${schoolSettings.county||'Kenya CBC'}</div><div>${schoolSettings.principal?'Principal: '+schoolSettings.principal+' · ':''}Printed: ${new Date().toLocaleString()}</div></div></div>`;
   triggerPrint(h);
 };
 
