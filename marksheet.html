@@ -402,6 +402,7 @@ body.dark .si.over-limit{background:#450a0a !important}
     <span id="draftBadge" onclick="restoreDraft()" class="hdr-desktop">📋 Draft</span>
     <button class="btn btn-outline btn-sm hdr-desktop" id="themeBtn" onclick="toggleTheme()">🌙</button>
     <a href="https://resource-hub.bett.website/" target="_blank" rel="noopener" class="btn btn-outline btn-sm hdr-desktop">📚 Resources</a>
+    <button class="btn btn-outline btn-sm hdr-desktop" id="subjPrefsBtnDesktop" style="display:none" onclick="openSubjectPrefsModal()">⚙️ Settings</button>
     <button onclick="doLogout()" class="btn btn-outline btn-sm hdr-desktop" style="color:#f87171;border-color:rgba(248,113,113,.3)">🚪 Sign Out</button>
     <!-- Mobile hamburger -->
     <button class="ham-btn" id="hamBtn" onclick="openDrawer()" aria-label="Open menu">☰</button>
@@ -697,6 +698,7 @@ async function initUser(fbUser){
       if(classEl)classEl.textContent=(currentUser.role||'admin').toUpperCase();
       applyStreamMode();
       const spBtn=el('drawerSubjPrefsBtn');if(spBtn)spBtn.style.display='flex';
+      const spBtnD=el('subjPrefsBtnDesktop');if(spBtnD)spBtnD.style.display='';
     }
   }catch(e){toast(`Auth error: ${e.message}`,'err');}
 }
