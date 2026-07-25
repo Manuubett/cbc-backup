@@ -350,6 +350,13 @@ body.dark .si.over-limit{background:#450a0a !important}
         <span class="dl-sub">Teaching materials & guides</span>
       </div>
     </a>
+    <button class="drawer-link" id="drawerSubjPrefsBtn" style="display:none" onclick="closeDrawer();openSubjectPrefsModal()">
+      <div class="dl-icon">⚙️</div>
+      <div class="dl-text">
+        <span class="dl-label">Subject Settings</span>
+        <span class="dl-sub">Religious Ed. & Computer Studies</span>
+      </div>
+    </button>
   </div>
 
   <div class="drawer-divider"></div>
@@ -486,7 +493,7 @@ body.dark .si.over-limit{background:#450a0a !important}
   </div>
 </div>
 
-<script src="subjects.js"></script>
+<script src="subjects.js?v=2"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -689,6 +696,7 @@ async function initUser(fbUser){
     }else{
       if(classEl)classEl.textContent=(currentUser.role||'admin').toUpperCase();
       applyStreamMode();
+      const spBtn=el('drawerSubjPrefsBtn');if(spBtn)spBtn.style.display='flex';
     }
   }catch(e){toast(`Auth error: ${e.message}`,'err');}
 }
@@ -704,6 +712,7 @@ async function loadSchoolBranding(schoolId){
     if(s.logoUrl){const lm=el('hdrLogo');if(lm)lm.innerHTML=`<img src="${s.logoUrl}" style="width:100%;height:100%;object-fit:contain;border-radius:inherit" onerror="this.parentElement.textContent='📊'">`;}
     if(s.primaryColor){document.documentElement.style.setProperty('--accent',s.primaryColor);document.documentElement.style.setProperty('--ah',s.primaryColor);}
     window.schoolSettings=s;
+    if(students.length)renderTable();
   }catch(e){console.warn('[Marksheet] School branding failed:',e.message);}
 }
 
@@ -836,6 +845,37 @@ function _setSheetTitle(grade,stream,term,year){
   const examLabel=gradeUsesCats(grade)?` · ${currentCat}`:'';
   el('sheetTitle').textContent=stream?`${grade} ${stream} — ${term}${examLabel} ${year}`:`${grade} — ${term}${examLabel} ${year}`;
 }
+
+// ══════════════════════════════════════════════
+// SUBJECT PREFERENCES MODAL (CRE/IRE/HRE + Computer Studies)
+// ══════════════════════════════════════════════
+window.openSubjectPrefsModal=function(){
+  let modal=document.getElementById('_prefsModal');
+  if(!modal){
+    modal=document.createElement('div');modal.id='_prefsModal';
+    modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
+    modal.innerHTML=`<div style="background:var(--surface);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:100%;max-width:520px;max-height:90vh;overflow:auto">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <div style="font-family:'Familjen Grotesk',sans-serif;font-size:16px;font-weight:800">⚙️ Subject Settings</div>
+        <button onclick="document.getElementById('_prefsModal').style.display='none'" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text3)">✕</button>
+      </div>
+      <div style="padding:16px" id="_prefsModalBody"></div>
+    </div>`;
+    document.body.appendChild(modal);
+  }
+  renderSubjectPrefsPicker('_prefsModalBody', window.schoolSettings, async (prefs)=>{
+    const sid=currentUser?.schoolId||sessionStorage.getItem('cbe_school_id');
+    if(!sid){toast('Not authenticated','err');return;}
+    try{
+      await db.collection('settings').doc(sid).set(prefs,{merge:true});
+      toast('Subject preferences saved');
+      modal.style.display='none';
+      _cacheInvalidate();
+      if(students.length)renderTable();
+    }catch(e){toast('Save failed: '+e.message,'err');}
+  });
+  modal.style.display='flex';
+};
 
 // ══════════════════════════════════════════════
 // RENDER TABLE
@@ -1414,5 +1454,6 @@ window._keepAlive=function(){_resetIdleTimer();};
 ['mousemove','keydown','click','touchstart','scroll'].forEach(evt=>document.addEventListener(evt,_resetIdleTimer,{passive:true}));
 _resetIdleTimer();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"9a6fdd38ee454483a9aa3baf59e5691f","r":1}' crossorigin="anonymous"></script>
 </body>
 </html>
