@@ -345,6 +345,78 @@ window.getSubjectOof = function(rec, sub, DEFAULT_OOF = 100) {
 };
 
 // ─────────────────────────────────────────────────────────────
+// LOWER/UPPER/JUNIOR PATHWAY INCLINATION PROFILE (Grades 1–9)
+// Unlike Senior School's manually-assigned pathway, this is a
+// COMPUTED diagnostic: it buckets a student's existing subject
+// scores into the 3 CBC pathways and shows % strength in each,
+// mirroring the "Pathway Performance Profile" seen on printed
+// termly assessment reports. Purely derived — nothing is saved.
+// ─────────────────────────────────────────────────────────────
+const PATHWAY_SUBJECT_MAP = {
+  lower:  { stem:['math','int'],              social:['eng','kis','cre'],      arts:['crt']  }, // Grade 1-3
+  upper:  { stem:['math','sci','agri'],       social:['eng','kis','soc','re'], arts:['arts'] }, // Grade 4-6
+  junior: { stem:['math','sci','pret','agri','comp'], social:['eng','kis','soc','re'], arts:['arts'] }, // Grade 7-9
+};
+function _pathwayBandForGrade(n) {
+  if (n >= 1 && n <= 3) return 'lower';
+  if (n >= 4 && n <= 6) return 'upper';
+  if (n >= 7 && n <= 9) return 'junior';
+  return null; // Senior School uses manual pathway assignment instead
+}
+/**
+ * Computes a pathway inclination profile for Grades 1–9 from a
+ * student's result record. Returns null for Senior School grades
+ * (10-12) or grades with no scored subjects yet.
+ *
+ * rec      = the result record (same shape used by getSubjectScore)
+ * gradeStr = e.g. "Grade 4"
+ * subsArr  = optional; defaults to getSubs(gradeStr) — pass the
+ *            already-resolved SUBS array if you have one, so RE
+ *            flavour / Computer Studies prefs are respected.
+ */
+window.computeLowerPathwayProfile = function(rec, gradeStr, subsArr) {
+  const n = parseInt((gradeStr || '').replace(/\D/g, ''), 10) || 0;
+  const band = _pathwayBandForGrade(n);
+  if (!band) return null;
+  const map = PATHWAY_SUBJECT_MAP[band];
+  const subs = subsArr || getSubs(gradeStr);
+  const subsById = {};
+  subs.forEach(s => { subsById[s.id] = s; });
+  const defs = [
+    { key: 'stem',   label: 'STEM',              icon: '🔬', color: '#1a56db' },
+    { key: 'arts',   label: 'Arts & Sports',     icon: '🎨', color: '#c2410c' },
+    { key: 'social', label: 'Social Sciences',   icon: '🌍', color: '#166534' },
+  ];
+  const results = defs.map(p => {
+    const ids = map[p.key] || [];
+    let score = 0, oof = 0;
+    const areas = [];
+    ids.forEach(id => {
+      const sub = subsById[id];
+      if (!sub) return; // e.g. 'comp' not enabled for this school
+      const sc = getSubjectScore(rec, sub);
+      if (sc === null) return;
+      score += sc;
+      oof += getSubjectOof(rec, sub);
+      areas.push(sub.label);
+    });
+    const pct = oof > 0 ? (score / oof) * 100 : null;
+    return { ...p, score, oof, pct, areas };
+  }).filter(r => r.oof > 0); // only pathways with at least one scored subject
+  if (!results.length) return null;
+  const strongest = results.reduce((best, r) =>
+    (r.pct !== null && (!best || r.pct > best.pct)) ? r : best, null);
+  return { band, results, strongest };
+};
+/**
+ * One-line narrative, matching the printed report's wording.
+ */
+window.getPathwayNarrative = function(strongest) {
+  if (!strongest) return '';
+  return `The learner demonstrates a strong inclination towards the ${strongest.label} pathway based on the assessed learning areas.`;
+};
+
+// ─────────────────────────────────────────────────────────────
 // SCHOOL SUBJECT-PREFERENCES PICKER (Grades 1–9)
 // Small settings widget an admin page can render — lets the
 // school pick CRE / IRE / HRE and toggle Computer Studies.
