@@ -1006,7 +1006,7 @@ function buildTermAvgResults(){
     const catRecs=cats.map(c=>catResultsMap[s.id]?.[c]).filter(Boolean);
     if(!catRecs.length) return;
     const avgPct=catRecs.reduce((a,r)=>a+(Number(r.overallAvg)||0),0)/catRecs.length;
-    const synth={studentId:s.id,studentName:s.name,admissionNumber:s.admissionNumber||'',overallAvg:avgPct,_isSynthetic:true,_catCount:catRecs.length};
+    const synth={studentId:s.id,studentName:s.name,admissionNumber:s.admissionNumber||'',overallAvg:avgPct,_isSynthetic:true,_catCount:catRecs.length,grade:catRecs[0]?.grade||s.grade||'',stream:catRecs[0]?.stream||s.stream||'',term:catRecs[0]?.term||el('selTerm').value,year:catRecs[0]?.year||el('selYear').value,parentPhone:catRecs[0]?.parentPhone||''};
     SUBS.forEach(sub=>{
       if(sub.parts){
         sub.parts.forEach(p=>{
@@ -1470,7 +1470,10 @@ function buildStudentPrintHtml(s,rec,avg,lv,rank,total,pd,autoRemark=''){
   let totalPts=0;
   SUBS.forEach(sub=>{ const sc=getSubjectScore(rec,sub),oof=getSubjectOof(rec,sub); if(sc===null)return; const pct=(sc/oof)*100,slv=getLevel(pct); totalPts+=slv.p; const scDisp=typeof sc==='number'&&!Number.isInteger(sc)?sc.toFixed(1):sc; h+=`<tr><td style="font-weight:600">${sub.icon} ${sub.label}</td><td style="text-align:center;font-weight:700">${scDisp}</td><td style="text-align:center;color:#4f6080">${oof}</td><td style="text-align:center;font-weight:700;color:#1a56db">${pct.toFixed(1)}%</td><td style="text-align:center"><span class="lbadge ${slv.c}">${slv.l}</span></td><td style="text-align:center;font-weight:800">${slv.p}</td></tr>`; });
   h+=`</tbody><tfoot><tr style="background:#1e2d4d"><td colspan="5" style="color:#c8d8f8;font-weight:700;font-size:11px;text-align:right;padding:6px 8px">Overall Average / Total Points</td><td style="color:#34d399;font-family:'Familjen Grotesk',sans-serif;font-size:16px;font-weight:800;text-align:center">${avg}% / ${totalPts}pts</td></tr></tfoot></table></div>`;
-    h += buildPathwayProfileHtml(pProfile);  
+  if(!isSeniorGrade(rec.grade||s.grade)){
+    const pProfile=computeLowerPathwayProfile(rec,rec.grade||s.grade,SUBS);
+    if(pProfile) h+=buildPathwayProfileHtml(pProfile);
+  }
   if(pd){ const classLv=getLevel(Number(pd.classAvg)),diff=(Number(avg)-Number(pd.classAvg)).toFixed(1); h+=`<div class="print-section"><div class="print-section-title">Comparison with Class</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="print-compare-box"><div class="print-compare-lbl">Class Average</div><div class="print-compare-val">${pd.classAvg}% <span class="lbadge ${classLv.c}" style="font-size:9px">${classLv.l}</span></div></div><div class="print-compare-box"><div class="print-compare-lbl">Student Average</div><div class="print-compare-val">${avg}% <span class="lbadge ${lv.c}" style="font-size:9px">${lv.l}</span></div></div><div class="print-compare-box"><div class="print-compare-lbl">Difference</div><div class="print-compare-val" style="color:${diff>=0?'#059669':'#dc2626'}">${diff>0?'+':''}${diff}%</div></div></div></div>`; }
   const _editEl=document.getElementById('aiRemarkEdit');
   const _remarkText=autoRemark||(_editEl&&_editEl.value.trim())||'';
