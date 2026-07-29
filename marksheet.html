@@ -285,6 +285,46 @@ body.dark .drawer-signout:hover{background:#450a0a}
 body.dark .si.over-limit{background:#450a0a !important}
 #draftBadge{display:none;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;cursor:pointer}
 
+/* ── EXAM CONFIRM GATE ─────────────────────── */
+#examGateOverlay{
+  display:none;position:fixed;inset:0;background:rgba(10,14,24,.6);
+  z-index:250;align-items:center;justify-content:center;padding:16px;
+  backdrop-filter:blur(2px);
+}
+#examGateOverlay.show{display:flex}
+.eg-card{
+  background:var(--surface);border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,.35);
+  width:100%;max-width:420px;padding:22px;text-align:center;
+}
+.eg-icon{font-size:30px;margin-bottom:8px}
+.eg-title{font-family:'Familjen Grotesk',sans-serif;font-size:17px;font-weight:800;margin-bottom:4px}
+.eg-sub{font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.5}
+.eg-row{display:flex;flex-direction:column;gap:4px;text-align:left;margin-bottom:12px}
+.eg-row label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--text3)}
+.eg-select{padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--text);background:var(--surf2);width:100%}
+.eg-confirm-btn{
+  width:100%;margin-top:10px;padding:11px;border-radius:9px;border:none;
+  background:var(--accent);color:#fff;font-weight:800;font-size:13.5px;
+  cursor:pointer;transition:all .14s;
+}
+.eg-confirm-btn:hover{background:var(--ah)}
+.eg-confirm-btn:disabled{background:var(--border);color:var(--text3);cursor:not-allowed}
+
+/* ── ACTIVE EXAM BANNER ────────────────────── */
+#examBanner{
+  display:none;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 16px;font-size:12.5px;font-weight:700;
+  background:#0f2a17;color:#8ff0ae;border-bottom:2px solid #16a34a;flex-wrap:wrap;
+}
+#examBanner.show{display:flex}
+#examBanner .eb-txt{display:flex;align-items:center;gap:8px}
+#examBanner .eb-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.eb-switch{
+  padding:4px 11px;border-radius:6px;border:1.5px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.08);color:inherit;font-weight:700;font-size:11px;cursor:pointer;
+}
+.eb-switch:hover{background:rgba(255,255,255,.16)}
+
 /* ── RESPONSIVE ─────────────────────────────── */
 @media(max-width:768px){
   .ham-btn{display:flex}
@@ -301,13 +341,14 @@ body.dark .si.over-limit{background:#450a0a !important}
   .ls{display:none}
   #tc{right:8px;left:8px}
   #tc .t{min-width:unset}
+  #examBanner{font-size:11.5px;padding:8px 10px}
 }
 @media(min-width:769px){
   .ham-btn{display:none}
   .hdr-desktop{display:flex}
 }
 @media print{
-  header,.toolbar,.legend,#tc,.drawer,.drawer-overlay{display:none}
+  header,.toolbar,.legend,#tc,.drawer,.drawer-overlay,#examBanner{display:none}
   .outer{padding:0}
   .tbl-scroll{max-height:none;overflow:visible}
   .sheet-card{box-shadow:none;border:none}
@@ -466,6 +507,12 @@ body.dark .si.over-limit{background:#450a0a !important}
   <button class="btn btn-success" onclick="saveAll()">💾 Save All</button>
 </div>
 
+<!-- ACTIVE EXAM CONFIRMATION BANNER -->
+<div id="examBanner">
+  <span class="eb-txt"><span class="eb-dot"></span> Now entering marks for: <span id="examBannerTxt">—</span></span>
+  <button class="eb-switch" onclick="openExamGate(true)">Change Term / Exam</button>
+</div>
+
 <div class="legend">
   <strong>CBC Scale (% normalised):</strong>
   <span class="lbadge ee1">EE1(8) 90-100%</span>
@@ -491,6 +538,34 @@ body.dark .si.over-limit{background:#450a0a !important}
     <div class="tbl-scroll" id="tblWrap">
       <div class="empty-msg"><div class="ei">📋</div><p>Select <strong>Grade</strong> to begin</p></div>
     </div>
+  </div>
+</div>
+
+<!-- ── EXAM/TERM CONFIRMATION GATE ─────────── -->
+<div id="examGateOverlay">
+  <div class="eg-card">
+    <div class="eg-icon">📝</div>
+    <div class="eg-title">Confirm Term & Exam</div>
+    <div class="eg-sub">Please confirm which Term and Exam you are entering marks for. This cannot be guessed automatically — double check before you start typing.</div>
+    <div class="eg-row">
+      <label>Term</label>
+      <select class="eg-select" id="egTerm">
+        <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+      </select>
+    </div>
+    <div class="eg-row" id="egCatRow" style="display:none">
+      <label>Exam / CAT</label>
+      <select class="eg-select" id="egCat">
+        <option value="Exam 1">Exam 1</option>
+        <option value="Exam 2">Exam 2</option>
+        <option value="Exam 3">Exam 3</option>
+      </select>
+    </div>
+    <div class="eg-row" id="egYearRow">
+      <label>Year</label>
+      <select class="eg-select" id="egYear"></select>
+    </div>
+    <button class="eg-confirm-btn" id="egConfirmBtn" onclick="confirmExamGate()">✅ Confirm & Start Entering Marks</button>
   </div>
 </div>
 
@@ -599,6 +674,89 @@ let _settingsReady=false, _settingsResolve=null;
 const _settingsPromise=new Promise(res=>{_settingsResolve=res;});
 
 // ══════════════════════════════════════════════
+// EXAM/TERM CONFIRMATION GATE
+// ══════════════════════════════════════════════
+// examConfirmed becomes true only after the teacher/admin explicitly
+// confirms Term (+ Exam, where applicable) for the current grade/session.
+// No marks entry, autosave, or manual save is permitted until this is true.
+let examConfirmed=false;
+let _pendingGateGrade='';
+
+function _populateEgYear(){
+  const ySel=el('egYear');if(!ySel)return;
+  const now=new Date().getFullYear();
+  ySel.innerHTML='';
+  for(let y=now-1;y<=now+1;y++){
+    const opt=document.createElement('option');opt.value=y;opt.textContent=y;
+    if(y===now)opt.selected=true;
+    ySel.appendChild(opt);
+  }
+}
+
+function openExamGate(isSwitch){
+  const{grade}=_getClassSelectors();
+  _pendingGateGrade=grade;
+  const usesCats=gradeUsesCats(grade);
+  el('egCatRow').style.display=usesCats?'':'none';
+  _populateEgYear();
+  // Pre-fill with current toolbar selections as a starting point only —
+  // teacher must still press confirm before anything can be entered.
+  const termSel=el('egTerm');
+  if(termSel)termSel.value=(currentUser?.role==='teacher'?el('selTermT')?.value:el('selTerm')?.value)||'Term 1';
+  if(usesCats){
+    const catSel=el('egCat');
+    if(catSel)catSel.value=currentCat||'Exam 1';
+  }
+  const yearSel=el('egYear');
+  if(yearSel){
+    const curYear=(currentUser?.role==='teacher'?el('selYearT')?.value:el('selYear')?.value);
+    if(curYear&&[...yearSel.options].some(o=>o.value===String(curYear)))yearSel.value=curYear;
+  }
+  examConfirmed=false;
+  el('examGateOverlay').classList.add('show');
+  el('examBanner').classList.remove('show');
+}
+
+window.confirmExamGate=function(){
+  const term=el('egTerm').value;
+  const usesCats=gradeUsesCats(_pendingGateGrade);
+  const cat=usesCats?el('egCat').value:'';
+  const year=el('egYear').value;
+
+  if(currentUser?.role==='teacher'){
+    const t=el('selTermT');if(t)t.value=term;
+    const y=el('selYearT');if(y)y.value=year;
+  }else{
+    const t=el('selTerm');if(t)t.value=term;
+    const y=el('selYear');if(y)y.value=year;
+  }
+  if(usesCats){currentCat=cat;updateCatTabUI();}
+
+  examConfirmed=true;
+  el('examGateOverlay').classList.remove('show');
+  updateExamBanner();
+  loadStudents();
+};
+
+function updateExamBanner(){
+  const{grade,term,year}=_getClassSelectors();
+  const usesCats=gradeUsesCats(grade);
+  const txt=usesCats?`${term} · ${currentCat} · ${year}`:`${term} · ${year}`;
+  const t=el('examBannerTxt');if(t)t.textContent=txt;
+  el('examBanner').classList.add('show');
+}
+
+// Guard used before any entry point that would autosave or manual-save.
+function requireExamConfirmed(){
+  if(!examConfirmed){
+    toast('Please confirm Term/Exam before entering marks','err');
+    openExamGate(false);
+    return false;
+  }
+  return true;
+}
+
+// ══════════════════════════════════════════════
 // CAT MODE
 // ══════════════════════════════════════════════
 let currentCat='Exam 1';
@@ -626,9 +784,19 @@ function updateCatTabUI(){
   const txt=el('catPillTxt');if(txt)txt.textContent=currentCat;
 }
 
-window.selectCat=function(cat){currentCat=cat;updateCatTabUI();loadStudents();};
-window.onTermChange=function(){loadStudents();};
+// Changing the exam tab directly (post-confirmation) now re-opens the gate
+// instead of silently switching — this is itself a Term/Exam change.
+window.selectCat=function(cat){
+  el('egCat').value=cat;
+  openExamGate(true);
+};
+window.onTermChange=function(){
+  // Any manual term change also requires re-confirmation.
+  openExamGate(true);
+};
 
+// autoSelectCat() is intentionally NOT called automatically on load anymore.
+// It's retained only to pre-fill a sensible default inside the gate modal.
 function autoSelectCat(){
   const month=new Date().getMonth()+1;
   const mInTerm=month<=4?month:month<=8?month-4:month-8;
@@ -693,7 +861,8 @@ async function initUser(fbUser){
       if(classEl)classEl.textContent=(currentUser.grade||'No grade')+(currentUser.stream?' · '+currentUser.stream:'');
       if(dRole)dRole.textContent=(currentUser.grade||'Teacher')+(currentUser.stream?' · '+currentUser.stream:'');
       lockTeacherSelectors();
-      loadStudents();
+      // Instead of loading students straight away, require exam-gate confirmation first.
+      openExamGate(false);
     }else{
       if(classEl)classEl.textContent=(currentUser.role||'admin').toUpperCase();
       applyStreamMode();
@@ -755,10 +924,12 @@ window.onGradeChange=async function(){
   const grade=el('selGrade').value;
   applyCatUI(grade);
   if(gradeUsesCats(grade))autoSelectCat();
+  examConfirmed=false;
+  el('examBanner').classList.remove('show');
   if(!streamsEnabled){
     gradeHasStreams=false;
     if(!grade){el('tblWrap').innerHTML=`<div class="empty-msg"><div class="ei">📋</div><p>Select a <strong>Grade</strong></p></div>`;return;}
-    loadStudents();return;
+    openExamGate(false);return;
   }
   const ss=el('selStream');
   ss.disabled=true;ss.innerHTML='<option value="">Loading…</option>';
@@ -778,14 +949,21 @@ window.onGradeChange=async function(){
   if(!arr.length){
     gradeHasStreams=false;ss.style.display='none';ss.value='';ss.disabled=true;
     const lbl=el('streamLabel');if(lbl)lbl.style.display='none';
-    loadStudents();return;
+    openExamGate(false);return;
   }
   gradeHasStreams=true;ss.style.display='';
   const lbl2=el('streamLabel');if(lbl2)lbl2.style.display='';
   ss.innerHTML='<option value="">-- Stream --</option>'+arr.map(s=>`<option>${s}</option>`).join('');ss.disabled=false;
-  if(arr.length===1){ss.value=arr[0];loadStudents();}
+  if(arr.length===1){ss.value=arr[0];openExamGate(false);}
   else{el('tblWrap').innerHTML=`<div class="empty-msg"><div class="ei">📋</div><p>Select a <strong>Stream</strong></p></div>`;}
 };
+
+// selStream previously called loadStudents() directly on change; now route
+// through the exam gate so Term/Exam get confirmed for every new class too.
+(function(){
+  const ss=el('selStream');
+  if(ss)ss.setAttribute('onchange','openExamGate(false)');
+})();
 
 // ══════════════════════════════════════════════
 // CACHE
@@ -802,6 +980,8 @@ function _cacheInvalidate(){Object.keys(_cache).forEach(k=>delete _cache[k]);}
 // LOAD STUDENTS
 // ══════════════════════════════════════════════
 window.loadStudents=async function(){
+  // Gate: never load/enable an entry sheet until Term/Exam is confirmed.
+  if(!examConfirmed){openExamGate(false);return;}
   const{grade,stream:classStream,term,year}=_getClassSelectors();
   if(!_settingsReady)await _settingsPromise;
   const stream=currentUser?.role==='teacher'?(currentUser.stream||''):classStream;
@@ -814,6 +994,7 @@ window.loadStudents=async function(){
   const catKey=gradeUsesCats(grade)?currentCat:'';
   const ck=_cacheKey(grade,stream,term,year,catKey,_sid);
   const cached=_cacheGet(ck);
+  updateExamBanner();
   if(cached){
     students=cached.students;savedMap={...cached.savedMap};savedCount=cached.savedCount;
     el('pilS').textContent=students.length;el('pilSv').textContent=savedCount;
@@ -1195,6 +1376,7 @@ function getDraftKey(){
   return _draftKey;
 }
 function draftSave(sid){
+  if(!examConfirmed)return;
   try{
     const key=getDraftKey();let draft={};
     try{draft=JSON.parse(localStorage.getItem(key)||'{}');}catch(_){}
@@ -1292,6 +1474,7 @@ const _autoSaveTimers={};
 const _pendingSync=new Set();
 
 window.autoSaveRow=function(sid){
+  if(!examConfirmed)return; // hard gate — no autosave without confirmed Term/Exam
   if(hasValidationErrors())return;
   clearTimeout(_autoSaveTimers[sid]);
   _autoSaveTimers[sid]=setTimeout(()=>{
@@ -1307,6 +1490,7 @@ async function _doAutoSave(sid){
 }
 
 async function _saveRowSilent(sid){
+  if(!examConfirmed)throw new Error('exam not confirmed');
   const s=students.find(x=>x.id===sid);if(!s)return;
   const d=collectRow(sid);if(!d.overallAvg)return;
   if(!navigator.onLine){_pendingSync.add(sid);draftSave(sid);throw new Error('offline');}
@@ -1352,6 +1536,7 @@ async function syncPendingRows(){
 // SAVE ROW (manual)
 // ══════════════════════════════════════════════
 window.saveRow=async function(sid){
+  if(!requireExamConfirmed())return;
   const s=students.find(x=>x.id===sid);if(!s)return;
   if(hasValidationErrors()){toast('Fix scores exceeding maximum before saving','err');return;}
   const d=collectRow(sid);if(!d.overallAvg){toast('Enter at least one score','err');return;}
@@ -1397,6 +1582,7 @@ window.saveRow=async function(sid){
 // SAVE ALL
 // ══════════════════════════════════════════════
 window.saveAll=async function(){
+  if(!requireExamConfirmed())return;
   if(!students.length){toast('Load students first','err');return;}
   let done=0,skip=0;
   for(const s of students){
