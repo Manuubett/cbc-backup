@@ -188,6 +188,8 @@ window.clearCustomSubs = function(gradeStr) {
 // settings/{schoolId} Firestore doc). Expected fields:
 //   religiousEd:            'CRE' | 'IRE' | 'HRE'   (default 'CRE')
 //   includeComputerStudies: true | false             (default false)
+//   combineLangCompUpper:   true | false             (default false)
+//     — see note below.
 // ─────────────────────────────────────────────────────────────
 const RE_VARIANTS = {
   CRE: { label:'CRE', icon:'✝️' },
@@ -209,6 +211,29 @@ function _applySchoolPrefs(baseArr, gradeNum) {
     return s;
   });
 
+  // 3) Grade 4–6 English / Kiswahili — Composition & Insha toggle.
+  //    Some schools DO NOT sit separate Composition / Insha papers
+  //    at Upper Primary (Grade 4–6) — only a single combined score
+  //    per language. Default (combineLangCompUpper unset/false)
+  //    KEEPS the existing split behaviour, so nothing changes for
+  //    schools that already rely on it. A school sets
+  //    combineLangCompUpper:true to collapse eng/kis into a single
+  //    score column for Grades 4–6 only (Grade 7+ is unaffected).
+  //    NOTE: switching this flag changes which Firestore fields are
+  //    read/written for eng/kis at this grade band (eng_score /
+  //    kis_score instead of eng_lang+eng_comp / kis_lugha+kis_insha),
+  //    so marks entered under one mode won't automatically appear
+  //    under the other — decide per school before entering marks.
+  if (gradeNum >= 4 && gradeNum <= 6 && settings.combineLangCompUpper) {
+    arr = arr.map(s => {
+      if ((s.id === 'eng' || s.id === 'kis') && s.parts) {
+        const { parts, ...rest } = s;
+        return rest;
+      }
+      return s;
+    });
+  }
+
   if (settings.includeComputerStudies && gradeNum >= 1 && gradeNum <= 9 && !arr.some(s => s.id === 'comp')) {
     arr = [...arr, CS_SUBJECT];
   }
@@ -217,16 +242,19 @@ function _applySchoolPrefs(baseArr, gradeNum) {
 }
 
 /**
- * Lets a school set its Religious Education flavour and whether
- * Computer Studies shows as its own subject in Grades 1–9.
+ * Lets a school set its Religious Education flavour, whether
+ * Computer Studies shows as its own subject in Grades 1–9, and
+ * whether Grade 4–6 English/Kiswahili combine Language+Composition
+ * and Lugha+Insha into a single score (see _applySchoolPrefs above).
  * Call this once after loading settings (marksheet.html already
  * exposes window.schoolSettings — this is just a convenience
  * setter if you'd rather not touch that object directly).
  */
-window.setSchoolSubjectPrefs = function({ religiousEd, includeComputerStudies } = {}) {
+window.setSchoolSubjectPrefs = function({ religiousEd, includeComputerStudies, combineLangCompUpper } = {}) {
   window.schoolSettings = window.schoolSettings || {};
   if (religiousEd && RE_VARIANTS[religiousEd]) window.schoolSettings.religiousEd = religiousEd;
   if (typeof includeComputerStudies === 'boolean') window.schoolSettings.includeComputerStudies = includeComputerStudies;
+  if (typeof combineLangCompUpper === 'boolean') window.schoolSettings.combineLangCompUpper = combineLangCompUpper;
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -237,7 +265,8 @@ window.setSchoolSubjectPrefs = function({ religiousEd, includeComputerStudies } 
  * Returns the subject array for a grade string like "Grade 7".
  * Respects custom overrides set via setCustomSubs(), and — for
  * Grades 1–9 — the school's Religious Ed. flavour / Computer
- * Studies preference (see _applySchoolPrefs above).
+ * Studies preference / Grade 4–6 Composition-Insha combine
+ * preference (see _applySchoolPrefs above).
  */
 window.getSubs = function(gradeStr) {
   if (_customSubs[gradeStr]) return _customSubs[gradeStr];
@@ -419,9 +448,11 @@ window.getPathwayNarrative = function(strongest) {
 // ─────────────────────────────────────────────────────────────
 // SCHOOL SUBJECT-PREFERENCES PICKER (Grades 1–9)
 // Small settings widget an admin page can render — lets the
-// school pick CRE / IRE / HRE and toggle Computer Studies.
+// school pick CRE / IRE / HRE, toggle Computer Studies, and
+// toggle the Grade 4–6 Composition/Insha combine setting.
 // Call renderSubjectPrefsPicker(containerId, currentSettings, onSave)
-// onSave(prefs) receives { religiousEd, includeComputerStudies }
+// onSave(prefs) receives
+//   { religiousEd, includeComputerStudies, combineLangCompUpper }
 // so the caller can persist it to settings/{schoolId} in Firestore.
 // ─────────────────────────────────────────────────────────────
 window.renderSubjectPrefsPicker = function(containerId, currentSettings, onSave) {
@@ -430,6 +461,7 @@ window.renderSubjectPrefsPicker = function(containerId, currentSettings, onSave)
   const cur = currentSettings || window.schoolSettings || {};
   const reChoice = RE_VARIANTS[cur.religiousEd] ? cur.religiousEd : 'CRE';
   const csOn = !!cur.includeComputerStudies;
+  const combineOn = !!cur.combineLangCompUpper;
 
   container.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:14px">
@@ -454,6 +486,17 @@ window.renderSubjectPrefsPicker = function(containerId, currentSettings, onSave)
         </label>
       </div>
       <div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:600">
+          <input type="checkbox" id="_combineToggle" ${combineOn?'checked':''} style="width:14px;height:14px;accent-color:var(--accent)">
+          <span>📖 Grade 4–6: combine Language + Composition and Lugha + Insha into a single English/Kiswahili score</span>
+        </label>
+        <div style="font-size:10.5px;color:var(--text3);margin-top:4px;margin-left:22px">
+          Turn this ON if your Grade 4–6 classes do not sit separate Composition / Insha papers.
+          Off by default (keeps the existing split columns). Switching this after marks have
+          already been entered for a term won't move existing scores between the two formats.
+        </div>
+      </div>
+      <div>
         <button id="_prefsSaveBtn" style="padding:6px 18px;background:var(--accent);color:#fff;border:none;
                 border-radius:6px;font-weight:700;cursor:pointer;font-size:13px">
           ✅ Save Preferences
@@ -464,8 +507,9 @@ window.renderSubjectPrefsPicker = function(containerId, currentSettings, onSave)
   container.querySelector('#_prefsSaveBtn').addEventListener('click', () => {
     const religiousEd = container.querySelector('input[name="_reChoice"]:checked')?.value || 'CRE';
     const includeComputerStudies = container.querySelector('#_csToggle')?.checked || false;
-    window.setSchoolSubjectPrefs({ religiousEd, includeComputerStudies });
-    if (typeof onSave === 'function') onSave({ religiousEd, includeComputerStudies });
+    const combineLangCompUpper = container.querySelector('#_combineToggle')?.checked || false;
+    window.setSchoolSubjectPrefs({ religiousEd, includeComputerStudies, combineLangCompUpper });
+    if (typeof onSave === 'function') onSave({ religiousEd, includeComputerStudies, combineLangCompUpper });
   });
 };
 
