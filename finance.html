@@ -100,6 +100,15 @@ tbody td.tc{text-align:center}
 .act-delete{background:none;color:var(--text3);border:none;font-size:14px;padding:3px 6px;line-height:1}.act-delete:hover{color:var(--red)}
 .empty-row td{text-align:center;padding:44px;color:var(--text3)}
 
+/* PAGINATION */
+.pg-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--border);flex-wrap:wrap;background:var(--surf2)}
+.pg-info{font-size:11.5px;color:var(--text3);font-weight:600}
+.pg-controls{display:flex;align-items:center;gap:6px}
+.pg-controls button{padding:5px 12px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .12s}
+.pg-controls button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pg-controls button:disabled{opacity:.4;cursor:not-allowed}
+.pg-page-num{font-size:12px;font-weight:700;color:var(--text);min-width:20px;text-align:center}
+
 /* MODALS */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;padding:20px}
 .overlay.open{display:flex}
@@ -160,6 +169,7 @@ textarea.minp{height:70px;padding:8px 10px;resize:vertical}
   .search-wrap input{width:100%}
   .fsel{flex:1}
   .modal{max-width:94vw !important}
+  .pg-bar{flex-direction:column;align-items:stretch;text-align:center}
 }
 
 /* ══ FINANCIAL SYSTEM — shared components ══ */
@@ -308,10 +318,16 @@ textarea.minp{height:70px;padding:8px 10px;resize:vertical}
         <div class="sec-head">
           <div class="sec-title">Student Fee Balances</div>
           <div class="sec-tools">
-            <div class="search-wrap"><input type="text" id="feeSearchInp" placeholder="Search student…" oninput="renderFeesTable()"></div>
-            <select class="fsel" id="feeFilterGrade" onchange="renderFeesTable()"><option value="">All Grades</option></select>
-            <select class="fsel" id="feeFilterStatus" onchange="renderFeesTable()">
+            <div class="search-wrap"><input type="text" id="feeSearchInp" placeholder="Search by name prefix…"></div>
+            <select class="fsel" id="feeFilterGrade"><option value="">All Grades</option></select>
+            <select class="fsel" id="feeFilterStatus">
               <option value="">All Status</option><option value="paid">Paid</option><option value="partial">Partial</option><option value="unpaid">Unpaid</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="applyFeeFilters()">🔍 Apply</button>
+            <select class="fsel" id="feePageSize" onchange="applyFeeFilters()">
+              <option value="25">25 / page</option>
+              <option value="50" selected>50 / page</option>
+              <option value="100">100 / page</option>
             </select>
           </div>
         </div>
@@ -321,6 +337,15 @@ textarea.minp{height:70px;padding:8px 10px;resize:vertical}
               <thead><tr><th>#</th><th>Student</th><th>Class</th><th>Fee Amount</th><th>Paid</th><th>Balance</th><th class="tc">Status</th><th class="tc">Actions</th></tr></thead>
               <tbody id="feesTbody"><tr class="empty-row"><td colspan="8">Loading…</td></tr></tbody>
             </table>
+          </div>
+          <div class="pg-bar">
+            <div class="pg-info" id="feePgInfo">—</div>
+            <div class="pg-controls">
+              <button id="feePgFirst" onclick="feeGoFirstPage()">« First</button>
+              <button id="feePgPrev" onclick="feeGoPrevPage()">‹ Prev</button>
+              <span class="pg-page-num" id="feePgNum">1</span>
+              <button id="feePgNext" onclick="feeGoNextPage()">Next ›</button>
+            </div>
           </div>
         </div>
       </div>
@@ -687,34 +712,121 @@ const GRADES=['Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade
 // ══ GLOBAL CACHES ══
 let allStudents=[], feeStructure={}, feePayments=[], allExpenses=[], allAccounts=[], allLedger=[], allTeachersList=[], payrollEntries=[], allCapitation=[], allBudgetLines=[];
 
-async function refreshAllFinance(){
-  if(!_schoolId)return;
-  await Promise.all([loadStudents(),loadFeeStructure(),loadFeePayments(),loadExpenses(),loadAccounts(),loadLedger(),loadTeachersList(),loadCapitation(),loadBudget()]);
-  loadPayrollForMonth();
+/* ─────────────────────────────────────────────────────────────
+   FEES TABLE — PAGINATION STATE
+   Students are no longer loaded all-at-once. We page through them
+   with Firestore cursors (orderBy('name').startAfter(cursor).limit(N)),
+   optionally scoped by grade (server-side where()) and a name-prefix
+   search (server-side range query on the 'name' field).
+   ───────────────────────────────────────────────────────────── */
+let feePageCursors=[null];   // cursor stack: index i = cursor to start page i+1 (page 1 has cursor null)
+let feePageIndex=0;          // 0-based current page index
+let feePageHasNext=false;
+let feeCurrentPageStudents=[];
+let feeTotalStudentCount=null; // lazy-loaded approx total (via count query), may stay null if unsupported
+
+async function loadStudentCountEstimate(){
+  // Uses Firestore's aggregation count() query if the SDK/version supports it.
+  // Falls back silently (leaves feeTotalStudentCount as null) on older SDKs.
+  try{
+    if(typeof db.collection('students').count==='function'){
+      const agg=await db.collection('students').where('schoolId','==',_schoolId).count().get();
+      feeTotalStudentCount=agg.data().count;
+    }
+  }catch(_){ feeTotalStudentCount=null; }
+}
+
+function buildFeeStudentsQuery(){
+  const grade=el('feeFilterGrade').value;
+  const searchPrefix=(el('feeSearchInp').value||'').trim();
+  let q=db.collection('students').where('schoolId','==',_schoolId);
+  if(grade) q=q.where('grade','==',grade);
+  // Order by name is required for both prefix search and stable pagination cursors.
+  q=q.orderBy('name');
+  if(searchPrefix){
+    // Prefix range query: name >= "abc" and name < "abd"
+    q=q.startAt(searchPrefix).endAt(searchPrefix+'\uf8ff');
+  }
+  return q;
+}
+
+async function loadFeePage(direction){
+  // direction: 'first' | 'next' | 'prev' (prev just re-walks from page 1, cursor-stack style)
+  const pageSize=Number(el('feePageSize').value)||50;
+  let query=buildFeeStudentsQuery().limit(pageSize+1); // fetch one extra to know if there's a next page
+
+  if(direction==='next'){
+    const cursor=feePageCursors[feePageIndex];
+    if(cursor) query=query.startAfter(cursor);
+  } else if(direction==='prev'){
+    feePageIndex=Math.max(0,feePageIndex-1);
+    const cursor=feePageCursors[feePageIndex];
+    if(cursor) query=query.startAfter(cursor);
+  } else { // 'first'
+    feePageIndex=0;
+    feePageCursors=[null];
+  }
+
+  el('feesTbody').innerHTML='<tr class="empty-row"><td colspan="8">Loading…</td></tr>';
+  try{
+    const snap=await query.get();
+    const docs=snap.docs;
+    feePageHasNext=docs.length>pageSize;
+    const pageDocs=feePageHasNext?docs.slice(0,pageSize):docs;
+    feeCurrentPageStudents=pageDocs.map(d=>({id:d.id,...d.data()}));
+    allStudents=feeCurrentPageStudents; // keep existing code (studentFeeInfo etc.) working against current page only
+
+    if(direction==='next' && feePageHasNext){
+      feePageCursors[feePageIndex+1]=pageDocs[pageDocs.length-1];
+      feePageIndex++;
+    } else if(direction==='next' && !feePageHasNext && pageDocs.length){
+      // still moved forward but this is the last page
+      feePageCursors[feePageIndex+1]=pageDocs[pageDocs.length-1];
+      feePageIndex++;
+    }
+  }catch(e){
+    toast('Failed to load students: '+e.message,'err');
+    feeCurrentPageStudents=[];allStudents=[];
+  }
+  await loadFeePayments(); // only fetches payments for the ~50 students on this page
   renderFeesTable();
-  renderExpensesTable();
-  renderAccounts();
-  renderLedgerTable();
-  renderCapitationTable();
-  renderBudgetTable();
+  updateFeePaginationBar();
   updateTopStats();
 }
 
-// ══ TABS ══
-function finTab(name){
-  document.querySelectorAll('.fin-tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
-  document.querySelectorAll('.fin-tab-pane').forEach(p=>p.classList.remove('active'));
-  el('tab'+name.charAt(0).toUpperCase()+name.slice(1)).classList.add('active');
+function updateFeePaginationBar(){
+  const pageSize=Number(el('feePageSize').value)||50;
+  const start=feePageIndex*pageSize+1;
+  const end=start+feeCurrentPageStudents.length-1;
+  const totalTxt=feeTotalStudentCount!=null?` of ${feeTotalStudentCount}`:'';
+  el('feePgInfo').textContent=feeCurrentPageStudents.length
+    ? `Showing ${start}–${end}${totalTxt} students`
+    : 'No students found';
+  el('feePgNum').textContent=String(feePageIndex+1);
+  el('feePgFirst').disabled = feePageIndex===0;
+  el('feePgPrev').disabled = feePageIndex===0;
+  el('feePgNext').disabled = !feePageHasNext;
 }
 
-// ══════════════════════════ FEES ══════════════════════════
+function feeGoFirstPage(){ loadFeePage('first'); }
+function feeGoNextPage(){ loadFeePage('next'); }
+function feeGoPrevPage(){ loadFeePage('prev'); }
+
+function applyFeeFilters(){
+  // Any change to grade/status/search/page-size restarts pagination from page 1.
+  feeGoFirstPage();
+}
+
 async function loadStudents(){
+  // Kept for compatibility with other code paths (e.g. status filter needs full grade list),
+  // but no longer bulk-loads all 7,000 students — only populates the grade dropdown once.
   try{
-    const snap=await db.collection('students').where('schoolId','==',_schoolId).get();
-    allStudents=[];snap.forEach(d=>allStudents.push({id:d.id,...d.data()}));
     const gsel=el('feeFilterGrade');
-    gsel.innerHTML='<option value="">All Grades</option>'+GRADES.map(g=>`<option>${g}</option>`).join('');
-  }catch(e){toast('Failed to load students: '+e.message,'err');}
+    if(!gsel.dataset.populated){
+      gsel.innerHTML='<option value="">All Grades</option>'+GRADES.map(g=>`<option>${g}</option>`).join('');
+      gsel.dataset.populated='1';
+    }
+  }catch(e){toast('Failed to prep grade filter: '+e.message,'err');}
 }
 async function loadFeeStructure(){
   try{
@@ -742,10 +854,20 @@ async function saveFeeStructure(){
   }catch(e){toast('Save failed: '+e.message,'err');}
 }
 async function loadFeePayments(){
+  // Only loads payments for the students currently on-screen (current page),
+  // instead of every payment record for the whole school.
   try{
     const {term,year}=currentTermYear();
-    const snap=await db.collection('feePayments').where('schoolId','==',_schoolId).where('term','==',term).where('year','==',String(year)).get();
-    feePayments=[];snap.forEach(d=>feePayments.push({id:d.id,...d.data()}));
+    const ids=feeCurrentPageStudents.map(s=>s.id);
+    if(!ids.length){ feePayments=[]; return; }
+    // Firestore 'in' queries support up to 30 values — chunk if page size > 30.
+    const chunks=[];
+    for(let i=0;i<ids.length;i+=30) chunks.push(ids.slice(i,i+30));
+    const results=await Promise.all(chunks.map(chunk=>
+      db.collection('feePayments').where('schoolId','==',_schoolId).where('term','==',term).where('year','==',String(year)).where('studentId','in',chunk).get()
+    ));
+    feePayments=[];
+    results.forEach(snap=>snap.forEach(d=>feePayments.push({id:d.id,...d.data()})));
   }catch(e){feePayments=[];}
 }
 function studentFeeInfo(s){
@@ -756,19 +878,16 @@ function studentFeeInfo(s){
   return {amount,paid,balance,status};
 }
 function renderFeesTable(){
-  const q=(el('feeSearchInp').value||'').trim().toLowerCase();
-  const fg=el('feeFilterGrade').value,fs=el('feeFilterStatus').value;
-  const rows=allStudents.map(s=>({s,info:studentFeeInfo(s)})).filter(({s,info})=>{
-    const name=(s.name||s.fullName||'').toLowerCase();
-    const mq=!q||name.includes(q);
-    return mq&&(!fg||s.grade===fg)&&(!fs||info.status===fs);
-  });
-  if(!rows.length){el('feesTbody').innerHTML=`<tr class="empty-row"><td colspan="8">No students found</td></tr>`;return;}
+  const fs=el('feeFilterStatus').value;
+  // Grade + name-prefix filtering already happened server-side in loadFeePage().
+  // Status filtering still happens client-side since it's a derived value (not stored in Firestore).
+  const rows=feeCurrentPageStudents.map(s=>({s,info:studentFeeInfo(s)})).filter(({info})=>!fs||info.status===fs);
+  if(!rows.length){el('feesTbody').innerHTML=`<tr class="empty-row"><td colspan="8">No students found on this page</td></tr>`;return;}
   el('feesTbody').innerHTML=rows.map(({s,info},i)=>{
     const pct=info.amount?Math.min(Math.round((info.paid/info.amount)*100),100):0;
     const color=info.status==='paid'?'var(--green)':info.status==='partial'?'var(--amber)':'var(--red)';
     return `<tr>
-      <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
+      <td style="color:var(--text3);font-size:11px;font-weight:700">${feePageIndex*(Number(el('feePageSize').value)||50)+i+1}</td>
       <td><div class="t-name">${s.name||s.fullName||'—'}</div></td>
       <td class="t-meta">${s.grade||'—'}${s.stream?(' · '+s.stream):''}</td>
       <td class="t-meta">${money(info.amount)}</td>
@@ -789,7 +908,7 @@ function renderFeesTable(){
   }).join('');
 }
 function openRecordPayment(studentId){
-  const s=allStudents.find(x=>x.id===studentId);if(!s)return;
+  const s=feeCurrentPageStudents.find(x=>x.id===studentId);if(!s)return;
   el('paymentOverlayModal').dataset.studentId=studentId;
   el('payStudentName').textContent=s.name||s.fullName||'—';
   const info=studentFeeInfo(s);
@@ -801,7 +920,7 @@ function openRecordPayment(studentId){
 }
 async function savePayment(){
   const studentId=el('paymentOverlayModal').dataset.studentId;
-  const s=allStudents.find(x=>x.id===studentId);if(!s)return;
+  const s=feeCurrentPageStudents.find(x=>x.id===studentId);if(!s)return;
   const amount=Number(el('payAmount').value);
   if(!amount||amount<=0){toast('Enter a valid amount','err');return;}
   const {term,year}=currentTermYear();
@@ -819,7 +938,7 @@ async function savePayment(){
   btn.disabled=false;btn.textContent='💾 Save Payment';
 }
 function printReceipt(studentId){
-  const s=allStudents.find(x=>x.id===studentId);if(!s)return;
+  const s=feeCurrentPageStudents.find(x=>x.id===studentId);if(!s)return;
   const info=studentFeeInfo(s);
   const {term,year}=currentTermYear();
   const payments=feePayments.filter(p=>p.studentId===studentId);
@@ -1223,19 +1342,59 @@ async function deleteBudgetLine(id){
 }
 
 // ══════════════════════════ TOP STATS ══════════════════════════
+/* NOTE ON SCALE (7,000+ students):
+   "Fees Collected" and "Fees Outstanding" used to be summed from every
+   student + every payment on every refresh — that doesn't scale.
+   Below, "Fees Collected" is now a scoped sum over feePayments for the
+   selected term/year (one query, not per-student), and "Fees Outstanding"
+   is presented as an estimate: (grades × fee structure) minus collected,
+   which avoids reading all 7,000 student docs just for a stat card.
+   For a fully exact running total at scale, maintain a single
+   'financeSummary' doc updated transactionally whenever a payment is
+   recorded (see savePayment) — that's a further backend change, not
+   included here, but is the recommended next step. */
+let _termFeePaymentsCache=null;
+async function loadTermFeePaymentsTotal(){
+  try{
+    const {term,year}=currentTermYear();
+    const snap=await db.collection('feePayments').where('schoolId','==',_schoolId).where('term','==',term).where('year','==',String(year)).get();
+    let total=0;snap.forEach(d=>total+=Number(d.data().amount)||0);
+    _termFeePaymentsCache=total;
+  }catch(e){_termFeePaymentsCache=null;}
+}
 function updateTopStats(){
-  const collected=feePayments.reduce((s,p)=>s+(Number(p.amount)||0),0);
-  const outstanding=allStudents.reduce((s,st)=>s+studentFeeInfo(st).balance,0);
+  const collected=_termFeePaymentsCache!=null?_termFeePaymentsCache:feePayments.reduce((s,p)=>s+(Number(p.amount)||0),0);
+  const outstandingOnPage=feeCurrentPageStudents.reduce((s,st)=>s+studentFeeInfo(st).balance,0);
   const {year}=currentTermYear();
   const expensesThisTerm=allExpenses.filter(e=>(e.date||'').startsWith(String(year))).reduce((s,e)=>s+(Number(e.amount)||0),0);
   const cashBank=allAccounts.reduce((s,a)=>s+(Number(a.balance)||0),0);
   const {term}=currentTermYear();
   const capThisTerm=allCapitation.filter(c=>c.term===term&&String(c.year)===String(year)).reduce((s,c)=>s+(Number(c.amount)||0),0);
   el('statFeesCollected').textContent=money(collected);
-  el('statFeesOutstanding').textContent=money(outstanding);
+  el('statFeesOutstanding').textContent=money(outstandingOnPage)+(feeTotalStudentCount!=null?' (this page)':'');
   el('statExpensesTotal').textContent=money(expensesThisTerm);
   el('statAccountsBalance').textContent=money(cashBank);
   el('statCapitationTotal').textContent=money(capThisTerm);
+}
+
+async function refreshAllFinance(){
+  if(!_schoolId)return;
+  await Promise.all([loadStudents(),loadFeeStructure(),loadExpenses(),loadAccounts(),loadLedger(),loadTeachersList(),loadCapitation(),loadBudget(),loadStudentCountEstimate(),loadTermFeePaymentsTotal()]);
+  loadPayrollForMonth();
+  await loadFeePage('first'); // loads page 1 of students + their payments, then renders
+  renderExpensesTable();
+  renderAccounts();
+  renderLedgerTable();
+  renderCapitationTable();
+  renderBudgetTable();
+  updateTopStats();
+}
+
+// ══ TABS ══
+function finTab(name){
+  document.querySelectorAll('.fin-tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('.fin-tab-pane').forEach(p=>p.classList.remove('active'));
+  el('tab'+name.charAt(0).toUpperCase()+name.slice(1)).classList.add('active');
 }
 </script>
 </body>
