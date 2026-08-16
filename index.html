@@ -12,15 +12,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="msvalidate.01" content="53F9D4CBAF293FA83D71044AB6B7898F">
 <title>CBE Mark Sheet — Kenya CBC Digital School Management System</title>
-<meta name="description" content="The fastest way to manage CBC mark sheets for Kenya Primary, Junior &amp; Senior Schools (Grades 1–12). Automatic EE, ME, AE, BE level calculation, class analysis, branded report cards and real-time cloud sync.">
+<meta name="description" content="The fastest way to manage CBC mark sheets for Kenya Primary &amp; Junior Schools (Grades 1–9). Automatic EE, ME, AE, BE level calculation, class analysis, branded report cards and real-time cloud sync.">
 <meta name="keywords" content="...Grade 1 2 3 4 5 6 7 8 9 10 11 12, CBC report card, senior school CBC, Kenya school management, competency based curriculum, digital mark sheet">
-<meta name="author" content="CBE Mark Sheet System">
+<meta name="author" content="Bett Emanuel, Bett KE Tech Ltd">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://bett.website/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bett.website/">
 <meta property="og:title" content="CBE Mark Sheet — Kenya CBC Digital School Management">
-<meta property="og:description" content="Digital CBC mark sheets with automatic level calculation (EE–BE), class analysis, branded report cards and real-time sync. Built for Kenya Primary &amp; Junior Schools, Grades 1–12.">
+<meta property="og:description" content="Digital CBC mark sheets with automatic level calculation (EE–BE), class analysis, branded report cards and real-time sync. Built for Kenya Primary &amp; Junior Schools, Grades 1–9.">
 <meta property="og:image" content="https://bett.website/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -41,7 +41,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#0b1427">
 <meta name="msapplication-TileColor" content="#1553d4">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CBE Mark Sheet System","applicationCategory":"EducationApplication","operatingSystem":"Web Browser","url":"https://bett.website/","description":"Digital CBC mark sheet management system for Kenya Primary and Junior Schools.","offers":{"@type":"Offer","price":"1499","priceCurrency":"KES"},"audience":{"@type":"EducationalAudience","educationalRole":"teacher administrator"},"educationalLevel":"Primary, Junior and Senior Secondary School","countryOfOrigin":"KE","inLanguage":"en-KE"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CBE Mark Sheet System","applicationCategory":"EducationApplication","operatingSystem":"Web Browser","url":"https://bett.website/","description":"Digital CBC mark sheet management system for Kenya Primary and Junior Schools.","offers":{"@type":"Offer","price":"1499","priceCurrency":"KES"},"audience":{"@type":"EducationalAudience","educationalRole":"teacher administrator"},"educationalLevel":"Primary, Junior and Senior Secondary School","countryOfOrigin":"KE","inLanguage":"en-KE","creator":{"@type":"Person","name":"Bett Emanuel","url":"https://bett.website","jobTitle":"Founder & Lead Developer","worksFor":{"@type":"Organization","name":"Bett KE Tech Ltd","url":"https://tech-ltd.bett.website"}},"publisher":{"@type":"Organization","name":"Bett KE Tech Ltd","url":"https://tech-ltd.bett.website"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://www.google.com/recaptcha/enterprise.js?render=6Ldd1q4sAAAAADga6Ediw118NWAhCHZSl-pmL2Pc"></script>
@@ -63,6 +63,9 @@
 }
 html{scroll-behavior:smooth}
 body{font-family:'Outfit',sans-serif;background:var(--page);color:var(--ink);font-size:15px;line-height:1.65;overflow-x:hidden}
+
+/* ── APP-WRAPPER HIDE (Median/GoNative) ── */
+body.is-native-app .app-only-hide{display:none !important}
 
 /* ── NAV ── */
 nav{
@@ -245,6 +248,8 @@ h1 i{font-family:'Libre Baskerville',serif;font-style:italic;font-weight:400;col
 .btn-outline:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.32)}
 .btn-demo{display:inline-flex;align-items:center;gap:7px;padding:13px 24px;border-radius:var(--r2);background:rgba(16,185,129,.12);color:#34d399;font-size:14.5px;font-weight:700;text-decoration:none;border:1.5px solid rgba(16,185,129,.3);transition:all .15s}
 .btn-demo:hover{background:rgba(16,185,129,.2);border-color:rgba(16,185,129,.5)}
+.btn-app{display:inline-flex;align-items:center;gap:7px;padding:13px 24px;border-radius:var(--r2);background:rgba(196,127,10,.14);color:#fbbf24;font-size:14.5px;font-weight:700;text-decoration:none;border:1.5px solid rgba(196,127,10,.35);transition:all .15s}
+.btn-app:hover{background:rgba(196,127,10,.24);border-color:rgba(196,127,10,.55)}
 
 /* ── STAT BAR ── */
 .stats-strip{display:inline-flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);overflow:hidden;animation:fadeUp .55s .34s both}
@@ -360,6 +365,33 @@ h1 i{font-family:'Libre Baskerville',serif;font-style:italic;font-weight:400;col
   .mkt-card{padding:28px 24px;flex-direction:column;text-align:center}
   .mkt-left{max-width:none}
   .mkt-rates{justify-content:center}
+}
+
+/* ── APP DOWNLOAD BANNER ── */
+.app-banner{max-width:960px;margin:0 auto;padding:0 32px 72px}
+.app-card{
+  background:linear-gradient(135deg,#052e19,#0a3d24 55%,#047857);
+  border-radius:var(--r);padding:36px 40px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;
+}
+.app-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 70% at 15% 20%,rgba(16,185,129,.28),transparent 60%);pointer-events:none}
+.app-left{position:relative;z-index:1;max-width:540px}
+.app-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.4);color:#6ee7b7;font-size:12px;font-weight:700;padding:4px 14px;border-radius:20px;margin-bottom:16px}
+.app-title{font-size:clamp(20px,3vw,28px);font-weight:800;color:#fff;letter-spacing:-.4px;line-height:1.2;margin-bottom:10px}
+.app-desc{font-size:14px;color:rgba(255,255,255,.6);line-height:1.7}
+.app-meta{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.app-meta-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:5px 14px;font-size:12px;color:rgba(255,255,255,.75)}
+.app-meta-chip b{color:#fff}
+.app-right{position:relative;z-index:1;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.app-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 30px;border-radius:var(--r2);background:linear-gradient(135deg,#10b981,#047857);color:#fff;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 20px rgba(16,185,129,.35);transition:all .16s;white-space:nowrap}
+.app-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(16,185,129,.45)}
+.app-note{font-size:11.5px;color:rgba(255,255,255,.4)}
+@media(max-width:640px){
+  .app-banner{padding:0 20px 52px}
+  .app-card{padding:28px 24px;flex-direction:column;text-align:center}
+  .app-left{max-width:none}
+  .app-meta{justify-content:center}
+  .app-right{align-items:center;width:100%}
 }
 
 /* ── DEMO BAND ── */
@@ -531,6 +563,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
       <div class="nav-dropdown-menu">
         <a class="nav-dropdown-item" href="/about"><span class="nav-dropdown-item-ico">🏫</span>About Us</a>
         <a class="nav-dropdown-item" href="/marketer"><span class="nav-dropdown-item-ico">🎯</span>Become a Marketer</a>
+        <a class="nav-dropdown-item app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="nav-dropdown-item-ico">📲</span>Download Android App</a>
 <div class="nav-dropdown-sep"></div>
         <a class="nav-dropdown-item" href="/contact"><span class="nav-dropdown-item-ico">💬</span>Contact</a>
         <div class="nav-dropdown-sep"></div>
@@ -558,6 +591,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
   <a class="mobile-nav-link" href="#features"><span class="mobile-nav-link-ico">⚡</span>Features</a>
   <a class="mobile-nav-link" href="/demo"><span class="mobile-nav-link-ico">▶</span>Try Demo</a>
   <div class="mobile-nav-sep"></div>
+  <a class="mobile-nav-link app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="mobile-nav-link-ico">📲</span>Download Android App</a>
   <a class="mobile-nav-link" href="/marketer"><span class="mobile-nav-link-ico">🎯</span>Become a Marketer</a>
 <div class="mobile-nav-sep"></div>
   <a class="mobile-nav-link" href="/about"><span class="mobile-nav-link-ico">🏫</span>About Us</a>
@@ -582,6 +616,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
       <a class="btn-primary" href="/registration">Register Your School →</a>
       <a class="btn-outline" href="/login">Teacher Sign In</a>
       <a class="btn-demo" href="/demo">▶ Try Live Demo</a>
+      <a class="btn-app app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk">📲 Download App</a>
     </div>
     <div class="stats-strip">
       <div class="stat"><div class="stat-val">12</div><div class="stat-lbl">CBC Grades</div></div>
@@ -649,7 +684,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
     <div class="sec-heading" style="color:#fff">Everything your school needs</div>
     <p class="sec-sub">A complete CBC management platform — from student admission to end-of-term reports, all in one place.</p>
     <div class="feat-grid">
-      <div class="feat-card"><span class="feat-ico">⚡</span><div class="feat-title">Instant CBC Level Calculation</div><div class="feat-body">Type a mark and EE, ME, AE, BE levels appear automatically. No formulas. No errors. The full 8-tier CBC grading scale is built in for all grades 1–12.</div><span class="feat-tag">Live calculation</span></div>
+      <div class="feat-card"><span class="feat-ico">⚡</span><div class="feat-title">Instant CBC Level Calculation</div><div class="feat-body">Type a mark and EE, ME, AE, BE levels appear automatically. No formulas. No errors. The full 8-tier CBC grading scale is built in for all grades 1–9.</div><span class="feat-tag">Live calculation</span></div>
       <div class="feat-card"><span class="feat-ico">🖨️</span><div class="feat-title">Branded Print Reports</div><div class="feat-body">School name, logo and motto appear on every report card and mark sheet. Set once in Settings — applied everywhere, every term, automatically.</div><span class="feat-tag">Auto branding</span></div>
       <div class="feat-card"><span class="feat-ico">📈</span><div class="feat-title">Class Analysis Dashboard</div><div class="feat-body">Subject averages, level distribution charts, top performers and student rankings — generated instantly from saved marks. No extra work required.</div><span class="feat-tag">One-click analysis</span></div>
       <div class="feat-card"><span class="feat-ico">☁️</span><div class="feat-title">Real-Time Cloud Sync</div><div class="feat-body">Marks saved by a teacher are immediately visible to the admin. No USB drives, no email files, no version conflicts between devices anywhere.</div><span class="feat-tag">Firebase powered</span></div>
@@ -684,7 +719,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
   <div class="demo-band-inner">
     <div class="demo-band-eyebrow">No account · No setup · No login required</div>
     <div class="demo-band-h">See it work before<br>you <i>register</i></div>
-    <p class="demo-band-p">Choose a grade (1–12) and stream, edit marks and watch CBC levels auto-calculate. Print a real report. All with demo data — no account needed.</p>
+    <p class="demo-band-p">Choose a grade (1–9) and stream, edit marks and watch CBC levels auto-calculate. Print a real report. All with demo data — no account needed.</p>
     <div class="demo-pills">
       <span class="demo-pill">✏️ Edit marks live</span>
       <span class="demo-pill">📊 Choose grade &amp; stream</span>
@@ -713,6 +748,26 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
     </div>
     <div class="mkt-right">
       <a class="mkt-btn" href="/marketer">🎯 Join as a Marketer →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP DOWNLOAD BANNER ══ -->
+<div class="app-banner app-only-hide">
+  <div class="app-card">
+    <div class="app-left">
+      <div class="app-tag">📲 Android App · Free download</div>
+      <div class="app-title">Get the CBE Mark Sheet Android app</div>
+      <p class="app-desc">Prefer an app over the browser? Download the official CBE Mark Sheet Android app and enter marks, view analysis and print reports straight from your phone — no browser tab needed.</p>
+      <div class="app-meta">
+        <span class="app-meta-chip">Format <b>.APK</b></span>
+        <span class="app-meta-chip">Platform <b>Android</b></span>
+     
+      </div>
+    </div>
+    <div class="app-right">
+      <a class="app-btn" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk">⬇ Download app-release.apk</a>
+      <span class="app-note">You may need to allow "Install unknown apps" in Android settings.</span>
     </div>
   </div>
 </div>
@@ -782,7 +837,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
         </div>
         <p class="foot-about">Digital CBC mark sheet management for Kenya Primary &amp; Junior Schools. Built for teachers — fast, offline-ready and 100% cloud-synced.</p>
         <div class="foot-contacts">
-          <a class="foot-contact-item" href="https://wa.me/254112190574" target="_blank" rel="noopener"><span>💬</span>+254 112 190 574 (WhatsApp)</a>
+          <a class="foot-contact-item" href="https://wa.me/254112190574" target="_blank" rel="noopener"><span>💬</span>+254 112 190574 (WhatsApp)</a>
           <a class="foot-contact-item" href="mailto:support@bett.website"><span>✉️</span>support@bett.website</a>
           <a class="foot-contact-item" href="https://bett.website" target="_blank" rel="noopener"><span>🌐</span>bett.website</a>
         </div>
@@ -794,6 +849,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
           <a class="foot-col-link" href="/login"><span class="foot-col-link-ico">🔑</span>Teacher Login</a>
           <a class="foot-col-link" href="/admin"><span class="foot-col-link-ico">🛡️</span>Admin Panel</a>
           <a class="foot-col-link" href="/demo"><span class="foot-col-link-ico">▶</span>Try Demo</a>
+          <a class="foot-col-link app-only-hide" href="https://github.com/Manuubett/final-cbe/raw/main/app-release.apk"><span class="foot-col-link-ico">📲</span>Download Android App</a>
           <a class="foot-col-link" href="#features"><span class="foot-col-link-ico">⚡</span>Features</a>
           <a class="foot-col-link" href="#how"><span class="foot-col-link-ico">ℹ️</span>How it Works</a>
           <a class="foot-col-link" href="#reviews"><span class="foot-col-link-ico">⭐</span>Reviews</a>
@@ -819,7 +875,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
       </div>
     </div>
     <div class="foot-bottom">
-      <div class="foot-copy">© 2026 <a href="https://bett.website" target="_blank" rel="noopener">Bett KE Tech Ltd</a> · CBE Mark Sheet System · All rights reserved.</div>
+      <div class="foot-copy">© 2026 <a href="https://bett.website" target="_blank" rel="noopener">Bett KE Tech Ltd</a> · CBE Mark Sheet System · All rights reserved. · Built by <a href="https://tech-ltd.bett.website" target="_blank" rel="noopener">Bett Emanuel</a></div>
       <div class="foot-bottom-links">
         <a class="foot-bottom-link" href="/terms">Terms</a>
         <span class="foot-bottom-sep">·</span>
@@ -853,6 +909,22 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:52px 36px 30px}
   </div>
   <div class="notif-drawer-foot"><span class="notif-foot-note">Notifications are stored on this device</span></div>
 </div>
+
+<!-- ══ APP-WRAPPER DETECTION (Median / GoNative) ══ -->
+<script>
+(function(){
+  function hideAppStuff(){
+    document.body.classList.add('is-native-app');
+  }
+  // Check immediately — works if Median's user agent string is active
+  if(/median/i.test(navigator.userAgent) || typeof window.median !== 'undefined'){
+    hideAppStuff();
+  }
+  // Median's JS bridge can finish initialising slightly after page load —
+  // this event fires when it's ready, so we re-check then too.
+  window.addEventListener('median_library_ready', hideAppStuff);
+})();
+</script>
 
 <!-- ══ FIREBASE ══ -->
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
