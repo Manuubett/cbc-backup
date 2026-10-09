@@ -1,1403 +1,443 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finance | CBE Admin</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#f0f2f7;--surface:#fff;--surf2:#f6f8fc;--border:#e3e8f2;--text:#111827;--text2:#4b5675;--text3:#9ba8be;
-  --accent:#2563eb;--ah:#1d4ed8;--alight:#eff6ff;
-  --green:#059669;--green-bg:#d1fae5;--green-tx:#065f46;
-  --amber:#d97706;--amber-bg:#fef3c7;--amber-tx:#92400e;
-  --red:#dc2626;--red-bg:#fee2e2;--red-tx:#991b1b;
-  --purple:#7c3aed;--purple-bg:#ede9fe;--purple-tx:#5b21b6;
-  --sh:0 1px 3px rgba(0,0,0,.06);--sh2:0 8px 32px rgba(0,0,0,.14);--r:12px;--r2:7px;
-}
-html,body{width:100%;min-height:100vh}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:13px;min-height:100vh;overflow-x:hidden}
-
-/* MAIN */
-#main{flex:1;display:flex;flex-direction:column;min-height:100vh;width:100%;min-width:0}
-#topbar{background:var(--surface);border-bottom:1px solid var(--border);height:52px;display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:200;box-shadow:var(--sh);flex-shrink:0}
-.topbar-title-wrap{flex:1;min-width:0;display:flex;align-items:baseline;gap:9px;overflow:hidden}
-.topbar-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:800;color:var(--text);white-space:nowrap}
-.topbar-school{font-size:11.5px;color:var(--text3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topbar-school::before{content:'·';margin-right:9px;color:var(--border)}
-.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;font-size:15px;transition:all .14s;flex-shrink:0}
-.theme-toggle:hover{background:var(--bg);color:var(--text);border-color:var(--accent)}
-.outer{padding:20px 24px;flex:1;max-width:1440px;margin:0 auto;width:100%}
-
-#screenLoad{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:900}
-#screenLoad .spin{width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .65s linear infinite}
-#screenLoad p{font-size:12px;color:var(--text3);font-weight:600;letter-spacing:.3px}
-@keyframes sp{to{transform:rotate(360deg)}}
-#screenDash{display:none}
-#screenDash.show{display:block;width:100%}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-
-/* STATS */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px;width:100%}
-.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:4px;animation:fadeUp .3s ease both;min-width:0}
-.stat-icon{font-size:20px;margin-bottom:2px}
-.stat-val{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:800;line-height:1}
-.stat-lbl{font-size:10.5px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
-.s-active .stat-val{color:var(--green)}.s-pending .stat-val{color:var(--amber)}.s-suspended .stat-val{color:var(--red)}.s-results .stat-val{color:var(--accent)}.s-students .stat-val{color:var(--purple)}
-
-/* BTN */
-.btn{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:var(--r2);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border:none;transition:all .14s;white-space:nowrap;height:32px}
-.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--ah)}
-.btn-outline{background:none;border:1.5px solid var(--border);color:var(--text2)}.btn-outline:hover{background:var(--bg);color:var(--text)}
-.btn-sm{padding:3px 9px;font-size:11.5px;height:26px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;animation:fadeUp .3s ease both;min-width:0}
-.panel-head{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.panel-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:7px}
-.panel-body{padding:16px 18px}
-
-/* TABLE */
-.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px}
-.sec-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:800}
-.sec-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.search-wrap{position:relative}
-.search-wrap input{height:32px;padding:0 10px 0 30px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:12.5px;color:var(--text);background:var(--surface);outline:none;width:200px;transition:border-color .14s}
-.search-wrap input:focus{border-color:var(--accent)}
-.search-wrap::before{content:'🔍';position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none;opacity:.5}
-.fsel{height:32px;padding:0 9px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:12.5px;color:var(--text);background:var(--surface);cursor:pointer;outline:none}
-.fsel:focus{border-color:var(--accent)}
-.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;animation:fadeUp .35s .1s ease both;width:100%}
-.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f0f2f7;--s:#fff;--s2:#f6f8fc;--b:#e3e8f2;--t:#111827;--t2:#4b5675;--t3:#9ba8be;--a:#2563eb;--g:#059669;--r:#dc2626;--am:#d97706}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--t);font-size:13px}
+#load{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--t3);z-index:900}
+#app{display:none}
+#top{background:var(--s);border-bottom:1px solid var(--b);height:52px;display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:50}
+#top i{font-size:11px;color:var(--t3);font-style:normal}
+.wrap{padding:18px 20px;max-width:1400px;margin:0 auto}
+.bar,.panel,.card,.tcard{background:var(--s);border:1px solid var(--b);border-radius:10px}
+.bar{display:flex;gap:10px;align-items:center;padding:10px 14px;margin-bottom:14px;flex-wrap:wrap}
+label{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase}
+select,input{height:32px;padding:0 9px;border:1.5px solid var(--b);border-radius:7px;font:inherit;background:var(--s);color:var(--t)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.card{padding:12px 14px}.card b{display:block;font-size:22px;margin:4px 0}.card span{font-size:10.5px;color:var(--t3);font-weight:700;text-transform:uppercase}
+.btn{height:32px;padding:0 12px;border:none;border-radius:7px;background:var(--a);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.o{background:none;border:1.5px solid var(--b);color:var(--t2)}.btn:disabled{opacity:.5}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--b);margin-bottom:14px;flex-wrap:wrap}
+.tabs button{padding:9px 14px;border:none;background:none;font:inherit;font-weight:700;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--a);border-color:var(--a)}
+.pane{display:none}.pane.on{display:block}
+.sh{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;gap:8px;flex-wrap:wrap}.sh h3{font-size:15px}
+.tcard{overflow:hidden;margin-bottom:16px}.sc{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:760px}
-thead th{background:#1e2d4d;color:#c8d8f8;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:0 14px;text-align:left;height:34px;white-space:nowrap;border-bottom:1px solid #2d3e61}
-thead th.tc{text-align:center}
-tbody td{padding:0 14px;height:46px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:middle}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover td{background:var(--surf2)}
-tbody td.tc{text-align:center}
-.t-name{font-weight:700}
-.t-email{font-size:11.5px;color:var(--text3)}
-.t-meta{font-size:12.5px;color:var(--text2)}
-.sbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700}
-.sbadge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
-.sbadge.paid{background:var(--green-bg);color:var(--green-tx)}.sbadge.paid::before{background:var(--green)}
-.sbadge.partial{background:var(--amber-bg);color:var(--amber-tx)}.sbadge.partial::before{background:var(--amber)}
-.sbadge.unpaid{background:var(--red-bg);color:var(--red-tx)}.sbadge.unpaid::before{background:var(--red)}
-.sbadge.approved{background:var(--green-bg);color:var(--green-tx)}.sbadge.approved::before{background:var(--green)}
-.sbadge.pending{background:var(--amber-bg);color:var(--amber-tx)}.sbadge.pending::before{background:var(--amber)}
-.sbadge.over{background:var(--red-bg);color:var(--red-tx)}.sbadge.over::before{background:var(--red)}
-.sbadge.ontrack{background:var(--green-bg);color:var(--green-tx)}.sbadge.ontrack::before{background:var(--green)}
-.sbadge.warn{background:var(--amber-bg);color:var(--amber-tx)}.sbadge.warn::before{background:var(--amber)}
-.act-wrap{display:flex;align-items:center;gap:5px;justify-content:flex-end}
-.act-btn{padding:3px 10px;border-radius:5px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;border:none;transition:all .12s;white-space:nowrap}
-.act-approve{background:var(--green-bg);color:var(--green-tx)}.act-approve:hover{background:#a7f3d0}
-.act-suspend{background:var(--red-bg);color:var(--red-tx)}.act-suspend:hover{background:#fecaca}
-.act-activate{background:var(--alight);color:var(--accent)}.act-activate:hover{background:#c7d9ff}
-.act-edit{background:var(--surf2);color:var(--text2);border:1px solid var(--border)}.act-edit:hover{background:var(--bg)}
-.act-delete{background:none;color:var(--text3);border:none;font-size:14px;padding:3px 6px;line-height:1}.act-delete:hover{color:var(--red)}
-.empty-row td{text-align:center;padding:44px;color:var(--text3)}
-
-/* PAGINATION */
-.pg-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--border);flex-wrap:wrap;background:var(--surf2)}
-.pg-info{font-size:11.5px;color:var(--text3);font-weight:600}
-.pg-controls{display:flex;align-items:center;gap:6px}
-.pg-controls button{padding:5px 12px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .12s}
-.pg-controls button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
-.pg-controls button:disabled{opacity:.4;cursor:not-allowed}
-.pg-page-num{font-size:12px;font-weight:700;color:var(--text);min-width:20px;text-align:center}
-
-/* MODALS */
-.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;padding:20px}
-.overlay.open{display:flex}
-.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh2);width:100%;max-width:460px;animation:modalIn .22s cubic-bezier(.22,1,.36,1) both;max-height:90vh;overflow-y:auto}
-@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
-.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:2}
-.modal-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:800}
-.modal-close{background:none;border:none;cursor:pointer;font-size:18px;color:var(--text3);line-height:1;padding:2px}.modal-close:hover{color:var(--text)}
-.modal-body{padding:20px}
-.modal-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--surface)}
-.minp{width:100%;height:36px;padding:0 10px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:13px;color:var(--text);background:var(--surface);outline:none;transition:border-color .14s}
-.minp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
-select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239ba8be'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
-textarea.minp{height:70px;padding:8px 10px;resize:vertical}
-.mfield{margin-bottom:14px}
-.mfield label{display:block;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
-.alert{display:none;align-items:flex-start;gap:8px;padding:9px 12px;border-radius:var(--r2);font-size:12px;font-weight:500;line-height:1.5;margin-bottom:14px}
-.alert.show{display:flex}
-.alert.err{background:var(--red-bg);border:1px solid #fca5a5;color:var(--red-tx)}
-.confirm-icon{font-size:36px;text-align:center;margin-bottom:10px}
-.confirm-msg{font-size:13px;color:var(--text2);text-align:center;line-height:1.7}
-
-/* TOASTS */
-#tc{position:fixed;top:62px;right:16px;z-index:999;display:flex;flex-direction:column;gap:6px;max-width:calc(100vw - 32px)}
-.t{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:500;box-shadow:var(--sh2);animation:tin .25s ease;min-width:210px}
-.t.ok{background:#064e3b;color:#ecfdf5;border-left:3px solid #10b981}
-.t.err{background:#7f1d1d;color:#fef2f2;border-left:3px solid #ef4444}
-.t.info{background:#1e3a5f;color:#dbeafe;border-left:3px solid var(--accent)}
-@keyframes tin{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
-@keyframes tout{to{transform:translateX(110%);opacity:0}}
-
-/* DARK THEME */
-[data-theme="dark"]{
-  --bg:#0b1120;--surface:#131b2e;--surf2:#1a2438;--border:#232f48;--text:#e5e9f3;--text2:#9aa6c4;--text3:#5e6b8a;
-  --accent:#3b82f6;--ah:#60a5fa;--alight:#152038;
-  --green:#34d399;--green-bg:#0f2e23;--green-tx:#6ee7b7;
-  --amber:#fbbf24;--amber-bg:#3a2a0c;--amber-tx:#fcd34d;
-  --red:#f87171;--red-bg:#3a1414;--red-tx:#fca5a5;
-  --purple:#a78bfa;--purple-bg:#241a3d;--purple-tx:#c4b5fd;
-  --sh:0 1px 3px rgba(0,0,0,.4);--sh2:0 8px 32px rgba(0,0,0,.55);
-}
-[data-theme="dark"] thead th{background:#0d1526;color:#9fb4dd;border-bottom:1px solid #1f2c47}
-[data-theme="dark"] select.minp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235e6b8a'/%3E%3C/svg%3E")}
-
-/* MOBILE */
-@media (max-width:860px){
-  #topbar{padding:0 14px;gap:8px}
-  .outer{padding:14px;max-width:100%}
-  .topbar-title{font-size:13px}
-  .topbar-school{display:none}
-}
-@media (max-width:640px){
-  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
-  .stat-val{font-size:22px}
-  .sec-head{flex-direction:column;align-items:stretch}
-  .sec-tools{width:100%}
-  .search-wrap{flex:1;width:auto}
-  .search-wrap input{width:100%}
-  .fsel{flex:1}
-  .modal{max-width:94vw !important}
-  .pg-bar{flex-direction:column;align-items:stretch;text-align:center}
-}
-
-/* ══ FINANCIAL SYSTEM — shared components ══ */
-.fin-term-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;box-shadow:var(--sh)}
-.fin-term-bar label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px}
-.fin-bal-wrap{display:flex;align-items:center;gap:8px;min-width:110px}
-.fin-bal-track{flex:1;height:6px;background:var(--surf2);border-radius:4px;overflow:hidden}
-.fin-bal-fill{height:100%;border-radius:4px;transition:width .4s ease}
-.fin-bal-pct{font-size:10.5px;color:var(--text3);font-weight:700;width:30px;text-align:right;flex-shrink:0}
-.fin-tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
-.fin-tab-btn{padding:9px 16px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--text3);border:none;background:none;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .14s}
-.fin-tab-btn:hover{color:var(--text)}
-.fin-tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
-.fin-tab-pane{display:none}
-.fin-tab-pane.active{display:block}
-.fin-grid-input{width:90px;padding:5px 8px;border:1px solid var(--border);border-radius:5px;font-size:12px;text-align:right;background:var(--surface);color:var(--text);font-family:inherit}
-.fin-grid-input:focus{outline:none;border-color:var(--accent)}
-.fin-row-total{font-weight:800;color:var(--accent)}
-.fin-breakdown-box{background:var(--surf2);border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px;margin-bottom:14px;font-size:12.5px}
-.fin-breakdown-row{display:flex;justify-content:space-between;padding:3px 0;color:var(--text2)}
-.fin-breakdown-row.total{font-weight:800;color:var(--text);border-top:1px solid var(--border);margin-top:6px;padding-top:8px}
-.fin-quickfill{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.fin-quickfill button{padding:4px 11px;font-size:11px;font-weight:700;border-radius:20px;border:1px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;font-family:inherit}
-.fin-quickfill button:hover{border-color:var(--accent);color:var(--accent)}
-.fin-total-bar{background:var(--alight);border:1px solid #c7d9ff;border-radius:var(--r2);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin:14px 0}
-[data-theme="dark"] .fin-total-bar{border-color:rgba(59,130,246,.3)}
-.fin-mini-stat{background:var(--surf2);border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px;min-width:150px}
-.fin-mini-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
-.fin-mini-value{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:800;color:var(--text)}
-.fin-mini-sub{font-size:10.5px;color:var(--text3);margin-top:2px}
-.fin-mini-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.fin-alloc-box{background:var(--green-bg);border:1px solid rgba(5,150,105,.25);border-radius:var(--r2);padding:12px 14px;margin-bottom:14px}
-[data-theme="dark"] .fin-alloc-box{background:rgba(5,150,105,.1)}
-.fin-alloc-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(5,150,105,.12);color:var(--text2)}
-.fin-alloc-total{display:flex;justify-content:space-between;font-weight:800;color:var(--green-tx);padding-top:8px;font-size:13px}
-.fin-hint-box{background:var(--amber-bg);border:1px solid rgba(217,119,6,.25);border-radius:var(--r2);padding:10px 14px;margin:12px 0;font-size:12px;color:var(--amber-tx)}
-.fin-account-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
-.fin-account-card .fac-name{font-size:12.5px;font-weight:700;color:var(--text2);margin-bottom:6px}
-.fin-account-card .fac-bal{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:800;color:var(--text)}
-.fin-account-card .fac-bank{font-size:11px;color:var(--text3);margin-top:4px}
-.fin-accounts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
-.fin-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
-.fin-toggle-row:last-child{border-bottom:none}
-
-/* Receipt / payslip / letter printable */
-.receipt-box{background:#fff;color:#0f172a;padding:28px;font-family:Arial,sans-serif;border-radius:var(--r2)}
-.receipt-head{text-align:center;border-bottom:2px solid #1e293b;padding-bottom:12px;margin-bottom:16px}
-.receipt-school{font-size:16px;font-weight:800;color:#0f172a}
-.receipt-sub{font-size:10.5px;color:#64748b;margin-top:2px}
-.receipt-label{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#1e293b;margin-top:8px}
-.receipt-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px;margin-bottom:14px}
-.receipt-meta .rl{color:#64748b}
-.receipt-meta .rv{font-weight:700;color:#0f172a}
-.receipt-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px}
-.receipt-tbl th{background:#1e293b;color:#fff;padding:6px 9px;text-align:left}
-.receipt-tbl td{padding:6px 9px;border-bottom:1px solid #f1f5f9;color:#334155}
-.receipt-tbl tr.tot td{font-weight:800;background:#f8fafc}
-.receipt-tbl tr.bal td{color:#dc2626;font-weight:800}
-.receipt-foot{text-align:center;font-size:9.5px;color:#94a3b8;border-top:1px dashed #e2e8f0;padding-top:12px}
-.receipt-stamp{display:inline-block;border:2px solid #16a34a;color:#16a34a;padding:4px 16px;border-radius:5px;font-weight:800;font-size:11px;transform:rotate(-4deg);margin-top:8px}
-@media print{
-  body *{visibility:hidden !important}
-  #finPrintArea, #finPrintArea *{visibility:visible !important}
-  #finPrintArea{position:fixed !important;left:0;top:0;width:100%;padding:16mm}
-}
-</style>
-</head>
-<body>
-
+th{background:#1e2d4d;color:#c8d8f8;font-size:10px;text-transform:uppercase;padding:0 12px;text-align:left;height:34px;white-space:nowrap}
+td{padding:0 12px;height:44px;border-bottom:1px solid var(--b)}
+tr:hover td{background:var(--s2)}.empty td{text-align:center;color:var(--t3);padding:30px}
+tr.void td{text-decoration:line-through;color:var(--t3)}
+.bd{padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700;background:#fef3c7;color:#92400e}
+.bd.ok{background:#d1fae5;color:#065f46}.bd.no{background:#fee2e2;color:#991b1b}
+.ab{padding:3px 9px;border-radius:5px;border:1px solid var(--b);background:var(--s2);font:inherit;font-size:11px;font-weight:700;cursor:pointer;margin-left:4px}
+.ab.g{background:#d1fae5;color:#065f46;border-color:#a7f3d0}.ab.r{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.box{background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;padding:3px 0}.row.tot{font-weight:800;border-top:1px solid var(--b);margin-top:6px;padding-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px}
+.pgb{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--s2);border-top:1px solid var(--b)}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;align-items:center;justify-content:center;padding:16px}.ov.on{display:flex}
+.md{background:var(--s);border-radius:12px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.mh{padding:14px 18px;border-bottom:1px solid var(--b);font-weight:800;display:flex;justify-content:space-between}
+.mb{padding:18px}.mf{margin-bottom:12px}.mf label{display:block;margin-bottom:4px}.mf input,.mf select{width:100%}
+.mfoot{padding:12px 18px;border-top:1px solid var(--b);display:flex;justify-content:flex-end;gap:8px}
+.hint{background:#fef3c7;color:#92400e;border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:12px}
+#tc{position:fixed;top:60px;right:14px;z-index:999;display:flex;flex-direction:column;gap:6px}
+.t{padding:9px 14px;border-radius:7px;color:#fff;background:#064e3b;font-weight:600}.t.err{background:#7f1d1d}
+.rc{background:#fff;color:#0f172a;padding:20px;font-family:Arial,sans-serif}.rc h2{text-align:center}.rc p{text-align:center;color:#64748b;margin-bottom:10px}
+.rc table{min-width:0;margin:10px 0}.rc th{background:#1e293b}.rc td{height:30px}
+@media print{body *{visibility:hidden!important}#pa,#pa *{visibility:visible!important}#pa{position:fixed;left:0;top:0;width:100%}.np{display:none!important}}
+</style></head><body>
 <div id="tc"></div>
+<div id="load">VERIFYING ACCESS…</div>
+<div id="app">
+<div id="top"><b>💰 Finance</b><span id="sch" style="color:var(--t3)"></span><span style="flex:1"></span><i id="who"></i><button class="btn o" onclick="refreshAll()">🔄 Refresh</button><button class="btn o" onclick="logout()">Sign Out</button></div>
+<div class="wrap">
+<div class="bar"><label>Term</label><select id="term" onchange="refreshAll()"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select><label>Year</label><select id="year" onchange="refreshAll()"></select></div>
+<div class="stats">
+<div class="card"><span>💵 Fees Collected</span><b id="sFees">—</b></div>
+<div class="card"><span>⏳ Outstanding (this page)</span><b id="sOut">—</b></div>
+<div class="card"><span>🧾 Expenses (Year, approved)</span><b id="sExp">—</b></div>
+<div class="card"><span>🏦 Cash &amp; Bank</span><b id="sBank">—</b></div>
+<div class="card"><span>🏛️ Capitation (Term)</span><b id="sCap">—</b></div>
+</div>
+<div class="tabs" id="tabs"></div>
 
-<div id="screenLoad">
-  <div class="spin"></div>
-  <p>VERIFYING ACCESS…</p>
+<div class="pane on" id="p_fees">
+<div class="panel" style="margin-bottom:14px"><div class="sh" style="padding:10px 14px;margin:0"><h3>🧮 Fee Structure — <span id="fsLbl"></span></h3><button class="btn" onclick="saveFS()">💾 Save</button></div>
+<div class="sc"><table style="min-width:400px"><tbody id="fsBody"></tbody></table></div></div>
+<div class="sh"><h3>Student Fee Balances</h3><div style="display:flex;gap:6px;flex-wrap:wrap">
+<input id="fSearch" placeholder="Search name prefix…"><select id="fGrade"></select>
+<select id="fStatus"><option value="">All Status</option><option value="paid">Paid</option><option value="partial">Partial</option><option value="unpaid">Unpaid</option></select>
+<select id="fSize"><option>25</option><option selected>50</option><option>100</option></select>
+<button class="btn o" onclick="loadFeePage('first')">🔍 Apply</button></div></div>
+<div class="tcard"><div class="sc"><table><thead><tr><th>#</th><th>Student</th><th>Class</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="feesTb"></tbody></table></div>
+<div class="pgb"><span id="pgInfo"></span><span><button class="btn o" id="pgPrev" onclick="loadFeePage('prev')">‹ Prev</button> <b id="pgNum">1</b> <button class="btn o" id="pgNext" onclick="loadFeePage('next')">Next ›</button></span></div></div>
 </div>
 
-<div id="screenDash">
-  <div id="main">
-    <div id="topbar">
-      <div class="topbar-title-wrap">
-        <span class="topbar-title">💰 Finance</span>
-        <span class="topbar-school" id="topbarSchool"></span>
-      </div>
-      <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
-      <button class="btn btn-outline btn-sm" onclick="refreshAllFinance()">🔄 Refresh</button>
-      <button class="btn btn-outline btn-sm" onclick="doLogout()">🚪 Sign Out</button>
-    </div>
+<div class="pane" id="p_exp"><div class="box" id="expBox"></div>
+<div class="sh"><h3>Expenses</h3><button class="btn" onclick="addExpense()">➕ Add Expense</button></div>
+<div class="tcard"><div class="sc"><table><thead><tr><th>Voucher</th><th>Date</th><th>Category</th><th>Description / Supplier</th><th>Amount</th><th>Funding</th><th>By / Approved</th><th>Status</th><th>Actions</th></tr></thead><tbody id="expTb"></tbody></table></div></div></div>
 
-    <div class="outer">
+<div class="pane" id="p_acc"><div class="sh"><h3>Accounts</h3><button class="btn" onclick="addAccount()">➕ Add Account</button></div><div class="grid" id="accGrid"></div>
+<div class="sh"><h3>Ledger (append-only)</h3><button class="btn" onclick="addLedger()">➕ Record Transaction</button></div>
+<div class="tcard"><div class="sc"><table><thead><tr><th>Txn No</th><th>Date</th><th>Account</th><th>Type</th><th>Description</th><th>Amount</th><th>By</th></tr></thead><tbody id="ledTb"></tbody></table></div></div></div>
 
-      <!-- TERM/YEAR BAR -->
-      <div class="fin-term-bar">
-        <label>Term</label>
-        <select class="fsel" id="finTerm" onchange="onTermYearChange()">
-          <option>Term 1</option><option>Term 2</option><option>Term 3</option>
-        </select>
-        <label>Year</label>
-        <select class="fsel" id="finYear" onchange="onTermYearChange()"></select>
-        <span style="flex:1"></span>
-        <span style="font-size:11.5px;color:var(--text3)">All figures scoped to the selected term/year unless noted.</span>
-      </div>
+<div class="pane" id="p_pay"><div class="bar"><label>Month</label><select id="pMonth" onchange="loadPayroll()"></select><span style="flex:1"></span><b>Total: <span id="pTotal">KES 0</span></b></div>
+<div class="tcard"><div class="sc"><table><thead><tr><th>#</th><th>Teacher</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net</th><th>Status</th><th>Actions</th></tr></thead><tbody id="payTb"></tbody></table></div></div></div>
 
-      <!-- SUMMARY STATS -->
-      <div class="stats">
-        <div class="stat-card s-active"><div class="stat-icon">💵</div><div class="stat-val" id="statFeesCollected">—</div><div class="stat-lbl">Fees Collected</div></div>
-        <div class="stat-card s-pending"><div class="stat-icon">⏳</div><div class="stat-val" id="statFeesOutstanding">—</div><div class="stat-lbl">Fees Outstanding</div></div>
-        <div class="stat-card s-suspended"><div class="stat-icon">🧾</div><div class="stat-val" id="statExpensesTotal">—</div><div class="stat-lbl">Expenses (Term)</div></div>
-        <div class="stat-card s-students"><div class="stat-icon">🏦</div><div class="stat-val" id="statAccountsBalance">—</div><div class="stat-lbl">Total Cash &amp; Bank</div></div>
-        <div class="stat-card s-results"><div class="stat-icon">🏛️</div><div class="stat-val" id="statCapitationTotal">—</div><div class="stat-lbl">Capitation Received</div></div>
-      </div>
+<div class="pane" id="p_cap"><div class="box" id="capBox"></div>
+<div class="sh"><h3>Capitation Records</h3><button class="btn" onclick="addCap()">➕ Record Capitation</button></div>
+<div class="tcard"><div class="sc"><table><thead><tr><th>Ref</th><th>Term / Year</th><th>Amount</th><th>Date</th><th>Source</th><th>By</th><th>Actions</th></tr></thead><tbody id="capTb"></tbody></table></div></div></div>
 
-      <!-- TABS -->
-      <div class="fin-tabs">
-        <button class="fin-tab-btn active" data-tab="fees" onclick="finTab('fees')">💵 Fees</button>
-        <button class="fin-tab-btn" data-tab="expenses" onclick="finTab('expenses')">🧾 Expenses</button>
-        <button class="fin-tab-btn" data-tab="accounts" onclick="finTab('accounts')">🏦 Accounts &amp; Ledger</button>
-        <button class="fin-tab-btn" data-tab="payroll" onclick="finTab('payroll')">👩‍🏫 Payroll</button>
-        <button class="fin-tab-btn" data-tab="capitation" onclick="finTab('capitation')">🏛️ Capitation</button>
-        <button class="fin-tab-btn" data-tab="budget" onclick="finTab('budget')">📊 Budget</button>
-      </div>
+<div class="pane" id="p_bud"><div class="sh"><h3>Budget vs Actual — <span id="budYr"></span></h3><button class="btn" onclick="addBud()">➕ Add Budget Line</button></div>
+<div class="tcard"><div class="sc"><table><thead><tr><th>#</th><th>Category</th><th>Budgeted</th><th>Actual (approved)</th><th>Variance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="budTb"></tbody></table></div></div></div>
+</div></div>
 
-      <!-- ══════════════ FEES TAB ══════════════ -->
-      <div class="fin-tab-pane active" id="tabFees">
-        <div class="panel" style="margin-bottom:16px">
-          <div class="panel-head">
-            <div class="panel-title">🧮 Fee Structure — <span id="feeStructTermLabel">Term 1</span></div>
-            <button class="btn btn-primary btn-sm" onclick="saveFeeStructure()">💾 Save Structure</button>
-          </div>
-          <div class="panel-body">
-            <div class="fin-quickfill">
-              <span style="font-size:11px;color:var(--text3);font-weight:700;align-self:center">Quick fill:</span>
-              <button onclick="quickFillFeeStructure(3000)">KES 3,000</button>
-              <button onclick="quickFillFeeStructure(5000)">KES 5,000</button>
-              <button onclick="quickFillFeeStructure(8000)">KES 8,000</button>
-              <button onclick="quickFillFeeStructure(0)">Clear</button>
-            </div>
-            <div class="tbl-scroll">
-              <table style="min-width:520px">
-                <thead><tr><th>Grade</th><th>Amount (KES) per term</th></tr></thead>
-                <tbody id="feeStructureBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="sec-head">
-          <div class="sec-title">Student Fee Balances</div>
-          <div class="sec-tools">
-            <div class="search-wrap"><input type="text" id="feeSearchInp" placeholder="Search by name prefix…"></div>
-            <select class="fsel" id="feeFilterGrade"><option value="">All Grades</option></select>
-            <select class="fsel" id="feeFilterStatus">
-              <option value="">All Status</option><option value="paid">Paid</option><option value="partial">Partial</option><option value="unpaid">Unpaid</option>
-            </select>
-            <button class="btn btn-outline btn-sm" onclick="applyFeeFilters()">🔍 Apply</button>
-            <select class="fsel" id="feePageSize" onchange="applyFeeFilters()">
-              <option value="25">25 / page</option>
-              <option value="50" selected>50 / page</option>
-              <option value="100">100 / page</option>
-            </select>
-          </div>
-        </div>
-        <div class="table-card">
-          <div class="tbl-scroll">
-            <table>
-              <thead><tr><th>#</th><th>Student</th><th>Class</th><th>Fee Amount</th><th>Paid</th><th>Balance</th><th class="tc">Status</th><th class="tc">Actions</th></tr></thead>
-              <tbody id="feesTbody"><tr class="empty-row"><td colspan="8">Loading…</td></tr></tbody>
-            </table>
-          </div>
-          <div class="pg-bar">
-            <div class="pg-info" id="feePgInfo">—</div>
-            <div class="pg-controls">
-              <button id="feePgFirst" onclick="feeGoFirstPage()">« First</button>
-              <button id="feePgPrev" onclick="feeGoPrevPage()">‹ Prev</button>
-              <span class="pg-page-num" id="feePgNum">1</span>
-              <button id="feePgNext" onclick="feeGoNextPage()">Next ›</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ══════════════ EXPENSES TAB ══════════════ -->
-      <div class="fin-tab-pane" id="tabExpenses">
-        <div class="fin-breakdown-box" id="expenseBreakdown"></div>
-        <div class="sec-head">
-          <div class="sec-title">Expenses</div>
-          <div class="sec-tools">
-            <div class="search-wrap"><input type="text" id="expSearchInp" placeholder="Search description…" oninput="renderExpensesTable()"></div>
-            <select class="fsel" id="expFilterCategory" onchange="renderExpensesTable()">
-              <option value="">All Categories</option>
-              <option>Salaries</option><option>Utilities</option><option>Learning Materials</option>
-              <option>Repairs &amp; Maintenance</option><option>Transport</option><option>Food &amp; Catering</option>
-              <option>Administration</option><option>Other</option>
-            </select>
-            <button class="btn btn-primary btn-sm" onclick="openAddExpense()">➕ Add Expense</button>
-          </div>
-        </div>
-        <div class="table-card">
-          <div class="tbl-scroll">
-            <table>
-              <thead><tr><th>#</th><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Paid Via</th><th class="tc">Status</th><th class="tc">Actions</th></tr></thead>
-              <tbody id="expensesTbody"><tr class="empty-row"><td colspan="8">Loading…</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ══════════════ ACCOUNTS / LEDGER TAB ══════════════ -->
-      <div class="fin-tab-pane" id="tabAccounts">
-        <div class="sec-head">
-          <div class="sec-title">Accounts</div>
-          <button class="btn btn-primary btn-sm" onclick="openAddAccount()">➕ Add Account</button>
-        </div>
-        <div class="fin-accounts-grid" id="accountsGrid"></div>
-
-        <div class="sec-head">
-          <div class="sec-title">Ledger (Transactions)</div>
-          <button class="btn btn-primary btn-sm" onclick="openAddLedger()">➕ Record Transaction</button>
-        </div>
-        <div class="table-card">
-          <div class="tbl-scroll">
-            <table>
-              <thead><tr><th>#</th><th>Date</th><th>Account</th><th class="tc">Type</th><th>Description</th><th>Amount</th></tr></thead>
-              <tbody id="ledgerTbody"><tr class="empty-row"><td colspan="6">Loading…</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ══════════════ PAYROLL TAB ══════════════ -->
-      <div class="fin-tab-pane" id="tabPayroll">
-        <div class="fin-term-bar" style="margin-bottom:16px">
-          <label>Payroll Month</label>
-          <select class="fsel" id="payrollMonth" onchange="loadPayrollForMonth()">
-            <option>January</option><option>February</option><option>March</option><option>April</option>
-            <option>May</option><option>June</option><option>July</option><option>August</option>
-            <option>September</option><option>October</option><option>November</option><option>December</option>
-          </select>
-          <span style="flex:1"></span>
-          <div class="fin-mini-stat"><div class="fin-mini-label">Total Payroll</div><div class="fin-mini-value" id="statPayrollTotal">KES 0</div></div>
-        </div>
-        <div class="sec-head">
-          <div class="sec-title">Teacher Payroll</div>
-          <button class="btn btn-outline btn-sm" onclick="loadPayrollForMonth()">🔄 Refresh</button>
-        </div>
-        <div class="table-card">
-          <div class="tbl-scroll">
-            <table>
-              <thead><tr><th>#</th><th>Teacher</th><th>Basic Salary</th><th>Allowances</th><th>Deductions</th><th>Net Pay</th><th class="tc">Status</th><th class="tc">Actions</th></tr></thead>
-              <tbody id="payrollTbody"><tr class="empty-row"><td colspan="8">Loading…</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ══════════════ CAPITATION TAB ══════════════ -->
-      <div class="fin-tab-pane" id="tabCapitation">
-        <div class="fin-alloc-box" id="capitationAllocBox"></div>
-        <div class="sec-head">
-          <div class="sec-title">Capitation Records</div>
-          <button class="btn btn-primary btn-sm" onclick="openAddCapitation()">➕ Record Capitation</button>
-        </div>
-        <div class="table-card">
-          <div class="tbl-scroll">
-            <table>
-              <thead><tr><th>#</th><th>Term / Year</th><th>Amount Received</th><th>Date Received</th><th>Source</th><th class="tc">Actions</th></tr></thead>
-              <tbody id="capitationTbody"><tr class="empty-row"><td colspan="6">Loading…</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ══════════════ BUDGET TAB ══════════════ -->
-      <div class="fin-tab-pane" id="tabBudget">
-        <div class="sec-head">
-          <div class="sec-title">Annual Budget vs Actual — <span id="budgetYearLabel"></span></div>
-          <button class="btn btn-primary btn-sm" onclick="openAddBudgetLine()">➕ Add Budget Line</button>
-        </div>
-        <div class="table-card">
-          <div class="tbl-scroll">
-            <table>
-              <thead><tr><th>#</th><th>Category</th><th>Budgeted</th><th>Actual (Expenses)</th><th>Variance</th><th class="tc">Status</th><th class="tc">Actions</th></tr></thead>
-              <tbody id="budgetTbody"><tr class="empty-row"><td colspan="7">Loading…</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- /outer -->
-  </div><!-- /main -->
-</div><!-- /screenDash -->
-
-<!-- ══ RECORD PAYMENT MODAL ══ -->
-<div class="overlay" id="paymentOverlayModal">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title">💵 Record Payment</div><button class="modal-close" onclick="closeModal('paymentOverlayModal')">✕</button></div>
-    <div class="modal-body">
-      <div style="background:var(--surf2);border:1px solid var(--border);border-radius:var(--r2);padding:10px 14px;margin-bottom:14px">
-        <div style="font-weight:800;font-size:14px" id="payStudentName">—</div>
-        <div style="font-size:12px;color:var(--text2)" id="payStudentMeta">—</div>
-      </div>
-      <div class="mfield"><label>Amount (KES)</label><input class="minp" type="number" id="payAmount" placeholder="0"></div>
-      <div class="mfield"><label>Payment Method</label>
-        <select class="minp" id="payMethod"><option>M-Pesa</option><option>Bank Transfer</option><option>Cash</option><option>Cheque</option></select>
-      </div>
-      <div class="mfield"><label>Date</label><input class="minp" type="date" id="payDate"></div>
-      <div class="mfield"><label>Note <span style="font-weight:400;color:var(--text3)">(optional)</span></label><input class="minp" id="payNote" placeholder="Reference number, etc."></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-outline" onclick="closeModal('paymentOverlayModal')">Cancel</button>
-      <button class="btn btn-primary" id="savePaymentBtn" onclick="savePayment()">💾 Save Payment</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ ADD EXPENSE MODAL ══ -->
-<div class="overlay" id="addExpenseOverlay">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title">➕ Add Expense</div><button class="modal-close" onclick="closeModal('addExpenseOverlay')">✕</button></div>
-    <div class="modal-body">
-      <div class="mfield"><label>Category</label>
-        <select class="minp" id="expCategory">
-          <option>Salaries</option><option>Utilities</option><option>Learning Materials</option>
-          <option>Repairs &amp; Maintenance</option><option>Transport</option><option>Food &amp; Catering</option>
-          <option>Administration</option><option>Other</option>
-        </select>
-      </div>
-      <div class="mfield"><label>Description</label><input class="minp" id="expDesc" placeholder="e.g. Purchase of exercise books"></div>
-      <div class="mfield"><label>Amount (KES)</label><input class="minp" type="number" id="expAmount" placeholder="0"></div>
-      <div class="mfield"><label>Date</label><input class="minp" type="date" id="expDate"></div>
-      <div class="mfield"><label>Paid Via</label>
-        <select class="minp" id="expPaidVia"><option>Cash</option><option>Bank</option><option>M-Pesa</option></select>
-      </div>
-      <div class="mfield"><label>Status</label>
-        <select class="minp" id="expStatus"><option value="approved">Approved</option><option value="pending">Pending Approval</option></select>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-outline" onclick="closeModal('addExpenseOverlay')">Cancel</button>
-      <button class="btn btn-primary" id="saveExpenseBtn" onclick="saveExpense()">➕ Add Expense</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ ADD ACCOUNT MODAL ══ -->
-<div class="overlay" id="addAccountOverlay">
-  <div class="modal" style="max-width:400px">
-    <div class="modal-head"><div class="modal-title">➕ Add Account</div><button class="modal-close" onclick="closeModal('addAccountOverlay')">✕</button></div>
-    <div class="modal-body">
-      <div class="mfield"><label>Account Name</label><input class="minp" id="accName" placeholder="e.g. Main School Account"></div>
-      <div class="mfield"><label>Bank / Provider <span style="font-weight:400;color:var(--text3)">(optional)</span></label><input class="minp" id="accBank" placeholder="e.g. Equity Bank"></div>
-      <div class="mfield"><label>Opening Balance (KES)</label><input class="minp" type="number" id="accBalance" placeholder="0"></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-outline" onclick="closeModal('addAccountOverlay')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveAccount()">➕ Add Account</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ ADD LEDGER TRANSACTION MODAL ══ -->
-<div class="overlay" id="addLedgerOverlay">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title">➕ Record Transaction</div><button class="modal-close" onclick="closeModal('addLedgerOverlay')">✕</button></div>
-    <div class="modal-body">
-      <div class="fin-hint-box">Transactions are permanent once saved — they cannot be edited or deleted, so account balances always match the ledger history. Double-check the details before saving.</div>
-      <div class="mfield"><label>Account</label><select class="minp" id="ledAccount"></select></div>
-      <div class="mfield"><label>Type</label>
-        <select class="minp" id="ledType"><option value="credit">Credit (Money In)</option><option value="debit">Debit (Money Out)</option></select>
-      </div>
-      <div class="mfield"><label>Amount (KES)</label><input class="minp" type="number" id="ledAmount" placeholder="0"></div>
-      <div class="mfield"><label>Description</label><input class="minp" id="ledDesc" placeholder="e.g. Fee deposit, supplier payment…"></div>
-      <div class="mfield"><label>Date</label><input class="minp" type="date" id="ledDate"></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-outline" onclick="closeModal('addLedgerOverlay')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveLedgerEntry()">💾 Save Transaction</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ PAYROLL EDIT MODAL ══ -->
-<div class="overlay" id="payrollEditOverlay">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title">✏️ Edit Payroll Entry</div><button class="modal-close" onclick="closeModal('payrollEditOverlay')">✕</button></div>
-    <div class="modal-body">
-      <div style="font-weight:800;font-size:14px;margin-bottom:14px" id="prTeacherName">—</div>
-      <div class="mfield"><label>Basic Salary (KES)</label><input class="minp" type="number" id="prBasic" placeholder="0"></div>
-      <div class="mfield"><label>Allowances (KES)</label><input class="minp" type="number" id="prAllow" placeholder="0"></div>
-      <div class="mfield"><label>Deductions (KES)</label><input class="minp" type="number" id="prDeduct" placeholder="0"></div>
-      <div class="fin-total-bar"><span>Net Pay</span><strong id="prNetPreview">KES 0</strong></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-outline" onclick="closeModal('payrollEditOverlay')">Cancel</button>
-      <button class="btn btn-primary" onclick="savePayrollEntry()">💾 Save</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ ADD CAPITATION MODAL ══ -->
-<div class="overlay" id="addCapitationOverlay">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title">➕ Record Capitation</div><button class="modal-close" onclick="closeModal('addCapitationOverlay')">✕</button></div>
-    <div class="modal-body">
-      <div class="mfield"><label>Amount Received (KES)</label><input class="minp" type="number" id="capAmount" placeholder="0"></div>
-      <div class="mfield"><label>Date Received</label><input class="minp" type="date" id="capDate"></div>
-      <div class="mfield"><label>Source</label><input class="minp" id="capSource" placeholder="e.g. Ministry of Education, County Government" value="Ministry of Education"></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-outline" onclick="closeModal('addCapitationOverlay')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveCapitation()">💾 Save Record</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ ADD BUDGET LINE MODAL ══ -->
-<div class="overlay" id="addBudgetOverlay">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title">➕ Add Budget Line</div><button class="modal-close" onclick="closeModal('addBudgetOverlay')">✕</button></div>
-    <div class="modal-body">
-      <div class="mfield"><label>Category</label>
-        <select class="minp" id="budCategory">
-          <option>Salaries</option><option>Utilities</option><option>Learning Materials</option>
-          <option>Repairs &amp; Maintenance</option><option>Transport</option><option>Food &amp; Catering</option>
-          <option>Administration</option><option>Other</option>
-        </select>
-      </div>
-      <div class="mfield"><label>Budgeted Amount for the Year (KES)</label><input class="minp" type="number" id="budAmount" placeholder="0"></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-outline" onclick="closeModal('addBudgetOverlay')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveBudgetLine()">➕ Add</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ PRINTABLE RECEIPT / PAYSLIP MODAL ══ -->
-<div class="overlay" id="printOverlay">
-  <div class="modal" style="max-width:480px">
-    <div class="modal-head"><div class="modal-title">🖨️ Print Preview</div><button class="modal-close" onclick="closeModal('printOverlay')">✕</button></div>
-    <div class="modal-body" style="padding:14px">
-      <div id="finPrintArea"></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-outline" onclick="closeModal('printOverlay')">Close</button>
-      <button class="btn btn-primary" onclick="window.print()">🖨️ Print</button>
-    </div>
-  </div>
-</div>
+<div class="ov" id="fm"><div class="md"><div class="mh"><span id="fmT"></span><button class="ab" onclick="closeM('fm')">✕</button></div><div class="mb" id="fmB"></div><div class="mfoot"><button class="btn o" onclick="closeM('fm')">Cancel</button><button class="btn" id="fmS">Save</button></div></div></div>
+<div class="ov" id="pm"><div class="md"><div class="mh"><span>🖨️ Print Preview</span><button class="ab" onclick="closeM('pm')">✕</button></div><div class="mb" style="padding:10px"><div id="pa"></div></div><div class="mfoot"><button class="btn o" onclick="closeM('pm')">Close</button><button class="btn" onclick="window.print()">🖨️ Print</button></div></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <script>
-// ══ THEME ══
-function _applyTheme(mode){
-  if(mode==='dark')document.documentElement.setAttribute('data-theme','dark');
-  else document.documentElement.removeAttribute('data-theme');
-  const btn=document.getElementById('themeToggleBtn');if(btn)btn.textContent=mode==='dark'?'☀️':'🌙';
+if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",authDomain:"bett-294a2.firebaseapp.com",projectId:"bett-294a2",storageBucket:"bett-294a2.appspot.com",messagingSenderId:"1055511650032",appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"});
+const db=firebase.firestore(),auth=firebase.auth(),FV=firebase.firestore.FieldValue;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'KES '+(Number(n)||0).toLocaleString();
+const today=()=>new Date().toISOString().slice(0,10);
+const GRADES=[...Array(12)].map((_,i)=>'Grade '+(i+1));
+const CATS=['Salaries','Utilities','Learning Materials','Repairs & Maintenance','Transport','Food & Catering','Administration','Other'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+// CONFIRM these against the current Ministry capitation circular before relying on them.
+const CAP_ALLOC=[{l:'Tuition',p:50},{l:'Operations & Maintenance',p:30},{l:'Infrastructure & Equipment',p:20}];
+let U=null,SID=null,SNAME='',ROLE='clerk',ME='';
+let students=[],fs={},pays=[],exps=[],accts=[],ledger=[],teachers=[],prs=[],caps=[],buds=[],feeTotal=0;
+const pg={cur:[null],i:0,next:false};
+const canApprove=()=>ROLE==='admin'||ROLE==='principal';
+const ty=()=>({term:$('term').value,year:$('year').value});
+const stamp=()=>({voided:false,createdBy:U.uid,createdByName:ME,createdAt:FV.serverTimestamp()});
+
+function toast(m,t='ok'){const d=document.createElement('div');d.className='t '+t;d.textContent=m;$('tc').appendChild(d);setTimeout(()=>d.remove(),3000);}
+function closeM(id){$(id).classList.remove('on');}
+async function logout(){await auth.signOut().catch(()=>{});location.href='login';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));});
+
+// ── generic form modal. fields: {id,l,t,v,p,o:[string|{v,l}]} ; onSave throws Error(msg) to reject
+function openForm(title,fields,onSave,hint){
+  $('fmT').textContent=title;
+  $('fmB').innerHTML=(hint?`<div class="hint">${hint}</div>`:'')+fields.map(f=>`<div class="mf"><label>${esc(f.l)}</label>`+(f.o?`<select id="f_${f.id}">${f.o.map(o=>`<option value="${esc(o.v??o)}">${esc(o.l??o)}</option>`).join('')}</select>`:`<input id="f_${f.id}" type="${f.t||'text'}" value="${esc(f.v??'')}" placeholder="${esc(f.p||'')}">`)+`</div>`).join('');
+  fields.forEach(f=>{if(f.o&&f.v!=null)$('f_'+f.id).value=f.v;});
+  $('fmS').onclick=async()=>{const v={};fields.forEach(f=>v[f.id]=$('f_'+f.id).value.trim());
+    $('fmS').disabled=true;
+    try{await onSave(v);closeM('fm');}catch(e){toast(e.message,'err');}
+    $('fmS').disabled=false;};
+  $('fm').classList.add('on');
 }
-function toggleTheme(){
-  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
-  const next=isDark?'light':'dark';_applyTheme(next);
-  try{localStorage.setItem('cbe_theme',next);}catch(_){}
+// ── sequential numbers (gap-free, transactional). Call inside runTransaction BEFORE any tx writes.
+async function nextNo(tx,kind){
+  const ref=db.collection('counters').doc(SID+'_'+kind);
+  const s=await tx.get(ref);const n=(s.exists?s.data().n:0)+1;
+  tx.set(ref,{schoolId:SID,n});
+  return kind+'-'+String(n).padStart(5,'0');
 }
-(function _initTheme(){
-  let saved=null;try{saved=localStorage.getItem('cbe_theme');}catch(_){}
-  if(!saved&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)saved='dark';
-  _applyTheme(saved==='dark'?'dark':'light');
-})();
-
-if(!firebase.apps.length){
-  firebase.initializeApp({
-    apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
-    authDomain:"bett-294a2.firebaseapp.com",
-    projectId:"bett-294a2",
-    storageBucket:"bett-294a2.appspot.com",
-    messagingSenderId:"1055511650032",
-    appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
-  });
+// ── void instead of delete (approvers only; reason required; record is kept)
+async function voidRec(col,id,after){
+  if(!canApprove()){toast('Only the principal/admin can void records','err');return;}
+  const reason=(prompt('Reason for voiding (required):')||'').trim();
+  if(!reason){toast('A reason is required','err');return;}
+  try{await db.collection(col).doc(id).update({voided:true,voidReason:reason,voidedBy:U.uid,voidedByName:ME,voidedAt:FV.serverTimestamp()});
+    toast('Record voided');await after();}catch(e){toast('Void failed: '+e.message,'err');}
 }
-const db=firebase.firestore(), auth=firebase.auth();
-const el=id=>document.getElementById(id);
-let _schoolId=null,_schoolName='';
+function voidInfo(r){return r.voided?`<div style="font-size:10px">VOID: ${esc(r.voidReason)} (${esc(r.voidedByName)})</div>`:'';}
 
-function toast(msg,type='ok'){
-  const t=document.createElement('div');t.className=`t ${type}`;
-  t.innerHTML=`<span>${type==='ok'?'✅':type==='err'?'❌':'ℹ️'}</span>${msg}`;
-  el('tc').appendChild(t);
-  setTimeout(()=>{t.style.animation='tout .25s ease forwards';setTimeout(()=>t.remove(),280);},2800);
-}
-function closeModal(id){el(id).classList.remove('open');}
-function money(n){return 'KES '+(Number(n)||0).toLocaleString();}
-function todayStr(){return new Date().toISOString().slice(0,10);}
-
-document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay.open').forEach(ov=>ov.classList.remove('open'));});
-
-async function doLogout(){await auth.signOut().catch(()=>{});window.location.href='login';}
-
-// ══ AUTH ══
+// ── AUTH
 auth.onAuthStateChanged(async u=>{
-  if(!u){window.location.href='login';return;}
+  if(!u){location.href='login';return;}
   try{
-    const snap=await db.collection('users').doc(u.uid).get();
-    if(!snap.exists){window.location.href='login';return;}
-    const profile=snap.data();
-    if(profile.role==='teacher'){await auth.signOut();window.location.href='login';return;}
-    _schoolId=u.uid;
-    el('screenLoad').style.display='none';
-    el('screenDash').classList.add('show');
-    try{
-      const s=await db.collection('settings').doc(_schoolId).get();
-      if(s.exists){_schoolName=s.data().name||'';el('topbarSchool').textContent=_schoolName;}
-    }catch(_){}
-    initYearSelect();
-    setDefaultDates();
-    refreshAllFinance();
-  }catch(e){
-    toast('Connection error: '+e.message,'err');
-  }
+    const p=await db.collection('users').doc(u.uid).get();
+    if(!p.exists){location.href='login';return;}
+    const d=p.data();
+    if(d.role==='teacher'){await auth.signOut();location.href='login';return;}
+    U=u;SID=d.schoolId||u.uid;ME=d.fullName||u.email||'User';
+    ROLE=['admin','principal','bursar','clerk'].includes(d.role||'admin')?(d.role||'admin'):'clerk'; // unknown role = least privilege
+    $('load').style.display='none';$('app').style.display='block';
+    $('who').textContent=ME+' · '+ROLE;
+    try{const s=await db.collection('settings').doc(SID).get();if(s.exists){SNAME=s.data().name||'';$('sch').textContent='· '+SNAME;}}catch(_){}
+    init();refreshAll();
+  }catch(e){toast('Connection error: '+e.message,'err');}
 });
-
-function initYearSelect(){
-  const y=new Date().getFullYear();
-  const sel=el('finYear');
-  sel.innerHTML='';
-  for(let i=y-1;i<=y+1;i++){const o=document.createElement('option');o.value=i;o.textContent=i;if(i===y)o.selected=true;sel.appendChild(o);}
-  const bsel=el('budgetYearLabel');if(bsel)bsel.textContent=y;
-  const month=new Date().getMonth();
-  el('finTerm').value=month<4?'Term 1':month<8?'Term 2':'Term 3';
-  el('payrollMonth').value=['January','February','March','April','May','June','July','August','September','October','November','December'][month];
+function init(){
+  const y=new Date().getFullYear(),m=new Date().getMonth();
+  $('year').innerHTML=[y-1,y,y+1].map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('');
+  $('term').value=m<4?'Term 1':m<8?'Term 2':'Term 3';
+  $('pMonth').innerHTML=MONTHS.map(x=>`<option>${x}</option>`).join('');$('pMonth').value=MONTHS[m];
+  $('fGrade').innerHTML='<option value="">All Grades</option>'+GRADES.map(g=>`<option>${g}</option>`).join('');
+  const T=[['fees','💵 Fees'],['exp','🧾 Expenses'],['acc','🏦 Accounts & Ledger'],['pay','👩‍🏫 Payroll'],['cap','🏛️ Capitation'],['bud','📊 Budget']];
+  $('tabs').innerHTML=T.map(([k,l],i)=>`<button class="${i?'':'on'}" data-k="${k}" onclick="tab('${k}')">${l}</button>`).join('');
 }
-function setDefaultDates(){
-  ['payDate','expDate','ledDate','capDate'].forEach(id=>{const e=el(id);if(e)e.value=todayStr();});
+function tab(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p_'+k));}
+
+// ── FEES
+async function loadFS(){
+  const {term,year}=ty();
+  try{const d=await db.collection('feeStructure').doc(`${SID}_${term}_${year}`).get();fs=d.exists?(d.data().amounts||{}):{};}catch(_){fs={};}
+  $('fsLbl').textContent=term+' '+year;
+  $('fsBody').innerHTML=GRADES.map(g=>`<tr><td>${g}</td><td><input data-g="${g}" type="number" value="${fs[g]||0}" ${canApprove()?'':'disabled'}></td></tr>`).join('');
 }
-function currentTermYear(){return {term:el('finTerm').value,year:el('finYear').value};}
-function onTermYearChange(){el('feeStructTermLabel').textContent=el('finTerm').value+' '+el('finYear').value;refreshAllFinance();}
-
-const GRADES=['Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9','Grade 10','Grade 11','Grade 12'];
-
-// ══ GLOBAL CACHES ══
-let allStudents=[], feeStructure={}, feePayments=[], allExpenses=[], allAccounts=[], allLedger=[], allTeachersList=[], payrollEntries=[], allCapitation=[], allBudgetLines=[];
-
-/* ─────────────────────────────────────────────────────────────
-   FEES TABLE — PAGINATION STATE
-   Students are no longer loaded all-at-once. We page through them
-   with Firestore cursors (orderBy('name').startAfter(cursor).limit(N)),
-   optionally scoped by grade (server-side where()) and a name-prefix
-   search (server-side range query on the 'name' field).
-   ───────────────────────────────────────────────────────────── */
-let feePageCursors=[null];   // cursor stack: index i = cursor to start page i+1 (page 1 has cursor null)
-let feePageIndex=0;          // 0-based current page index
-let feePageHasNext=false;
-let feeCurrentPageStudents=[];
-let feeTotalStudentCount=null; // lazy-loaded approx total (via count query), may stay null if unsupported
-
-async function loadStudentCountEstimate(){
-  // Uses Firestore's aggregation count() query if the SDK/version supports it.
-  // Falls back silently (leaves feeTotalStudentCount as null) on older SDKs.
-  try{
-    if(typeof db.collection('students').count==='function'){
-      const agg=await db.collection('students').where('schoolId','==',_schoolId).count().get();
-      feeTotalStudentCount=agg.data().count;
-    }
-  }catch(_){ feeTotalStudentCount=null; }
+async function saveFS(){
+  if(!canApprove()){toast('Only the principal/admin can change fee structure','err');return;}
+  const {term,year}=ty(),amounts={};
+  document.querySelectorAll('#fsBody input').forEach(i=>amounts[i.dataset.g]=Number(i.value)||0);
+  try{await db.collection('feeStructure').doc(`${SID}_${term}_${year}`).set({schoolId:SID,term,year,amounts,updatedBy:U.uid,updatedByName:ME,updatedAt:FV.serverTimestamp()});
+    fs=amounts;toast('Fee structure saved');renderFees();stats();}catch(e){toast('Save failed: '+e.message,'err');}
 }
-
-function buildFeeStudentsQuery(){
-  const grade=el('feeFilterGrade').value;
-  const searchPrefix=(el('feeSearchInp').value||'').trim();
-  let q=db.collection('students').where('schoolId','==',_schoolId);
-  if(grade) q=q.where('grade','==',grade);
-  // Order by name is required for both prefix search and stable pagination cursors.
+function feeQuery(){
+  let q=db.collection('students').where('schoolId','==',SID);
+  const g=$('fGrade').value;if(g)q=q.where('grade','==',g);
   q=q.orderBy('name');
-  if(searchPrefix){
-    // Prefix range query: name >= "abc" and name < "abd"
-    q=q.startAt(searchPrefix).endAt(searchPrefix+'\uf8ff');
-  }
+  // names are searched Title-Cased ("john" -> "John"); for fully case-insensitive search store a nameLower field on students
+  const s=$('fSearch').value.trim().replace(/\b\w/g,c=>c.toUpperCase());
+  if(s)q=q.startAt(s).endAt(s+'\uf8ff');
   return q;
 }
-
-async function loadFeePage(direction){
-  // direction: 'first' | 'next' | 'prev' (prev just re-walks from page 1, cursor-stack style)
-  const pageSize=Number(el('feePageSize').value)||50;
-  let query=buildFeeStudentsQuery().limit(pageSize+1); // fetch one extra to know if there's a next page
-
-  if(direction==='next'){
-    const cursor=feePageCursors[feePageIndex];
-    if(cursor) query=query.startAfter(cursor);
-  } else if(direction==='prev'){
-    feePageIndex=Math.max(0,feePageIndex-1);
-    const cursor=feePageCursors[feePageIndex];
-    if(cursor) query=query.startAfter(cursor);
-  } else { // 'first'
-    feePageIndex=0;
-    feePageCursors=[null];
-  }
-
-  el('feesTbody').innerHTML='<tr class="empty-row"><td colspan="8">Loading…</td></tr>';
+async function loadFeePage(dir){
+  const size=Number($('fSize').value)||50;
+  if(dir==='first'){pg.i=0;pg.cur=[null];}
+  else if(dir==='next'){if(!pg.next)return;pg.i++;}
+  else if(dir==='prev'){pg.i=Math.max(0,pg.i-1);}
+  let q=feeQuery().limit(size+1);
+  const c=pg.cur[pg.i];if(c)q=q.startAfter(c); // pg.cur[i] = last doc of page i-1
   try{
-    const snap=await query.get();
-    const docs=snap.docs;
-    feePageHasNext=docs.length>pageSize;
-    const pageDocs=feePageHasNext?docs.slice(0,pageSize):docs;
-    feeCurrentPageStudents=pageDocs.map(d=>({id:d.id,...d.data()}));
-    allStudents=feeCurrentPageStudents; // keep existing code (studentFeeInfo etc.) working against current page only
-
-    if(direction==='next' && feePageHasNext){
-      feePageCursors[feePageIndex+1]=pageDocs[pageDocs.length-1];
-      feePageIndex++;
-    } else if(direction==='next' && !feePageHasNext && pageDocs.length){
-      // still moved forward but this is the last page
-      feePageCursors[feePageIndex+1]=pageDocs[pageDocs.length-1];
-      feePageIndex++;
-    }
-  }catch(e){
-    toast('Failed to load students: '+e.message,'err');
-    feeCurrentPageStudents=[];allStudents=[];
-  }
-  await loadFeePayments(); // only fetches payments for the ~50 students on this page
-  renderFeesTable();
-  updateFeePaginationBar();
-  updateTopStats();
+    const docs=(await q.get()).docs;
+    pg.next=docs.length>size;
+    const page=docs.slice(0,size);
+    students=page.map(d=>({id:d.id,...d.data()}));
+    if(page.length)pg.cur[pg.i+1]=page[page.length-1];
+  }catch(e){toast('Failed to load students: '+e.message,'err');students=[];pg.next=false;}
+  await loadPays();renderFees();
+}
+async function loadPays(){
+  pays=[];const ids=students.map(s=>s.id);if(!ids.length)return;
+  const {term,year}=ty(),ch=[];for(let i=0;i<ids.length;i+=30)ch.push(ids.slice(i,i+30));
+  try{(await Promise.all(ch.map(c=>db.collection('payments').where('schoolId','==',SID).where('type','==','schoolFee').where('term','==',term).where('year','==',String(year)).where('studentId','in',c).get())))
+    .forEach(s=>s.forEach(d=>{const p={id:d.id,...d.data()};if(!p.voided)pays.push(p);}));}catch(e){toast('Failed to load payments: '+e.message,'err');}
+}
+async function loadFeeTotal(){
+  const {term,year}=ty();feeTotal=0;
+  try{(await db.collection('payments').where('schoolId','==',SID).where('type','==','schoolFee').where('term','==',term).where('year','==',String(year)).get()).forEach(d=>{const p=d.data();if(!p.voided)feeTotal+=Number(p.amount)||0;});}catch(_){}
+}
+function feeInfo(s){
+  const amount=fs[s.grade]||0,paid=pays.filter(p=>p.studentId===s.id).reduce((a,p)=>a+(Number(p.amount)||0),0);
+  return {amount,paid,balance:Math.max(amount-paid,0),status:amount===0?'unpaid':paid>=amount?'paid':paid>0?'partial':'unpaid'};
+}
+function renderFees(){
+  const f=$('fStatus').value,size=Number($('fSize').value)||50;
+  const rows=students.map(s=>({s,i:feeInfo(s)})).filter(r=>!f||r.i.status===f);
+  $('feesTb').innerHTML=rows.length?rows.map(({s,i},n)=>{
+    const pct=i.amount?Math.min(Math.round(i.paid/i.amount*100),100):0;
+    return `<tr><td>${pg.i*size+n+1}</td><td><b>${esc(s.name||s.fullName||'—')}</b></td><td>${esc(s.grade||'—')} ${esc(s.stream||'')}</td><td>${money(i.amount)}</td><td>${money(i.paid)}</td><td>${money(i.balance)} <small>(${pct}%)</small></td>
+    <td><span class="bd ${i.status==='paid'?'ok':i.status==='unpaid'?'no':''}">${i.status}</span></td>
+    <td>${canRec()?`<button class="ab g" onclick="recordPay('${s.id}')">💵 Record</button>`:''}<button class="ab" onclick="receipt('${s.id}')">🖨️ Receipt</button></td></tr>`;}).join('')
+    :'<tr class="empty"><td colspan="8">No students on this page</td></tr>';
+  $('pgInfo').textContent=students.length?`Page ${pg.i+1} · ${students.length} students`:'No students found';
+  $('pgNum').textContent=pg.i+1;$('pgPrev').disabled=pg.i===0;$('pgNext').disabled=!pg.next;
+  stats();
+}
+const canRec=()=>true; // every signed-in non-teacher role can record; approvals/voids are restricted
+function recordPay(id){
+  const s=students.find(x=>x.id===id);if(!s)return;const i=feeInfo(s),{term,year}=ty();
+  openForm('💵 Record Payment — '+(s.name||''),[
+    {id:'amount',l:'Amount (KES)',t:'number',v:i.balance||''},
+    {id:'method',l:'Method',o:['M-Pesa','Bank Transfer','Cash','Cheque']},
+    {id:'date',l:'Date',t:'date',v:today()},
+    {id:'note',l:'Reference (M-Pesa code / cheque no.)',v:''}],async v=>{
+    const amount=Number(v.amount);if(!amount||amount<=0)throw new Error('Enter a valid amount');
+    const ref=db.collection('payments').doc();
+    await db.runTransaction(async tx=>{const no=await nextNo(tx,'RCT');
+      tx.set(ref,{schoolId:SID,type:'schoolFee',receiptNo:no,studentId:id,studentName:s.name||s.fullName||'',grade:s.grade||'',stream:s.stream||'',amount,method:v.method,note:v.note||null,term,year:String(year),date:v.date,...stamp()});});
+    toast('Payment recorded');await Promise.all([loadPays(),loadFeeTotal()]);renderFees();
+  },`Balance: ${money(i.balance)}. Receipt numbers are issued automatically and cannot be edited.`);
+}
+function receipt(id){
+  const s=students.find(x=>x.id===id);if(!s)return;const i=feeInfo(s),{term,year}=ty();
+  const rows=pays.filter(p=>p.studentId===id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(p=>`<tr><td>${esc(p.receiptNo||'—')}</td><td>${esc(p.date)}</td><td>${esc(p.method)}</td><td>${money(p.amount)}</td><td class="np">${canApprove()?`<button class="ab r" onclick="voidRec('payments','${p.id}',async()=>{await Promise.all([loadPays(),loadFeeTotal()]);renderFees();receipt('${id}')})">Void</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">No payments yet</td></tr>';
+  $('pa').innerHTML=`<div class="rc"><h2>${esc(SNAME||'School')}</h2><p>Fee Statement · ${term} ${year}</p>
+  <div><b>Student:</b> ${esc(s.name||s.fullName||'')} · <b>Class:</b> ${esc(s.grade||'')} ${esc(s.stream||'')}</div>
+  <table><thead><tr><th>Receipt No</th><th>Date</th><th>Method</th><th>Amount</th><th class="np"></th></tr></thead><tbody>${rows}
+  <tr><td colspan="3"><b>Total Paid</b></td><td colspan="2"><b>${money(i.paid)}</b></td></tr>
+  <tr><td colspan="3"><b>Balance Due</b></td><td colspan="2"><b>${money(i.balance)}</b></td></tr></tbody></table>
+  <p>Printed ${new Date().toLocaleDateString()} by ${esc(ME)}</p></div>`;
+  $('pm').classList.add('on');
 }
 
-function updateFeePaginationBar(){
-  const pageSize=Number(el('feePageSize').value)||50;
-  const start=feePageIndex*pageSize+1;
-  const end=start+feeCurrentPageStudents.length-1;
-  const totalTxt=feeTotalStudentCount!=null?` of ${feeTotalStudentCount}`:'';
-  el('feePgInfo').textContent=feeCurrentPageStudents.length
-    ? `Showing ${start}–${end}${totalTxt} students`
-    : 'No students found';
-  el('feePgNum').textContent=String(feePageIndex+1);
-  el('feePgFirst').disabled = feePageIndex===0;
-  el('feePgPrev').disabled = feePageIndex===0;
-  el('feePgNext').disabled = !feePageHasNext;
+// ── EXPENSES (voucher no., supplier, invoice ref, funding source, maker-checker approval)
+async function loadExps(){
+  try{const s=await db.collection('expenses').where('schoolId','==',SID).get();exps=[];s.forEach(d=>exps.push({id:d.id,...d.data()}));exps.sort((a,b)=>(b.date||'').localeCompare(a.date||''));}
+  catch(e){toast('Failed to load expenses: '+e.message,'err');}
+}
+const live=e=>!e.voided;
+function renderExps(){
+  const {year}=ty(),list=exps.filter(e=>!e.date||e.date.startsWith(String(year)));
+  $('expTb').innerHTML=list.length?list.map(e=>`<tr class="${e.voided?'void':''}"><td>${esc(e.voucherNo||'—')}</td><td>${esc(e.date)}</td><td>${esc(e.category)}</td>
+  <td><b>${esc(e.description)}</b><div style="font-size:11px;color:var(--t3)">${esc(e.supplier||'')} ${e.invoiceNo?'· Inv '+esc(e.invoiceNo):''}</div>${voidInfo(e)}</td>
+  <td>${money(e.amount)}</td><td>${esc(e.fundingSource||'—')}</td>
+  <td style="font-size:11px">${esc(e.createdByName||'—')}<br>${e.approvedByName?'✔ '+esc(e.approvedByName):'—'}</td>
+  <td><span class="bd ${e.voided?'no':e.status==='approved'?'ok':''}">${e.voided?'Void':e.status==='approved'?'Approved':'Pending'}</span></td>
+  <td>${!e.voided&&e.status!=='approved'&&canApprove()?`<button class="ab g" onclick="approveExp('${e.id}')">✔ Approve</button>`:''}${!e.voided&&canApprove()?`<button class="ab r" onclick="voidRec('expenses','${e.id}',reloadExps)">Void</button>`:''}</td></tr>`).join('')
+  :`<tr class="empty"><td colspan="9">No expenses for ${year}</td></tr>`;
+  const tot={};let all=0;list.filter(e=>live(e)&&e.status==='approved').forEach(e=>{tot[e.category]=(tot[e.category]||0)+Number(e.amount||0);all+=Number(e.amount||0);});
+  $('expBox').innerHTML=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([c,a])=>`<div class="row"><span>${esc(c)}</span><span>${money(a)}</span></div>`).join('')+`<div class="row tot"><span>Approved total (${year})</span><span>${money(all)}</span></div>`;
+}
+async function reloadExps(){await loadExps();renderExps();renderBud();stats();}
+function addExpense(){
+  openForm('➕ Add Expense',[
+    {id:'category',l:'Category',o:CATS},{id:'description',l:'Description'},{id:'supplier',l:'Supplier / Payee'},
+    {id:'invoiceNo',l:'Invoice / Delivery Note No.'},{id:'amount',l:'Amount (KES)',t:'number'},{id:'date',l:'Date',t:'date',v:today()},
+    {id:'paidVia',l:'Paid Via',o:['Cash','Bank','M-Pesa']},{id:'fundingSource',l:'Funding Source',o:['Capitation','Fees','Other']}],async v=>{
+    const amount=Number(v.amount);if(!v.description)throw new Error('Description required');if(!amount||amount<=0)throw new Error('Enter a valid amount');
+    const ref=db.collection('expenses').doc();
+    await db.runTransaction(async tx=>{const no=await nextNo(tx,'PV');
+      tx.set(ref,{schoolId:SID,voucherNo:no,category:v.category,description:v.description,supplier:v.supplier||null,invoiceNo:v.invoiceNo||null,amount,date:v.date,paidVia:v.paidVia,fundingSource:v.fundingSource,status:'pending',...stamp()});});
+    toast('Expense saved — awaiting approval');await reloadExps();
+  },'New expenses are <b>pending</b> until a different user (principal/admin) approves them.');
+}
+async function approveExp(id){
+  const e=exps.find(x=>x.id===id);if(!e)return;
+  if(e.createdBy===U.uid){toast('A different user must approve this expense','err');return;}
+  try{await db.collection('expenses').doc(id).update({status:'approved',approvedBy:U.uid,approvedByName:ME,approvedAt:FV.serverTimestamp()});toast('Expense approved');await reloadExps();}
+  catch(er){toast('Approve failed: '+er.message,'err');}
 }
 
-function feeGoFirstPage(){ loadFeePage('first'); }
-function feeGoNextPage(){ loadFeePage('next'); }
-function feeGoPrevPage(){ loadFeePage('prev'); }
-
-function applyFeeFilters(){
-  // Any change to grade/status/search/page-size restarts pagination from page 1.
-  feeGoFirstPage();
+// ── ACCOUNTS & LEDGER (atomic balance + append-only ledger with Txn numbers)
+async function loadAccts(){try{const s=await db.collection('financeAccounts').where('schoolId','==',SID).get();accts=[];s.forEach(d=>accts.push({id:d.id,...d.data()}));}catch(e){toast('Failed to load accounts: '+e.message,'err');}}
+async function loadLedger(){try{const s=await db.collection('financeTransactions').where('schoolId','==',SID).get();ledger=[];s.forEach(d=>ledger.push({id:d.id,...d.data()}));ledger.sort((a,b)=>(b.txnNo||'').localeCompare(a.txnNo||''));}catch(e){toast('Failed to load ledger: '+e.message,'err');}}
+function renderAccts(){
+  $('accGrid').innerHTML=accts.length?accts.map(a=>`<div class="card"><span>${esc(a.name)}</span><b>${money(a.balance)}</b><small style="color:var(--t3)">${esc(a.bank||'')}</small></div>`).join(''):'<div class="card">No accounts yet.</div>';
+  const l=ledger.length?ledger.map(r=>{const a=accts.find(x=>x.id===r.accountId);return `<tr><td>${esc(r.txnNo||'—')}</td><td>${esc(r.date)}</td><td>${esc(a?a.name:'—')}</td><td><span class="bd ${r.type==='credit'?'ok':'no'}">${r.type}</span></td><td>${esc(r.description||'—')}</td><td style="font-weight:700">${r.type==='credit'?'+':'-'}${money(r.amount)}</td><td style="font-size:11px">${esc(r.createdByName||'—')}</td></tr>`;}).join(''):'<tr class="empty"><td colspan="7">No transactions yet</td></tr>';
+  $('ledTb').innerHTML=l;
 }
-
-async function loadStudents(){
-  // Kept for compatibility with other code paths (e.g. status filter needs full grade list),
-  // but no longer bulk-loads all 7,000 students — only populates the grade dropdown once.
-  try{
-    const gsel=el('feeFilterGrade');
-    if(!gsel.dataset.populated){
-      gsel.innerHTML='<option value="">All Grades</option>'+GRADES.map(g=>`<option>${g}</option>`).join('');
-      gsel.dataset.populated='1';
-    }
-  }catch(e){toast('Failed to prep grade filter: '+e.message,'err');}
-}
-async function loadFeeStructure(){
-  try{
-    const {term,year}=currentTermYear();
-    const doc=await db.collection('feeStructure').doc(`${_schoolId}_${term}_${year}`).get();
-    feeStructure=doc.exists?(doc.data().amounts||{}):{};
-  }catch(e){feeStructure={};}
-  el('feeStructTermLabel').textContent=el('finTerm').value+' '+el('finYear').value;
-  el('feeStructureBody').innerHTML=GRADES.map(g=>`
-    <tr><td class="t-meta">${g}</td><td><input class="fin-grid-input" data-grade="${g}" type="number" value="${feeStructure[g]||0}"></td></tr>
-  `).join('');
-}
-function quickFillFeeStructure(amt){
-  document.querySelectorAll('#feeStructureBody .fin-grid-input').forEach(inp=>inp.value=amt);
-}
-async function saveFeeStructure(){
-  const {term,year}=currentTermYear();
-  const amounts={};
-  document.querySelectorAll('#feeStructureBody .fin-grid-input').forEach(inp=>{amounts[inp.dataset.grade]=Number(inp.value)||0;});
-  try{
-    await db.collection('feeStructure').doc(`${_schoolId}_${term}_${year}`).set({schoolId:_schoolId,term,year,amounts,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    feeStructure=amounts;
-    toast('✅ Fee structure saved for '+term+' '+year);
-    renderFeesTable();updateTopStats();
-  }catch(e){toast('Save failed: '+e.message,'err');}
-}
-async function loadFeePayments(){
-  // Only loads payments for the students currently on-screen (current page),
-  // instead of every payment record for the whole school.
-  // Uses the shared `payments` collection, scoped to type:'schoolFee' so
-  // these records never collide with platform-subscription payment docs.
-  try{
-    const {term,year}=currentTermYear();
-    const ids=feeCurrentPageStudents.map(s=>s.id);
-    if(!ids.length){ feePayments=[]; return; }
-    // Firestore 'in' queries support up to 30 values — chunk if page size > 30.
-    const chunks=[];
-    for(let i=0;i<ids.length;i+=30) chunks.push(ids.slice(i,i+30));
-    const results=await Promise.all(chunks.map(chunk=>
-      db.collection('payments').where('schoolId','==',_schoolId).where('type','==','schoolFee').where('term','==',term).where('year','==',String(year)).where('studentId','in',chunk).get()
-    ));
-    feePayments=[];
-    results.forEach(snap=>snap.forEach(d=>feePayments.push({id:d.id,...d.data()})));
-  }catch(e){feePayments=[];}
-}
-function studentFeeInfo(s){
-  const amount=feeStructure[s.grade]||0;
-  const paid=feePayments.filter(p=>p.studentId===s.id).reduce((sum,p)=>sum+(Number(p.amount)||0),0);
-  const balance=Math.max(amount-paid,0);
-  const status=amount===0?'unpaid':paid>=amount?'paid':paid>0?'partial':'unpaid';
-  return {amount,paid,balance,status};
-}
-function renderFeesTable(){
-  const fs=el('feeFilterStatus').value;
-  // Grade + name-prefix filtering already happened server-side in loadFeePage().
-  // Status filtering still happens client-side since it's a derived value (not stored in Firestore).
-  const rows=feeCurrentPageStudents.map(s=>({s,info:studentFeeInfo(s)})).filter(({info})=>!fs||info.status===fs);
-  if(!rows.length){el('feesTbody').innerHTML=`<tr class="empty-row"><td colspan="8">No students found on this page</td></tr>`;return;}
-  el('feesTbody').innerHTML=rows.map(({s,info},i)=>{
-    const pct=info.amount?Math.min(Math.round((info.paid/info.amount)*100),100):0;
-    const color=info.status==='paid'?'var(--green)':info.status==='partial'?'var(--amber)':'var(--red)';
-    return `<tr>
-      <td style="color:var(--text3);font-size:11px;font-weight:700">${feePageIndex*(Number(el('feePageSize').value)||50)+i+1}</td>
-      <td><div class="t-name">${s.name||s.fullName||'—'}</div></td>
-      <td class="t-meta">${s.grade||'—'}${s.stream?(' · '+s.stream):''}</td>
-      <td class="t-meta">${money(info.amount)}</td>
-      <td class="t-meta">${money(info.paid)}</td>
-      <td>
-        <div class="fin-bal-wrap">
-          <div class="fin-bal-track"><div class="fin-bal-fill" style="width:${pct}%;background:${color}"></div></div>
-          <div class="fin-bal-pct">${pct}%</div>
-        </div>
-        <div style="font-size:11px;color:var(--text3);margin-top:2px">${money(info.balance)} due</div>
-      </td>
-      <td class="tc"><span class="sbadge ${info.status}">${info.status.charAt(0).toUpperCase()+info.status.slice(1)}</span></td>
-      <td><div class="act-wrap">
-        <button class="act-btn act-approve" onclick="openRecordPayment('${s.id}')">💵 Record</button>
-        <button class="act-btn act-edit" onclick="printReceipt('${s.id}')">🖨️ Receipt</button>
-      </div></td>
-    </tr>`;
-  }).join('');
-}
-function openRecordPayment(studentId){
-  const s=feeCurrentPageStudents.find(x=>x.id===studentId);if(!s)return;
-  el('paymentOverlayModal').dataset.studentId=studentId;
-  el('payStudentName').textContent=s.name||s.fullName||'—';
-  const info=studentFeeInfo(s);
-  el('payStudentMeta').textContent=`${s.grade||'—'} ${s.stream||''} · Balance: ${money(info.balance)}`;
-  el('payAmount').value=info.balance||'';
-  el('payDate').value=todayStr();
-  el('payNote').value='';
-  el('paymentOverlayModal').classList.add('open');
-}
-async function savePayment(){
-  const studentId=el('paymentOverlayModal').dataset.studentId;
-  const s=feeCurrentPageStudents.find(x=>x.id===studentId);if(!s)return;
-  const amount=Number(el('payAmount').value);
-  if(!amount||amount<=0){toast('Enter a valid amount','err');return;}
-  const {term,year}=currentTermYear();
-  const btn=el('savePaymentBtn');btn.disabled=true;btn.textContent='Saving…';
-  try{
-    await db.collection('payments').add({
-      schoolId:_schoolId,type:'schoolFee',studentId,studentName:s.name||s.fullName||'',grade:s.grade||'',stream:s.stream||'',
-      amount,method:el('payMethod').value,note:el('payNote').value.trim()||null,term,year:String(year),
-      date:el('payDate').value,createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    toast(`✅ Payment of ${money(amount)} recorded for ${s.name||s.fullName}`);
-    closeModal('paymentOverlayModal');
-    await loadFeePayments();renderFeesTable();updateTopStats();
-  }catch(e){toast('Save failed: '+e.message,'err');}
-  btn.disabled=false;btn.textContent='💾 Save Payment';
-}
-function printReceipt(studentId){
-  const s=feeCurrentPageStudents.find(x=>x.id===studentId);if(!s)return;
-  const info=studentFeeInfo(s);
-  const {term,year}=currentTermYear();
-  const payments=feePayments.filter(p=>p.studentId===studentId);
-  const rows=payments.map(p=>`<tr><td>${p.date||'—'}</td><td>${p.method||'—'}</td><td>${money(p.amount)}</td></tr>`).join('')
-    || `<tr><td colspan="3" style="text-align:center;color:#94a3b8">No payments recorded yet</td></tr>`;
-  el('finPrintArea').innerHTML=`
-    <div class="receipt-box">
-      <div class="receipt-head">
-        <div class="receipt-school">${_schoolName||'School'}</div>
-        <div class="receipt-sub">Fee Payment Receipt</div>
-        <div class="receipt-label">${term} ${year}</div>
-      </div>
-      <div class="receipt-meta">
-        <div><span class="rl">Student:</span> <span class="rv">${s.name||s.fullName||'—'}</span></div>
-        <div><span class="rl">Class:</span> <span class="rv">${s.grade||'—'} ${s.stream||''}</span></div>
-        <div><span class="rl">Fee Amount:</span> <span class="rv">${money(info.amount)}</span></div>
-        <div><span class="rl">Date Printed:</span> <span class="rv">${new Date().toLocaleDateString()}</span></div>
-      </div>
-      <table class="receipt-tbl">
-        <thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead>
-        <tbody>${rows}
-          <tr class="tot"><td colspan="2">Total Paid</td><td>${money(info.paid)}</td></tr>
-          <tr class="bal"><td colspan="2">Balance Due</td><td>${money(info.balance)}</td></tr>
-        </tbody>
-      </table>
-      <div class="receipt-foot">
-        ${info.balance<=0?'<div class="receipt-stamp">FULLY PAID</div>':'Thank you for your payment. Please clear the balance promptly.'}
-      </div>
-    </div>`;
-  el('printOverlay').classList.add('open');
-}
-
-// ══════════════════════════ EXPENSES ══════════════════════════
-async function loadExpenses(){
-  try{
-    const {term,year}=currentTermYear();
-    const snap=await db.collection('expenses').where('schoolId','==',_schoolId).get();
-    allExpenses=[];snap.forEach(d=>allExpenses.push({id:d.id,...d.data()}));
-    allExpenses.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  }catch(e){toast('Failed to load expenses: '+e.message,'err');}
-}
-function renderExpensesTable(){
-  const q=(el('expSearchInp').value||'').trim().toLowerCase();
-  const fc=el('expFilterCategory').value;
-  const {year}=currentTermYear();
-  const list=allExpenses.filter(e=>{
-    const mq=!q||(e.description||'').toLowerCase().includes(q);
-    const inYear=!e.date||e.date.startsWith(String(year));
-    return mq&&(!fc||e.category===fc)&&inYear;
+async function postLedger(accountId,type,amount,desc,date){
+  const aref=db.collection('financeAccounts').doc(accountId),lref=db.collection('financeTransactions').doc();
+  await db.runTransaction(async tx=>{
+    const a=await tx.get(aref);if(!a.exists)throw new Error('Account not found');
+    const no=await nextNo(tx,'TXN');
+    const bal=(Number(a.data().balance)||0)+(type==='credit'?amount:-amount);
+    if(bal<0)throw new Error('Insufficient balance in this account');
+    tx.set(lref,{schoolId:SID,accountId,type,amount,description:desc||null,date,txnNo:no,createdBy:U.uid,createdByName:ME,createdAt:FV.serverTimestamp()});
+    tx.update(aref,{balance:bal});
   });
-  if(!list.length){el('expensesTbody').innerHTML=`<tr class="empty-row"><td colspan="8">No expenses recorded for ${year}</td></tr>`;renderExpenseBreakdown([]);return;}
-  el('expensesTbody').innerHTML=list.map((e,i)=>`
-    <tr>
-      <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
-      <td class="t-meta">${e.date||'—'}</td>
-      <td class="t-meta">${e.category||'—'}</td>
-      <td class="t-name" style="font-weight:600">${e.description||'—'}</td>
-      <td class="t-meta">${money(e.amount)}</td>
-      <td class="t-meta">${e.paidVia||'—'}</td>
-      <td class="tc"><span class="sbadge ${e.status==='approved'?'approved':'pending'}">${e.status==='approved'?'Approved':'Pending'}</span></td>
-      <td><div class="act-wrap"><button class="act-btn act-delete" onclick="deleteExpense('${e.id}')" title="Delete">🗑️</button></div></td>
-    </tr>`).join('');
-  renderExpenseBreakdown(list);
 }
-function renderExpenseBreakdown(list){
-  const totals={};
-  list.forEach(e=>{totals[e.category||'Other']=(totals[e.category||'Other']||0)+(Number(e.amount)||0);});
-  const total=Object.values(totals).reduce((a,b)=>a+b,0);
-  const rows=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([cat,amt])=>`<div class="fin-breakdown-row"><span>${cat}</span><span>${money(amt)}</span></div>`).join('')
-    || '<div class="fin-breakdown-row"><span>No expenses yet</span><span>—</span></div>';
-  el('expenseBreakdown').innerHTML=rows+`<div class="fin-breakdown-row total"><span>Total (this year)</span><span>${money(total)}</span></div>`;
+function addAccount(){
+  openForm('➕ Add Account',[{id:'name',l:'Account Name'},{id:'bank',l:'Bank / Provider (optional)'},{id:'open',l:'Opening Balance (KES)',t:'number',v:0}],async v=>{
+    if(!v.name)throw new Error('Account name required');
+    const open=Number(v.open)||0;
+    const r=await db.collection('financeAccounts').add({schoolId:SID,name:v.name,bank:v.bank||null,balance:0,createdBy:U.uid,createdByName:ME,createdAt:FV.serverTimestamp()});
+    if(open>0)await postLedger(r.id,'credit',open,'Opening balance',today()); // opening balance is a ledger entry, so the ledger explains the balance
+    toast('Account added');await Promise.all([loadAccts(),loadLedger()]);renderAccts();stats();});
 }
-function openAddExpense(){
-  el('expDesc').value='';el('expAmount').value='';el('expDate').value=todayStr();
-  el('expCategory').value='Salaries';el('expPaidVia').value='Cash';el('expStatus').value='approved';
-  el('addExpenseOverlay').classList.add('open');
-}
-async function saveExpense(){
-  const description=el('expDesc').value.trim(),amount=Number(el('expAmount').value);
-  if(!description){toast('Description required','err');return;}
-  if(!amount||amount<=0){toast('Enter a valid amount','err');return;}
-  const btn=el('saveExpenseBtn');btn.disabled=true;btn.textContent='Saving…';
-  try{
-    await db.collection('expenses').add({
-      schoolId:_schoolId,category:el('expCategory').value,description,amount,
-      date:el('expDate').value,paidVia:el('expPaidVia').value,status:el('expStatus').value,
-      createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    toast('✅ Expense added');closeModal('addExpenseOverlay');
-    await loadExpenses();renderExpensesTable();renderBudgetTable();updateTopStats();
-  }catch(e){toast('Save failed: '+e.message,'err');}
-  btn.disabled=false;btn.textContent='➕ Add Expense';
-}
-async function deleteExpense(id){
-  if(!confirm('Delete this expense record?'))return;
-  try{await db.collection('expenses').doc(id).delete();toast('Expense deleted');await loadExpenses();renderExpensesTable();renderBudgetTable();updateTopStats();}
-  catch(e){toast('Delete failed: '+e.message,'err');}
+function addLedger(){
+  if(!accts.length){toast('Add an account first','err');return;}
+  openForm('➕ Record Transaction',[{id:'accountId',l:'Account',o:accts.map(a=>({v:a.id,l:a.name}))},{id:'type',l:'Type',o:[{v:'credit',l:'Credit (Money In)'},{v:'debit',l:'Debit (Money Out)'}]},
+    {id:'amount',l:'Amount (KES)',t:'number'},{id:'desc',l:'Description'},{id:'date',l:'Date',t:'date',v:today()}],async v=>{
+    const amount=Number(v.amount);if(!amount||amount<=0)throw new Error('Enter a valid amount');if(!v.desc)throw new Error('Description required');
+    await postLedger(v.accountId,v.type,amount,v.desc,v.date);
+    toast('Transaction recorded');await Promise.all([loadAccts(),loadLedger()]);renderAccts();stats();
+  },'Transactions are permanent. To correct a mistake, post an offsetting entry.');
 }
 
-// ══════════════════════════ ACCOUNTS & LEDGER ══════════════════════════
-async function loadAccounts(){
-  try{
-    const snap=await db.collection('financeAccounts').where('schoolId','==',_schoolId).get();
-    allAccounts=[];snap.forEach(d=>allAccounts.push({id:d.id,...d.data()}));
-  }catch(e){toast('Failed to load accounts: '+e.message,'err');}
+// ── PAYROLL (paid entries are locked; status no longer resets on edit)
+async function loadTeachers(){try{const s=await db.collection('users').where('schoolId','==',SID).get();teachers=[];s.forEach(d=>{const x=d.data();if(x.role==='teacher')teachers.push({uid:d.id,...x});});}catch(e){toast('Failed to load teachers: '+e.message,'err');}}
+async function loadPayroll(){
+  const m=$('pMonth').value,{year}=ty();
+  try{const s=await db.collection('payrollEntries').where('schoolId','==',SID).where('month','==',m).where('year','==',String(year)).get();prs=[];s.forEach(d=>prs.push({id:d.id,...d.data()}));}catch(_){prs=[];}
+  renderPayroll();
 }
-function renderAccounts(){
-  if(!allAccounts.length){el('accountsGrid').innerHTML=`<div class="panel"><div class="panel-body" style="text-align:center;color:var(--text3)">No accounts yet — add your first one.</div></div>`;return;}
-  el('accountsGrid').innerHTML=allAccounts.map(a=>`
-    <div class="fin-account-card">
-      <div class="fac-name">${a.name||'—'}</div>
-      <div class="fac-bal">${money(a.balance)}</div>
-      ${a.bank?`<div class="fac-bank">${a.bank}</div>`:''}
-    </div>`).join('');
-  const sel=el('ledAccount');
-  sel.innerHTML=allAccounts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')||'<option value="">No accounts — add one first</option>';
-}
-function openAddAccount(){
-  el('accName').value='';el('accBank').value='';el('accBalance').value='';
-  el('addAccountOverlay').classList.add('open');
-}
-async function saveAccount(){
-  const name=el('accName').value.trim();
-  if(!name){toast('Account name required','err');return;}
-  try{
-    await db.collection('financeAccounts').add({schoolId:_schoolId,name,bank:el('accBank').value.trim()||null,balance:Number(el('accBalance').value)||0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    toast('✅ Account added');closeModal('addAccountOverlay');
-    await loadAccounts();renderAccounts();updateTopStats();
-  }catch(e){toast('Save failed: '+e.message,'err');}
-}
-async function loadLedger(){
-  try{
-    const snap=await db.collection('financeTransactions').where('schoolId','==',_schoolId).get();
-    allLedger=[];snap.forEach(d=>allLedger.push({id:d.id,...d.data()}));
-    allLedger.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  }catch(e){toast('Failed to load ledger: '+e.message,'err');}
-}
-function renderLedgerTable(){
-  // financeTransactions is append-only in the security rules (no update/delete),
-  // so there is intentionally no delete action here — ledger history must
-  // stay immutable once an entry is saved. To correct a mistake, add an
-  // offsetting entry instead (e.g. a debit to cancel out a wrong credit).
-  if(!allLedger.length){el('ledgerTbody').innerHTML=`<tr class="empty-row"><td colspan="6">No transactions recorded yet</td></tr>`;return;}
-  el('ledgerTbody').innerHTML=allLedger.map((l,i)=>{
-    const acc=allAccounts.find(a=>a.id===l.accountId);
-    return `<tr>
-      <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
-      <td class="t-meta">${l.date||'—'}</td>
-      <td class="t-meta">${acc?acc.name:'—'}</td>
-      <td class="tc"><span class="sbadge ${l.type==='credit'?'paid':'unpaid'}">${l.type==='credit'?'Credit':'Debit'}</span></td>
-      <td class="t-meta">${l.description||'—'}</td>
-      <td class="t-meta" style="font-weight:700;color:${l.type==='credit'?'var(--green-tx)':'var(--red-tx)'}">${l.type==='credit'?'+':'-'}${money(l.amount)}</td>
-    </tr>`;
-  }).join('');
-}
-function openAddLedger(){
-  if(!allAccounts.length){toast('Add an account first','err');return;}
-  el('ledAmount').value='';el('ledDesc').value='';el('ledDate').value=todayStr();el('ledType').value='credit';
-  el('addLedgerOverlay').classList.add('open');
-}
-async function saveLedgerEntry(){
-  const accountId=el('ledAccount').value,type=el('ledType').value,amount=Number(el('ledAmount').value);
-  if(!accountId){toast('Select an account','err');return;}
-  if(!amount||amount<=0){toast('Enter a valid amount','err');return;}
-  try{
-    await db.collection('financeTransactions').add({schoolId:_schoolId,accountId,type,amount,description:el('ledDesc').value.trim()||null,date:el('ledDate').value,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    const acc=allAccounts.find(a=>a.id===accountId);
-    if(acc){
-      const newBal=(Number(acc.balance)||0)+(type==='credit'?amount:-amount);
-      await db.collection('financeAccounts').doc(accountId).update({balance:newBal});
-    }
-    toast('✅ Transaction recorded');closeModal('addLedgerOverlay');
-    await Promise.all([loadAccounts(),loadLedger()]);renderAccounts();renderLedgerTable();updateTopStats();
-  }catch(e){toast('Save failed: '+e.message,'err');}
-}
-
-// ══════════════════════════ PAYROLL ══════════════════════════
-async function loadTeachersList(){
-  try{
-    const snap=await db.collection('users').where('schoolId','==',_schoolId).get();
-    allTeachersList=[];snap.forEach(d=>{const data=d.data();if(data.role==='teacher'||!data.role)allTeachersList.push({uid:d.id,...data});});
-  }catch(e){toast('Failed to load teachers: '+e.message,'err');}
-}
-async function loadPayrollForMonth(){
-  const month=el('payrollMonth').value,{year}=currentTermYear();
-  try{
-    const snap=await db.collection('payrollEntries').where('schoolId','==',_schoolId).where('month','==',month).where('year','==',String(year)).get();
-    payrollEntries=[];snap.forEach(d=>payrollEntries.push({id:d.id,...d.data()}));
-  }catch(e){payrollEntries=[];}
-  renderPayrollTable();
-}
-function payrollEntryFor(teacher){
-  return payrollEntries.find(p=>p.teacherId===teacher.uid);
-}
-function renderPayrollTable(){
-  if(!allTeachersList.length){el('payrollTbody').innerHTML=`<tr class="empty-row"><td colspan="8">No teachers found</td></tr>`;el('statPayrollTotal').textContent=money(0);return;}
+const prOf=t=>prs.find(p=>p.teacherId===t.uid);
+function renderPayroll(){
   let total=0;
-  el('payrollTbody').innerHTML=allTeachersList.map((t,i)=>{
-    const entry=payrollEntryFor(t);
-    const basic=entry?entry.basic:(t.basicSalary||0);
-    const allow=entry?entry.allowances:0;
-    const deduct=entry?entry.deductions:0;
-    const net=basic+allow-deduct;
-    total+=net;
-    const status=entry?entry.status||'pending':'pending';
-    return `<tr>
-      <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
-      <td><div class="t-name">${t.fullName||'—'}</div></td>
-      <td class="t-meta">${money(basic)}</td>
-      <td class="t-meta">${money(allow)}</td>
-      <td class="t-meta">${money(deduct)}</td>
-      <td class="t-meta" style="font-weight:800;color:var(--accent)">${money(net)}</td>
-      <td class="tc"><span class="sbadge ${status==='paid'?'paid':'pending'}">${status==='paid'?'Paid':'Pending'}</span></td>
-      <td><div class="act-wrap">
-        <button class="act-btn act-edit" onclick="openPayrollEdit('${t.uid}')">✏️ Edit</button>
-        <button class="act-btn act-approve" onclick="markPayrollPaid('${t.uid}')">✅ Mark Paid</button>
-        <button class="act-btn act-edit" onclick="printPayslip('${t.uid}')">🖨️ Payslip</button>
-      </div></td>
-    </tr>`;
-  }).join('');
-  el('statPayrollTotal').textContent=money(total);
+  $('payTb').innerHTML=teachers.length?teachers.map((t,i)=>{const e=prOf(t),b=e?e.basic:(t.basicSalary||0),a=e?e.allowances:0,d=e?e.deductions:0,n=b+a-d,paid=e&&e.status==='paid';total+=n;
+    return `<tr><td>${i+1}</td><td><b>${esc(t.fullName||'—')}</b></td><td>${money(b)}</td><td>${money(a)}</td><td>${money(d)}</td><td><b>${money(n)}</b></td><td><span class="bd ${paid?'ok':''}">${paid?'Paid':'Pending'}</span></td>
+    <td>${paid?'':`<button class="ab" onclick="editPayroll('${t.uid}')">✏️ Edit</button>`}${!paid&&canApprove()?`<button class="ab g" onclick="markPaid('${t.uid}')">✔ Mark Paid</button>`:''}<button class="ab" onclick="payslip('${t.uid}')">🖨️ Payslip</button></td></tr>`;}).join('')
+    :'<tr class="empty"><td colspan="8">No teachers found</td></tr>';
+  $('pTotal').textContent=money(total);
 }
-function openPayrollEdit(teacherUid){
-  const t=allTeachersList.find(x=>x.uid===teacherUid);if(!t)return;
-  const entry=payrollEntryFor(t);
-  el('payrollEditOverlay').dataset.teacherUid=teacherUid;
-  el('prTeacherName').textContent=t.fullName||'—';
-  el('prBasic').value=entry?entry.basic:(t.basicSalary||0);
-  el('prAllow').value=entry?entry.allowances:0;
-  el('prDeduct').value=entry?entry.deductions:0;
-  updatePrNetPreview();
-  el('payrollEditOverlay').classList.add('open');
+function editPayroll(uid){
+  const t=teachers.find(x=>x.uid===uid),e=prOf(t);if(!t)return;
+  openForm('✏️ Payroll — '+(t.fullName||''),[{id:'basic',l:'Basic Salary',t:'number',v:e?e.basic:(t.basicSalary||0)},{id:'allow',l:'Allowances',t:'number',v:e?e.allowances:0},{id:'deduct',l:'Deductions',t:'number',v:e?e.deductions:0}],async v=>{
+    const m=$('pMonth').value,{year}=ty();
+    const data={schoolId:SID,teacherId:uid,teacherName:t.fullName||'',month:m,year:String(year),basic:Number(v.basic)||0,allowances:Number(v.allow)||0,deductions:Number(v.deduct)||0,updatedBy:U.uid,updatedByName:ME,updatedAt:FV.serverTimestamp()};
+    if(!e)data.status='pending'; // never overwrite an existing status
+    await db.collection('payrollEntries').doc(`${SID}_${uid}_${m}_${year}`).set(data,{merge:true});
+    toast('Payroll saved');await loadPayroll();});
 }
-['prBasic','prAllow','prDeduct'].forEach(id=>document.addEventListener('input',e=>{if(e.target.id===id)updatePrNetPreview();}));
-function updatePrNetPreview(){
-  const net=(Number(el('prBasic').value)||0)+(Number(el('prAllow').value)||0)-(Number(el('prDeduct').value)||0);
-  el('prNetPreview').textContent=money(net);
+async function markPaid(uid){
+  const t=teachers.find(x=>x.uid===uid);if(!t)return;const e=prOf(t);
+  if(!e){toast('Save the payroll entry first','err');return;}
+  if(!confirm('Mark as paid? This locks the entry.'))return;
+  try{await db.collection('payrollEntries').doc(e.id).update({status:'paid',paidBy:U.uid,paidByName:ME,paidAt:FV.serverTimestamp()});toast('Marked as paid');await loadPayroll();}
+  catch(er){toast('Update failed: '+er.message,'err');}
 }
-async function savePayrollEntry(){
-  const teacherUid=el('payrollEditOverlay').dataset.teacherUid;
-  const t=allTeachersList.find(x=>x.uid===teacherUid);if(!t)return;
-  const basic=Number(el('prBasic').value)||0,allowances=Number(el('prAllow').value)||0,deductions=Number(el('prDeduct').value)||0;
-  const month=el('payrollMonth').value,{year}=currentTermYear();
-  const docId=`${_schoolId}_${teacherUid}_${month}_${year}`;
-  try{
-    await db.collection('payrollEntries').doc(docId).set({
-      schoolId:_schoolId,teacherId:teacherUid,teacherName:t.fullName||'',month,year:String(year),
-      basic,allowances,deductions,status:'pending',updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    },{merge:true});
-    await db.collection('users').doc(teacherUid).update({basicSalary:basic}).catch(()=>{});
-    toast('✅ Payroll entry saved');closeModal('payrollEditOverlay');
-    await loadPayrollForMonth();
-  }catch(e){toast('Save failed: '+e.message,'err');}
-}
-async function markPayrollPaid(teacherUid){
-  const t=allTeachersList.find(x=>x.uid===teacherUid);if(!t)return;
-  const month=el('payrollMonth').value,{year}=currentTermYear();
-  const docId=`${_schoolId}_${teacherUid}_${month}_${year}`;
-  const entry=payrollEntryFor(t)||{basic:t.basicSalary||0,allowances:0,deductions:0};
-  try{
-    await db.collection('payrollEntries').doc(docId).set({
-      schoolId:_schoolId,teacherId:teacherUid,teacherName:t.fullName||'',month,year:String(year),
-      basic:entry.basic,allowances:entry.allowances,deductions:entry.deductions,status:'paid',
-      paidAt:firebase.firestore.FieldValue.serverTimestamp()
-    },{merge:true});
-    toast(`✅ ${t.fullName} marked as paid`);
-    await loadPayrollForMonth();
-  }catch(e){toast('Update failed: '+e.message,'err');}
-}
-function printPayslip(teacherUid){
-  const t=allTeachersList.find(x=>x.uid===teacherUid);if(!t)return;
-  const entry=payrollEntryFor(t)||{basic:t.basicSalary||0,allowances:0,deductions:0,status:'pending'};
-  const net=entry.basic+entry.allowances-entry.deductions;
-  const month=el('payrollMonth').value,{year}=currentTermYear();
-  el('finPrintArea').innerHTML=`
-    <div class="receipt-box">
-      <div class="receipt-head">
-        <div class="receipt-school">${_schoolName||'School'}</div>
-        <div class="receipt-sub">Employee Payslip</div>
-        <div class="receipt-label">${month} ${year}</div>
-      </div>
-      <div class="receipt-meta">
-        <div><span class="rl">Employee:</span> <span class="rv">${t.fullName||'—'}</span></div>
-        <div><span class="rl">TSC No:</span> <span class="rv">${t.tscNumber||'—'}</span></div>
-      </div>
-      <table class="receipt-tbl">
-        <thead><tr><th>Item</th><th>Amount</th></tr></thead>
-        <tbody>
-          <tr><td>Basic Salary</td><td>${money(entry.basic)}</td></tr>
-          <tr><td>Allowances</td><td>${money(entry.allowances)}</td></tr>
-          <tr><td>Deductions</td><td>-${money(entry.deductions)}</td></tr>
-          <tr class="tot"><td>Net Pay</td><td>${money(net)}</td></tr>
-        </tbody>
-      </table>
-      <div class="receipt-foot">
-        ${entry.status==='paid'?'<div class="receipt-stamp">PAID</div>':'Payment pending'}
-      </div>
-    </div>`;
-  el('printOverlay').classList.add('open');
+function payslip(uid){
+  const t=teachers.find(x=>x.uid===uid);if(!t)return;const e=prOf(t)||{basic:t.basicSalary||0,allowances:0,deductions:0,status:'pending'};
+  $('pa').innerHTML=`<div class="rc"><h2>${esc(SNAME||'School')}</h2><p>Payslip · ${esc($('pMonth').value)} ${esc(ty().year)}</p><div><b>${esc(t.fullName||'')}</b> · TSC No: ${esc(t.tscNumber||'—')}</div>
+  <table><tbody><tr><td>Basic</td><td>${money(e.basic)}</td></tr><tr><td>Allowances</td><td>${money(e.allowances)}</td></tr><tr><td>Deductions</td><td>-${money(e.deductions)}</td></tr><tr><td><b>Net Pay</b></td><td><b>${money(e.basic+e.allowances-e.deductions)}</b></td></tr></tbody></table><p>${e.status==='paid'?'PAID':'Payment pending'}</p></div>`;
+  $('pm').classList.add('on');
 }
 
-// ══════════════════════════ CAPITATION ══════════════════════════
-const CAPITATION_ALLOCATION=[
-  {label:'Tuition',pct:50},{label:'Operations &amp; Maintenance',pct:30},{label:'Infrastructure &amp; Equipment',pct:20}
-];
-async function loadCapitation(){
-  try{
-    const snap=await db.collection('capitationGrants').where('schoolId','==',_schoolId).get();
-    allCapitation=[];snap.forEach(d=>allCapitation.push({id:d.id,...d.data()}));
-    allCapitation.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  }catch(e){toast('Failed to load capitation: '+e.message,'err');}
+// ── CAPITATION
+async function loadCaps(){try{const s=await db.collection('capitationGrants').where('schoolId','==',SID).get();caps=[];s.forEach(d=>caps.push({id:d.id,...d.data()}));caps.sort((a,b)=>(b.date||'').localeCompare(a.date||''));}catch(e){toast('Failed to load capitation: '+e.message,'err');}}
+function capTermTotal(){const {term,year}=ty();return caps.filter(c=>!c.voided&&c.term===term&&String(c.year)===String(year)).reduce((s,c)=>s+(Number(c.amount)||0),0);}
+function renderCaps(){
+  $('capTb').innerHTML=caps.length?caps.map(c=>`<tr class="${c.voided?'void':''}"><td>${esc(c.refNo||'—')}</td><td>${esc(c.term)} ${esc(c.year)}</td><td><b>${money(c.amount)}</b></td><td>${esc(c.date)}</td><td>${esc(c.source||'—')}${voidInfo(c)}</td><td style="font-size:11px">${esc(c.createdByName||'—')}</td>
+  <td>${!c.voided&&canApprove()?`<button class="ab r" onclick="voidRec('capitationGrants','${c.id}',reloadCaps)">Void</button>`:''}</td></tr>`).join('')
+  :'<tr class="empty"><td colspan="7">No capitation records yet</td></tr>';
+  const t=capTermTotal();
+  $('capBox').innerHTML=`<b>Suggested allocation — ${esc($('term').value)} ${esc($('year').value)}</b>`+CAP_ALLOC.map(a=>`<div class="row"><span>${a.l} (${a.p}%)</span><span>${money(Math.round(t*a.p/100))}</span></div>`).join('')+`<div class="row tot"><span>Total received</span><span>${money(t)}</span></div>`;
 }
-function renderCapitationTable(){
-  const {term,year}=currentTermYear();
-  if(!allCapitation.length){el('capitationTbody').innerHTML=`<tr class="empty-row"><td colspan="6">No capitation records yet</td></tr>`;renderCapitationAlloc(0);return;}
-  el('capitationTbody').innerHTML=allCapitation.map((c,i)=>`
-    <tr>
-      <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
-      <td class="t-meta">${c.term||'—'} ${c.year||''}</td>
-      <td class="t-meta" style="font-weight:700">${money(c.amount)}</td>
-      <td class="t-meta">${c.date||'—'}</td>
-      <td class="t-meta">${c.source||'—'}</td>
-      <td><div class="act-wrap"><button class="act-btn act-delete" onclick="deleteCapitation('${c.id}')" title="Delete">🗑️</button></div></td>
-    </tr>`).join('');
-  const totalThisTerm=allCapitation.filter(c=>c.term===term&&String(c.year)===String(year)).reduce((s,c)=>s+(Number(c.amount)||0),0);
-  renderCapitationAlloc(totalThisTerm);
-}
-function renderCapitationAlloc(total){
-  const rows=CAPITATION_ALLOCATION.map(a=>`<div class="fin-alloc-row"><span>${a.label} (${a.pct}%)</span><span>${money(Math.round(total*a.pct/100))}</span></div>`).join('');
-  el('capitationAllocBox').innerHTML=`<div style="font-weight:700;margin-bottom:6px;color:var(--green-tx)">Suggested Allocation — ${el('finTerm').value} ${el('finYear').value}</div>${rows}<div class="fin-alloc-total"><span>Total Received</span><span>${money(total)}</span></div>`;
-}
-function openAddCapitation(){
-  el('capAmount').value='';el('capDate').value=todayStr();el('capSource').value='Ministry of Education';
-  el('addCapitationOverlay').classList.add('open');
-}
-async function saveCapitation(){
-  const amount=Number(el('capAmount').value);
-  if(!amount||amount<=0){toast('Enter a valid amount','err');return;}
-  const {term,year}=currentTermYear();
-  try{
-    await db.collection('capitationGrants').add({schoolId:_schoolId,term,year:String(year),amount,date:el('capDate').value,source:el('capSource').value.trim()||null,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    toast('✅ Capitation record saved');closeModal('addCapitationOverlay');
-    await loadCapitation();renderCapitationTable();updateTopStats();
-  }catch(e){toast('Save failed: '+e.message,'err');}
-}
-async function deleteCapitation(id){
-  if(!confirm('Delete this capitation record?'))return;
-  try{await db.collection('capitationGrants').doc(id).delete();toast('Record deleted');await loadCapitation();renderCapitationTable();updateTopStats();}
-  catch(e){toast('Delete failed: '+e.message,'err');}
+async function reloadCaps(){await loadCaps();renderCaps();stats();}
+function addCap(){
+  openForm('➕ Record Capitation',[{id:'amount',l:'Amount Received (KES)',t:'number'},{id:'date',l:'Date Received',t:'date',v:today()},{id:'source',l:'Source',v:'Ministry of Education'}],async v=>{
+    const amount=Number(v.amount);if(!amount||amount<=0)throw new Error('Enter a valid amount');const {term,year}=ty(),ref=db.collection('capitationGrants').doc();
+    await db.runTransaction(async tx=>{const no=await nextNo(tx,'CAP');tx.set(ref,{schoolId:SID,refNo:no,term,year:String(year),amount,date:v.date,source:v.source||null,...stamp()});});
+    toast('Capitation recorded');await reloadCaps();});
 }
 
-// ══════════════════════════ BUDGET ══════════════════════════
-async function loadBudget(){
-  const {year}=currentTermYear();
-  try{
-    const snap=await db.collection('budgetLines').where('schoolId','==',_schoolId).where('year','==',String(year)).get();
-    allBudgetLines=[];snap.forEach(d=>allBudgetLines.push({id:d.id,...d.data()}));
-  }catch(e){toast('Failed to load budget: '+e.message,'err');}
-  el('budgetYearLabel').textContent=year;
+// ── BUDGET
+async function loadBuds(){const {year}=ty();try{const s=await db.collection('budgetLines').where('schoolId','==',SID).where('year','==',String(year)).get();buds=[];s.forEach(d=>buds.push({id:d.id,...d.data()}));}catch(e){toast('Failed to load budget: '+e.message,'err');}$('budYr').textContent=year;}
+function renderBud(){
+  const {year}=ty();
+  $('budTb').innerHTML=buds.length?buds.map((b,i)=>{
+    const act=exps.filter(e=>live(e)&&e.status==='approved'&&e.category===b.category&&(e.date||'').startsWith(String(year))).reduce((s,e)=>s+(Number(e.amount)||0),0);
+    const v=b.amount-act,u=b.amount?act/b.amount:0,st=u>1?['Over Budget','no']:u>=.9?['Near Limit','']:['On Track','ok'];
+    return `<tr class="${b.voided?'void':''}"><td>${i+1}</td><td><b>${esc(b.category)}</b>${voidInfo(b)}</td><td>${money(b.amount)}</td><td>${money(act)}</td><td style="color:${v<0?'var(--r)':'var(--g)'};font-weight:700">${money(v)}</td><td><span class="bd ${st[1]}">${st[0]}</span></td>
+    <td>${!b.voided&&canApprove()?`<button class="ab r" onclick="voidRec('budgetLines','${b.id}',async()=>{await loadBuds();renderBud();})">Void</button>`:''}</td></tr>`;}).join('')
+    :'<tr class="empty"><td colspan="7">No budget lines for this year</td></tr>';
 }
-function renderBudgetTable(){
-  if(!allBudgetLines.length){el('budgetTbody').innerHTML=`<tr class="empty-row"><td colspan="7">No budget lines added for this year</td></tr>`;return;}
-  const {year}=currentTermYear();
-  el('budgetTbody').innerHTML=allBudgetLines.map((b,i)=>{
-    const actual=allExpenses.filter(e=>e.category===b.category&&(e.date||'').startsWith(String(year))).reduce((s,e)=>s+(Number(e.amount)||0),0);
-    const variance=b.amount-actual;
-    const pctUsed=b.amount?actual/b.amount:0;
-    const status=pctUsed>1?'over':pctUsed>=0.9?'warn':'ontrack';
-    const statusLabel=status==='over'?'Over Budget':status==='warn'?'Near Limit':'On Track';
-    return `<tr>
-      <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
-      <td class="t-name">${b.category||'—'}</td>
-      <td class="t-meta">${money(b.amount)}</td>
-      <td class="t-meta">${money(actual)}</td>
-      <td class="t-meta" style="color:${variance<0?'var(--red-tx)':'var(--green-tx)'};font-weight:700">${money(variance)}</td>
-      <td class="tc"><span class="sbadge ${status}">${statusLabel}</span></td>
-      <td><div class="act-wrap"><button class="act-btn act-delete" onclick="deleteBudgetLine('${b.id}')" title="Delete">🗑️</button></div></td>
-    </tr>`;
-  }).join('');
-}
-function openAddBudgetLine(){
-  el('budAmount').value='';el('budCategory').value='Salaries';
-  el('addBudgetOverlay').classList.add('open');
-}
-async function saveBudgetLine(){
-  const category=el('budCategory').value,amount=Number(el('budAmount').value);
-  if(!amount||amount<=0){toast('Enter a valid amount','err');return;}
-  const {year}=currentTermYear();
-  try{
-    await db.collection('budgetLines').add({schoolId:_schoolId,category,amount,year:String(year),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    toast('✅ Budget line added');closeModal('addBudgetOverlay');
-    await loadBudget();renderBudgetTable();
-  }catch(e){toast('Save failed: '+e.message,'err');}
-}
-async function deleteBudgetLine(id){
-  if(!confirm('Delete this budget line?'))return;
-  try{await db.collection('budgetLines').doc(id).delete();toast('Budget line deleted');await loadBudget();renderBudgetTable();}
-  catch(e){toast('Delete failed: '+e.message,'err');}
+function addBud(){
+  if(!canApprove()){toast('Only the principal/admin can set the budget','err');return;}
+  openForm('➕ Budget Line',[{id:'category',l:'Category',o:CATS},{id:'amount',l:'Budgeted Amount for the Year (KES)',t:'number'}],async v=>{
+    const amount=Number(v.amount);if(!amount||amount<=0)throw new Error('Enter a valid amount');
+    await db.collection('budgetLines').add({schoolId:SID,category:v.category,amount,year:String(ty().year),...stamp()});
+    toast('Budget line added');await loadBuds();renderBud();});
 }
 
-// ══════════════════════════ TOP STATS ══════════════════════════
-/* NOTE ON SCALE (7,000+ students):
-   "Fees Collected" and "Fees Outstanding" used to be summed from every
-   student + every payment on every refresh — that doesn't scale.
-   Below, "Fees Collected" is now a scoped sum over the `payments`
-   collection (type:'schoolFee') for the selected term/year (one query,
-   not per-student), and "Fees Outstanding" is presented as an estimate:
-   (grades × fee structure) minus collected, which avoids reading all
-   7,000 student docs just for a stat card.
-   For a fully exact running total at scale, maintain a single
-   'financeSummary' doc updated transactionally whenever a payment is
-   recorded (see savePayment) — that's a further backend change, not
-   included here, but is the recommended next step. */
-let _termFeePaymentsCache=null;
-async function loadTermFeePaymentsTotal(){
-  try{
-    const {term,year}=currentTermYear();
-    const snap=await db.collection('payments').where('schoolId','==',_schoolId).where('type','==','schoolFee').where('term','==',term).where('year','==',String(year)).get();
-    let total=0;snap.forEach(d=>total+=Number(d.data().amount)||0);
-    _termFeePaymentsCache=total;
-  }catch(e){_termFeePaymentsCache=null;}
+// ── STATS + REFRESH
+function stats(){
+  const {year}=ty();
+  const out=students.reduce((s,st)=>s+feeInfo(st).balance,0);
+  const exp=exps.filter(e=>live(e)&&e.status==='approved'&&(e.date||'').startsWith(String(year))).reduce((s,e)=>s+(Number(e.amount)||0),0);
+  $('sFees').textContent=money(feeTotal);$('sOut').textContent=money(out);$('sExp').textContent=money(exp);
+  $('sBank').textContent=money(accts.reduce((s,a)=>s+(Number(a.balance)||0),0));$('sCap').textContent=money(capTermTotal());
 }
-function updateTopStats(){
-  const collected=_termFeePaymentsCache!=null?_termFeePaymentsCache:feePayments.reduce((s,p)=>s+(Number(p.amount)||0),0);
-  const outstandingOnPage=feeCurrentPageStudents.reduce((s,st)=>s+studentFeeInfo(st).balance,0);
-  const {year}=currentTermYear();
-  const expensesThisTerm=allExpenses.filter(e=>(e.date||'').startsWith(String(year))).reduce((s,e)=>s+(Number(e.amount)||0),0);
-  const cashBank=allAccounts.reduce((s,a)=>s+(Number(a.balance)||0),0);
-  const {term}=currentTermYear();
-  const capThisTerm=allCapitation.filter(c=>c.term===term&&String(c.year)===String(year)).reduce((s,c)=>s+(Number(c.amount)||0),0);
-  el('statFeesCollected').textContent=money(collected);
-  el('statFeesOutstanding').textContent=money(outstandingOnPage)+(feeTotalStudentCount!=null?' (this page)':'');
-  el('statExpensesTotal').textContent=money(expensesThisTerm);
-  el('statAccountsBalance').textContent=money(cashBank);
-  el('statCapitationTotal').textContent=money(capThisTerm);
+async function refreshAll(){
+  if(!SID)return;
+  await Promise.all([loadFS(),loadExps(),loadAccts(),loadLedger(),loadTeachers(),loadCaps(),loadBuds(),loadFeeTotal()]);
+  loadPayroll();await loadFeePage('first');
+  renderExps();renderAccts();renderCaps();renderBud();stats();
 }
-
-async function refreshAllFinance(){
-  if(!_schoolId)return;
-  await Promise.all([loadStudents(),loadFeeStructure(),loadExpenses(),loadAccounts(),loadLedger(),loadTeachersList(),loadCapitation(),loadBudget(),loadStudentCountEstimate(),loadTermFeePaymentsTotal()]);
-  loadPayrollForMonth();
-  await loadFeePage('first'); // loads page 1 of students + their payments, then renders
-  renderExpensesTable();
-  renderAccounts();
-  renderLedgerTable();
-  renderCapitationTable();
-  renderBudgetTable();
-  updateTopStats();
-}
-
-// ══ TABS ══
-function finTab(name){
-  document.querySelectorAll('.fin-tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
-  document.querySelectorAll('.fin-tab-pane').forEach(p=>p.classList.remove('active'));
-  el('tab'+name.charAt(0).toUpperCase()+name.slice(1)).classList.add('active');
-}
-</script>
-</body>
-</html>
+</script></body></html>
