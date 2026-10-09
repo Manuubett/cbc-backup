@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Access | CBE Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f0f2f7;--s:#fff;--s2:#f6f8fc;--b:#e3e8f2;--t:#111827;--t2:#4b5675;--t3:#9ba8be;--a:#2563eb;--g:#059669;--r:#dc2626}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--t);font-size:13px}
+#load{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-weight:700;color:var(--t3);z-index:900;text-align:center;padding:20px}
+#app{display:none}
+#top{background:var(--s);border-bottom:1px solid var(--b);height:52px;display:flex;align-items:center;padding:0 20px;gap:10px}
+.wrap{padding:18px 20px;max-width:1000px;margin:0 auto}
+.btn{height:32px;padding:0 12px;border:none;border-radius:7px;background:var(--a);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.o{background:none;border:1.5px solid var(--b);color:var(--t2)}.btn:disabled{opacity:.5}
+.box{background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:12px 14px;margin-bottom:16px;line-height:1.7}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sh h3{font-size:15px}
+.tcard{background:var(--s);border:1px solid var(--b);border-radius:10px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:700px}
+th{background:#1e2d4d;color:#c8d8f8;font-size:10px;text-transform:uppercase;padding:0 12px;text-align:left;height:34px}
+td{padding:0 12px;height:48px;border-bottom:1px solid var(--b)}
+.empty td{text-align:center;color:var(--t3);padding:30px}
+.bd{padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700;background:#d1fae5;color:#065f46}.bd.no{background:#fee2e2;color:#991b1b}
+.ab{padding:3px 9px;border-radius:5px;border:1px solid var(--b);background:var(--s2);font:inherit;font-size:11px;font-weight:700;cursor:pointer;margin-left:4px}
+select,input{height:32px;padding:0 9px;border:1.5px solid var(--b);border-radius:7px;font:inherit;background:var(--s);color:var(--t)}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;align-items:center;justify-content:center;padding:16px}.ov.on{display:flex}
+.md{background:var(--s);border-radius:12px;width:100%;max-width:440px}
+.mh{padding:14px 18px;border-bottom:1px solid var(--b);font-weight:800}
+.mb{padding:18px}.mf{margin-bottom:12px}.mf label{display:block;font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;margin-bottom:4px}.mf input,.mf select{width:100%}
+.mfoot{padding:12px 18px;border-top:1px solid var(--b);display:flex;justify-content:flex-end;gap:8px}
+#tc{position:fixed;top:60px;right:14px;z-index:999;display:flex;flex-direction:column;gap:6px}
+.t{padding:9px 14px;border-radius:7px;color:#fff;background:#064e3b;font-weight:600;max-width:340px}.t.err{background:#7f1d1d}
+</style></head><body>
+<div id="tc"></div>
+<div id="load"><span id="loadMsg">VERIFYING ACCESS…</span></div>
+<div id="app">
+<div id="top"><b>👥 Staff Access</b><span style="flex:1"></span><button class="btn o" onclick="location.href='finance.html'">← Back to Finance</button><button class="btn o" onclick="auth.signOut().then(()=>location.href='login')">Sign Out</button></div>
+<div class="wrap">
+<div class="box"><b>Roles</b><br>
+<b>Principal</b> — approves and voids expenses, sets fee structure and budget, marks payroll paid.<br>
+<b>Bursar</b> — records fees, expenses, ledger entries and capitation; cannot approve or void.<br>
+<b>Clerk</b> — same as bursar. Use for data-entry staff.<br>
+<small style="color:var(--t3)">New staff get a setup email to choose their own password. You never see or share a password.</small></div>
+<div class="sh"><h3>Finance Staff</h3><button class="btn" onclick="openAdd()">➕ Add Staff</button></div>
+<div class="tcard"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></div>
+
+<div class="ov" id="ov"><div class="md"><div class="mh">➕ Add Staff Member</div><div class="mb">
+<div class="mf"><label>Full Name</label><input id="aName"></div>
+<div class="mf"><label>Email</label><input id="aEmail" type="email"></div>
+<div class="mf"><label>Role</label><select id="aRole"><option value="principal">Principal</option><option value="bursar">Bursar</option><option value="clerk">Clerk</option></select></div>
+</div><div class="mfoot"><button class="btn o" onclick="closeAdd()">Cancel</button><button class="btn" id="aSave" onclick="addStaff()">Create &amp; Send Setup Email</button></div></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",authDomain:"bett-294a2.firebaseapp.com",projectId:"bett-294a2",storageBucket:"bett-294a2.appspot.com",messagingSenderId:"1055511650032",appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"};
+if(!firebase.apps.length)firebase.initializeApp(CFG);
+const db=firebase.firestore(),auth=firebase.auth(),FV=firebase.firestore.FieldValue;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m,t='ok'){const d=document.createElement('div');d.className='t '+t;d.textContent=m;$('tc').appendChild(d);setTimeout(()=>d.remove(),4500);}
+let U=null,staff=[];
+
+auth.onAuthStateChanged(async u=>{
+  if(!u){location.href='login';return;}
+  try{
+    const p=await db.collection('users').doc(u.uid).get(),d=p.exists?p.data():null;
+    // only the school owner account (admin whose uid is the schoolId) may manage staff
+    if(!d||d.role!=='admin'||(d.schoolId&&d.schoolId!==u.uid)){
+      $('loadMsg').innerHTML='Only the school admin can manage staff access.<br><br><button class="btn" onclick="location.href=\'finance.html\'">Back</button>';return;}
+    U=u;$('load').style.display='none';$('app').style.display='block';loadStaff();
+  }catch(e){$('loadMsg').textContent='Connection error: '+e.message;}
+});
+
+async function loadStaff(){
+  try{
+    const s=await db.collection('users').where('schoolId','==',U.uid).where('role','in',['principal','bursar','clerk']).get();
+    staff=[];s.forEach(d=>staff.push({id:d.id,...d.data()}));
+    staff.sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||''));
+  }catch(e){toast('Failed to load staff: '+e.message,'err');}
+  render();
+}
+function render(){
+  $('tb').innerHTML=staff.length?staff.map(s=>`<tr>
+    <td><b>${esc(s.fullName||'—')}</b></td><td>${esc(s.email||'—')}</td>
+    <td><select onchange="setRole('${s.id}',this.value)">${['principal','bursar','clerk'].map(r=>`<option value="${r}" ${s.role===r?'selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select></td>
+    <td><span class="bd ${s.disabled?'no':''}">${s.disabled?'Disabled':'Active'}</span></td>
+    <td><button class="ab" onclick="toggle('${s.id}')">${s.disabled?'Enable':'Disable'}</button><button class="ab" onclick="resend('${s.id}')">✉️ Resend setup email</button></td></tr>`).join('')
+    :'<tr class="empty"><td colspan="5">No staff yet. Add your bursar or principal.</td></tr>';
+}
+function openAdd(){['aName','aEmail'].forEach(i=>$(i).value='');$('aRole').value='principal';$('ov').classList.add('on');}
+function closeAdd(){$('ov').classList.remove('on');}
+
+async function addStaff(){
+  const name=$('aName').value.trim(),email=$('aEmail').value.trim().toLowerCase(),role=$('aRole').value;
+  if(!name){toast('Full name required','err');return;}
+  if(!/^\S+@\S+\.\S+$/.test(email)){toast('Enter a valid email','err');return;}
+  $('aSave').disabled=true;
+  // Secondary app: creating the account here does NOT sign the admin out of the main app
+  const sec=firebase.initializeApp(CFG,'sec'+Date.now());
+  let cred=null;
+  try{
+    const a=new Uint8Array(16);crypto.getRandomValues(a);
+    const pw=Array.from(a,x=>x.toString(36)).join('')+'Aa1!'; // random, never shown; staff set their own via email
+    cred=await sec.auth().createUserWithEmailAndPassword(email,pw);
+    await db.collection('users').doc(cred.user.uid).set({fullName:name,email,role,schoolId:U.uid,status:'active',disabled:false,createdBy:U.uid,createdAt:FV.serverTimestamp()});
+    await sec.auth().sendPasswordResetEmail(email);
+    toast('Created. A setup email was sent to '+email);closeAdd();await loadStaff();
+  }catch(e){
+    if(cred){await cred.user.delete().catch(()=>{});} // roll back the login if the profile failed
+    toast(e.code==='auth/email-already-in-use'?'That email already has an account':'Failed: '+e.message,'err');
+  }
+  try{await sec.auth().signOut();await sec.delete();}catch(_){}
+  $('aSave').disabled=false;
+}
+async function setRole(id,role){
+  try{await db.collection('users').doc(id).update({role,updatedAt:FV.serverTimestamp()});toast('Role updated');await loadStaff();}
+  catch(e){toast('Update failed: '+e.message,'err');}
+}
+async function toggle(id){
+  const s=staff.find(x=>x.id===id);if(!s)return;
+  if(!confirm((s.disabled?'Enable ':'Disable ')+(s.fullName||'this user')+'?'))return;
+  try{await db.collection('users').doc(id).update({disabled:!s.disabled,updatedAt:FV.serverTimestamp()});toast(s.disabled?'Enabled':'Disabled');await loadStaff();}
+  catch(e){toast('Update failed: '+e.message,'err');}
+}
+async function resend(id){
+  const s=staff.find(x=>x.id===id);if(!s||!s.email)return;
+  try{await auth.sendPasswordResetEmail(s.email);toast('Setup email sent to '+s.email);}catch(e){toast('Failed: '+e.message,'err');}
+}
+</script></body></html>
