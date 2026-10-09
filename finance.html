@@ -53,7 +53,7 @@ tr.void td{text-decoration:line-through;color:var(--t3)}
 <div id="tc"></div>
 <div id="load">VERIFYING ACCESS…</div>
 <div id="app">
-<div id="top"><b>💰 Finance</b><span id="sch" style="color:var(--t3)"></span><span style="flex:1"></span><i id="who"></i><button class="btn o" onclick="refreshAll()">🔄 Refresh</button><button class="btn o" onclick="logout()">Sign Out</button></div>
+<div id="top"><b>💰 Finance</b><span id="sch" style="color:var(--t3)"></span><span style="flex:1"></span><i id="who"></i><button class="btn o" id="staffLink" style="display:none" onclick="location.href='staff.html'">👥 Staff</button><button class="btn o" onclick="refreshAll()">🔄 Refresh</button><button class="btn o" onclick="logout()">Sign Out</button></div>
 <div class="wrap">
 <div class="bar"><label>Term</label><select id="term" onchange="refreshAll()"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select><label>Year</label><select id="year" onchange="refreshAll()"></select></div>
 <div class="stats">
@@ -162,10 +162,12 @@ auth.onAuthStateChanged(async u=>{
     if(!p.exists){location.href='login';return;}
     const d=p.data();
     if(d.role==='teacher'){await auth.signOut();location.href='login';return;}
+    if(d.disabled===true){await auth.signOut();alert('Your access has been disabled. Contact the school admin.');location.href='login';return;}
     U=u;SID=d.schoolId||u.uid;ME=d.fullName||u.email||'User';
     ROLE=['admin','principal','bursar','clerk'].includes(d.role||'admin')?(d.role||'admin'):'clerk'; // unknown role = least privilege
     $('load').style.display='none';$('app').style.display='block';
     $('who').textContent=ME+' · '+ROLE;
+    if(d.role==='admin'&&SID===u.uid)$('staffLink').style.display='';
     try{const s=await db.collection('settings').doc(SID).get();if(s.exists){SNAME=s.data().name||'';$('sch').textContent='· '+SNAME;}}catch(_){}
     init();refreshAll();
   }catch(e){toast('Connection error: '+e.message,'err');}
