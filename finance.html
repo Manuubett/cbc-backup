@@ -105,6 +105,7 @@ tr.void td{text-decoration:line-through;color:var(--t3)}
 <script>
 if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",authDomain:"bett-294a2.firebaseapp.com",projectId:"bett-294a2",storageBucket:"bett-294a2.appspot.com",messagingSenderId:"1055511650032",appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"});
 const db=firebase.firestore(),auth=firebase.auth(),FV=firebase.firestore.FieldValue;
+const REGISTER_URL='/register'; // sign-out and signed-out visitors go to the register/sign-in page
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'KES '+(Number(n)||0).toLocaleString();
@@ -123,7 +124,7 @@ const stamp=()=>({voided:false,createdBy:U.uid,createdByName:ME,createdAt:FV.ser
 
 function toast(m,t='ok'){const d=document.createElement('div');d.className='t '+t;d.textContent=m;$('tc').appendChild(d);setTimeout(()=>d.remove(),3000);}
 function closeM(id){$(id).classList.remove('on');}
-async function logout(){await auth.signOut().catch(()=>{});location.href='login';}
+async function logout(){await auth.signOut().catch(()=>{});location.href=REGISTER_URL;}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));});
 
 // ── generic form modal. fields: {id,l,t,v,p,o:[string|{v,l}]} ; onSave throws Error(msg) to reject
@@ -156,18 +157,20 @@ function voidInfo(r){return r.voided?`<div style="font-size:10px">VOID: ${esc(r.
 
 // ── AUTH
 auth.onAuthStateChanged(async u=>{
-  if(!u){location.href='login';return;}
+  if(!u){location.href=REGISTER_URL;return;}
   try{
     const p=await db.collection('users').doc(u.uid).get();
-    if(!p.exists){location.href='login';return;}
+    if(!p.exists){location.href=REGISTER_URL;return;}
     const d=p.data();
-    if(d.role==='teacher'){await auth.signOut();location.href='login';return;}
-    if(d.disabled===true){await auth.signOut();alert('Your access has been disabled. Contact the school admin.');location.href='login';return;}
+    // Access requires a finance role. No role, teachers and unrecognised roles are blocked.
+    const r0=d.role;
+    if(!['admin','principal','bursar','clerk'].includes(r0)){await auth.signOut();alert('Your account has no finance role. Contact the school admin.');location.href=REGISTER_URL;return;}
+    if(d.disabled===true){await auth.signOut();alert('Your access has been disabled. Contact the school admin.');location.href=REGISTER_URL;return;}
     U=u;SID=d.schoolId||u.uid;ME=d.fullName||u.email||'User';
-    ROLE=['admin','principal','bursar','clerk'].includes(d.role||'admin')?(d.role||'admin'):'clerk'; // unknown role = least privilege
+    ROLE=r0;
     $('load').style.display='none';$('app').style.display='block';
     $('who').textContent=ME+' · '+ROLE;
-    if(d.role==='admin'&&SID===u.uid)$('staffLink').style.display='';
+    if(ROLE==='admin'&&SID===u.uid)$('staffLink').style.display='';
     try{const s=await db.collection('settings').doc(SID).get();if(s.exists){SNAME=s.data().name||'';$('sch').textContent='· '+SNAME;}}catch(_){}
     init();refreshAll();
   }catch(e){toast('Connection error: '+e.message,'err');}
