@@ -521,11 +521,15 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
       <a class="sb-item" href="analysis">
         <span class="sb-item-icon">📈</span>
         <span class="sb-item-label">Analysis</span>
-        <a class="sb-item" href="finance">
-  <span class="sb-item-icon">💰</span>
-  <span class="sb-item-label">Finance</span>
-</a>
       </a>
+      <a class="sb-item" href="finance">
+        <span class="sb-item-icon">💰</span>
+        <span class="sb-item-label">Finance</span>
+      </a>
+      <button class="sb-item" onclick="sbNav('staff')" data-page="staff">
+        <span class="sb-item-icon">🧑‍💼</span>
+        <span class="sb-item-label">Finance Staff</span>
+      </button>
       <button class="sb-item" onclick="sbNav('referrals')" data-page="referrals">
         <span class="sb-item-icon">🎁</span>
         <span class="sb-item-label">Referrals</span>
@@ -793,6 +797,34 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
         <div class="modal-foot">
           <button class="btn btn-outline" onclick="closeAddTeacher()">Cancel</button>
           <button class="btn btn-primary" id="addTeacherBtn" onclick="saveAddTeacher()">➕ Add Teacher</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD STAFF MODAL -->
+    <div class="overlay" id="addStaffOverlay">
+      <div class="modal" style="max-width:420px">
+        <div class="modal-head">
+          <div class="modal-title">➕ Add Finance Staff</div>
+          <button class="modal-close" onclick="closeAddStaff()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="alert err" id="addStaffErr"><span>⚠️</span><span id="addStaffErrMsg"></span></div>
+          <div class="mfield"><label>Full Name *</label><input class="minp" id="asName" placeholder="e.g. Jane Mwangi"></div>
+          <div class="mfield"><label>Email Address *</label><input class="minp" type="email" id="asEmail" placeholder="bursar@school.ac.ke"></div>
+          <div class="mfield">
+            <label>Role *</label>
+            <select class="minp" id="asRole">
+              <option value="principal">Principal</option>
+              <option value="bursar">Bursar</option>
+              <option value="clerk">Clerk</option>
+            </select>
+          </div>
+          <div style="font-size:11.5px;color:var(--text3)">A setup email is sent so they choose their own password. You never see or share a password.</div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-outline" onclick="closeAddStaff()">Cancel</button>
+          <button class="btn btn-primary" id="addStaffBtn" onclick="saveStaff()">Create &amp; Send Setup Email</button>
         </div>
       </div>
     </div>
@@ -1146,6 +1178,30 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
 
       </div><!-- /pageReferrals -->
 
+      <!-- ════════════════ FINANCE STAFF PAGE ════════════════ -->
+      <div class="page-view" id="pageStaff">
+        <div class="panel" style="margin-bottom:16px">
+          <div class="panel-body" style="line-height:1.8">
+            <b>Roles</b><br>
+            <b>Principal</b> — approves and voids expenses, sets fee structure and budget, marks payroll paid.<br>
+            <b>Bursar</b> and <b>Clerk</b> — record fees, expenses, ledger entries and capitation; cannot approve or void.<br>
+            <span style="font-size:11.5px;color:var(--text3)">New staff get a setup email to choose their own password. They sign in on the register page and go straight to Finance.</span>
+          </div>
+        </div>
+        <div class="sec-head">
+          <div class="sec-title">Finance Staff</div>
+          <button class="btn btn-primary btn-sm" onclick="openAddStaff()">➕ Add Staff</button>
+        </div>
+        <div class="table-card">
+          <div class="tbl-scroll">
+            <table style="min-width:640px">
+              <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th class="tc">Status</th><th class="tc">Actions</th></tr></thead>
+              <tbody id="staffTbody"><tr class="empty-row"><td colspan="6">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /pageStaff -->
+
     </div><!-- /outer -->
   </div><!-- /main -->
 
@@ -1258,7 +1314,7 @@ function sbNav(page){
   const target = el('page'+page.charAt(0).toUpperCase()+page.slice(1));
   if(target) target.classList.add('active');
 
-  const titles = {dashboard:'Dashboard', teachers:'Teachers', referrals:'Referrals', elearning:'E-Learning'};
+  const titles = {dashboard:'Dashboard', teachers:'Teachers', referrals:'Referrals', elearning:'E-Learning', staff:'Finance Staff'};
   el('topbarTitle').textContent = titles[page] || page;
 
   el('topbarActionsTeachers').style.display = (page==='teachers') ? 'flex' : 'none';
@@ -1304,7 +1360,11 @@ auth.onAuthStateChanged(async u=>{
     const snap=await db.collection('users').doc(u.uid).get();
     if(!snap.exists){log('warn','No profile',u.uid);show('Login');return;}
     const profile=snap.data();
-    if(profile.role==='teacher'){await auth.signOut();show('Login');return;}
+    // Only admins may open this page. Finance staff go to Finance; everyone else is signed out.
+    if(profile.role!=='admin'){
+      if(['principal','bursar','clerk'].includes(profile.role)){window.location.href='finance';return;}
+      await auth.signOut();show('Login');return;
+    }
     _schoolId=u.uid; window._schoolId=u.uid;
     sessionStorage.setItem('cbe_school_id',u.uid);
     localStorage.setItem('cbe_user_role','admin');
@@ -1325,6 +1385,7 @@ auth.onAuthStateChanged(async u=>{
     _listenPayment(_schoolId);
     _trackSession(u,profile).catch(()=>{});
     refreshDashboard();
+    if(new URLSearchParams(location.search).get('page')==='staff') sbNav('staff');
     log('info','Dashboard loaded',{uid:u.uid,role:profile.role});
   }catch(e){
     log('error','Auth error',e.message);
@@ -1682,13 +1743,20 @@ async function _patchTeachersSchoolId(schoolId){
   }catch(e){log('warn','Patch teachers failed',e.message);}
 }
 
-// ══ LOAD TEACHERS ══
+// ══ LOAD TEACHERS (+ finance staff, from the same live listener) ══
 let _teachersUnsub=null;
+const FINANCE_ROLES=['principal','bursar','clerk'];
+let allStaff=[];
 function _onTeachersSnap(snap){
-  allTeachers=[];
-  snap.forEach(d=>{const data=d.data();if(data.role==='teacher'||!data.role)allTeachers.push({uid:d.id,...data});});
+  allTeachers=[];allStaff=[];
+  snap.forEach(d=>{
+    const data=d.data();
+    if(FINANCE_ROLES.includes(data.role))allStaff.push({uid:d.id,...data});
+    else if(data.role==='teacher'||!data.role)allTeachers.push({uid:d.id,...data});
+  });
   allTeachers.sort((a,b)=>(b.createdAt?.toMillis?.()??0)-(a.createdAt?.toMillis?.()??0));
-  updateStats();renderTable();renderTeacherStatusChart();
+  allStaff.sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||''));
+  updateStats();renderTable();renderTeacherStatusChart();renderStaffTable();
   const pending=allTeachers.filter(t=>t.status==='pending').length;
   document.title=pending>0?`(${pending}) ${_schoolName||'CBE Admin'}`:(_schoolName?`${_schoolName} | CBE Admin`:'CBE Admin | Dashboard');
 }
@@ -1833,7 +1901,7 @@ el('delOverlay').addEventListener('click',e=>{if(e.target===el('delOverlay'))clo
 el('reassignOverlay').addEventListener('click',e=>{if(e.target===el('reassignOverlay'))closeReassign();});
 el('addTeacherOverlay').addEventListener('click',e=>{if(e.target===el('addTeacherOverlay'))closeAddTeacher();});
 el('lessonViewOverlay').addEventListener('click',e=>{if(e.target===el('lessonViewOverlay'))el('lessonViewOverlay').classList.remove('open');});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEdit();closeDel();closeReassign();closeAddTeacher();el('lessonViewOverlay').classList.remove('open');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEdit();closeDel();closeReassign();closeAddTeacher();closeAddStaff();el('lessonViewOverlay').classList.remove('open');}});
 
 // ══ ADD TEACHER ══
 function openAddTeacher(){
@@ -2112,6 +2180,86 @@ function _renderReferralTable(){
       <td class="t-meta">${date}</td>
     </tr>`;
   }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  FINANCE STAFF — principal / bursar / clerk
+// ══════════════════════════════════════════════════════════════════
+const _FB_KEY='AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24';
+const _esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function _idt(path,body){
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${path}?key=${_FB_KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return r.json();
+}
+function renderStaffTable(){
+  const tb=el('staffTbody');if(!tb)return;
+  if(!allStaff.length){tb.innerHTML='<tr class="empty-row"><td colspan="6"><div style="font-size:30px;margin-bottom:8px">🧑‍💼</div><div>No finance staff yet — add your bursar or principal</div></td></tr>';return;}
+  tb.innerHTML=allStaff.map((s,i)=>{
+    const dis=s.disabled===true;
+    return `<tr>
+      <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
+      <td><div class="t-name">${_esc(s.fullName||'—')}</div></td>
+      <td class="t-meta">${_esc(s.email||'—')}</td>
+      <td><select class="fsel" onchange="setStaffRole('${s.uid}',this.value)">${FINANCE_ROLES.map(r=>`<option value="${r}" ${s.role===r?'selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select></td>
+      <td class="tc"><span class="sbadge ${dis?'suspended':'active'}">${dis?'Disabled':'Active'}</span></td>
+      <td><div class="act-wrap">
+        <button class="act-btn ${dis?'act-activate':'act-suspend'}" onclick="toggleStaff('${s.uid}')">${dis?'✅ Enable':'🚫 Disable'}</button>
+        <button class="act-btn act-edit" onclick="resendStaffEmail('${s.uid}')">✉️ Setup email</button>
+      </div></td></tr>`;
+  }).join('');
+}
+function openAddStaff(){
+  el('addStaffErr').classList.remove('show');
+  el('asName').value='';el('asEmail').value='';el('asRole').value='principal';
+  el('addStaffOverlay').classList.add('open');
+}
+function closeAddStaff(){el('addStaffOverlay').classList.remove('open');}
+el('addStaffOverlay').addEventListener('click',e=>{if(e.target===el('addStaffOverlay'))closeAddStaff();});
+async function saveStaff(){
+  const name=el('asName').value.trim(),email=el('asEmail').value.trim().toLowerCase(),role=el('asRole').value;
+  const err=m=>{el('addStaffErrMsg').textContent=m;el('addStaffErr').classList.add('show');};
+  el('addStaffErr').classList.remove('show');
+  if(!name){err('Full name is required.');return;}
+  if(!/^\S+@\S+\.\S+$/.test(email)){err('Enter a valid email address.');return;}
+  if(!FINANCE_ROLES.includes(role)){err('Choose a role.');return;}
+  if(!_schoolId){err('Not authenticated — please refresh.');return;}
+  const btn=el('addStaffBtn');btn.disabled=true;btn.textContent='Creating…';
+  try{
+    const a=new Uint8Array(16);crypto.getRandomValues(a);
+    const pw=Array.from(a,x=>x.toString(36)).join('')+'Aa1!'; // random, never shown
+    const data=await _idt('signUp',{email,password:pw,returnSecureToken:true});
+    if(data.error){err(data.error.message==='EMAIL_EXISTS'?'This email already has an account.':data.error.message);return;}
+    try{
+      await db.collection('users').doc(data.localId).set({
+        fullName:name,email,role,schoolId:_schoolId,
+        schoolName:_schoolName||window.schoolSettings?.name||'',
+        status:'active',disabled:false,addedByAdmin:true,createdBy:_schoolId,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }catch(e){
+      await _idt('delete',{idToken:data.idToken}).catch(()=>{}); // roll back the login if the profile failed
+      err('Could not save profile: '+e.message);return;
+    }
+    await _idt('sendOobCode',{requestType:'PASSWORD_RESET',email}).catch(()=>{});
+    toast(`✅ ${name} added as ${role}. Setup email sent to ${email}`);
+    closeAddStaff();
+  }catch(e){err(e.message);}
+  finally{btn.disabled=false;btn.textContent='Create & Send Setup Email';}
+}
+async function setStaffRole(uid,role){
+  try{await db.collection('users').doc(uid).update({role,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Role updated');}
+  catch(e){toast('Update failed: '+e.message,'err');}
+}
+async function toggleStaff(uid){
+  const s=allStaff.find(x=>x.uid===uid);if(!s)return;
+  if(!confirm((s.disabled?'Enable ':'Disable ')+(s.fullName||'this user')+'?'))return;
+  try{await db.collection('users').doc(uid).update({disabled:!s.disabled,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toast(s.disabled?'Enabled':'Disabled');}
+  catch(e){toast('Update failed: '+e.message,'err');}
+}
+async function resendStaffEmail(uid){
+  const s=allStaff.find(x=>x.uid===uid);if(!s||!s.email)return;
+  const r=await _idt('sendOobCode',{requestType:'PASSWORD_RESET',email:s.email});
+  if(r.error)toast('Failed: '+r.error.message,'err');else toast('Setup email sent to '+s.email);
 }
 
 // ══ SESSION TRACKING ══
