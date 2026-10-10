@@ -33,7 +33,7 @@ select,input{height:32px;padding:0 9px;border:1.5px solid var(--b);border-radius
 <div id="tc"></div>
 <div id="load"><span id="loadMsg">VERIFYING ACCESS…</span></div>
 <div id="app">
-<div id="top"><b>👥 Staff Access</b><span style="flex:1"></span><button class="btn o" onclick="location.href='finance.html'">← Back to Finance</button><button class="btn o" onclick="auth.signOut().then(()=>location.href='login')">Sign Out</button></div>
+<div id="top"><b>👥 Staff Access</b><span style="flex:1"></span><button class="btn o" onclick="location.href='finance.html'">← Back to Finance</button><button class="btn o" onclick="auth.signOut().then(()=>location.href=REGISTER_URL)">Sign Out</button></div>
 <div class="wrap">
 <div class="box"><b>Roles</b><br>
 <b>Principal</b> — approves and voids expenses, sets fee structure and budget, marks payroll paid.<br>
@@ -57,13 +57,14 @@ select,input{height:32px;padding:0 9px;border:1.5px solid var(--b);border-radius
 const CFG={apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",authDomain:"bett-294a2.firebaseapp.com",projectId:"bett-294a2",storageBucket:"bett-294a2.appspot.com",messagingSenderId:"1055511650032",appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"};
 if(!firebase.apps.length)firebase.initializeApp(CFG);
 const db=firebase.firestore(),auth=firebase.auth(),FV=firebase.firestore.FieldValue;
+const REGISTER_URL='/register'; // sign-out and signed-out visitors go to the register/sign-in page
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m,t='ok'){const d=document.createElement('div');d.className='t '+t;d.textContent=m;$('tc').appendChild(d);setTimeout(()=>d.remove(),4500);}
 let U=null,staff=[];
 
 auth.onAuthStateChanged(async u=>{
-  if(!u){location.href='login';return;}
+  if(!u){location.href=REGISTER_URL;return;}
   try{
     const p=await db.collection('users').doc(u.uid).get(),d=p.exists?p.data():null;
     // only the school owner account (admin whose uid is the schoolId) may manage staff
