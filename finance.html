@@ -102,6 +102,7 @@ tr.void td{text-decoration:line-through;color:var(--t3)}
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="module-access.js"></script>
 <script>
 if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",authDomain:"bett-294a2.firebaseapp.com",projectId:"bett-294a2",storageBucket:"bett-294a2.appspot.com",messagingSenderId:"1055511650032",appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"});
 const db=firebase.firestore(),auth=firebase.auth(),FV=firebase.firestore.FieldValue;
@@ -155,6 +156,27 @@ async function voidRec(col,id,after){
 }
 function voidInfo(r){return r.voided?`<div style="font-size:10px">VOID: ${esc(r.voidReason)} (${esc(r.voidedByName)})</div>`:'';}
 
+// ── PLAN CHECK: Finance module must be in the school's plan, subscription active.
+// Uses ModuleAccess.check() (module-access.js) so the sidebar and this page share one rule set.
+// Fails CLOSED: if the plan can't be verified, access is denied.
+async function denyFinance(why){
+  const isAdmin=ROLE==='admin'&&SID===U.uid;
+  const msgs={
+    module:"Finance is not included in your school's plan.",
+    expired:"Your school's subscription has expired.",
+    suspended:"Your school's account is suspended.",
+    norecord:"Your school's access is not configured.",
+    error:"Could not verify your school's plan. Please check your connection and try again.",
+    noauth:"Please sign in again."
+  };
+  const msg=msgs[why]||'Access to Finance is not available.';
+  if(isAdmin&&why==='module'){alert(msg+' You can add it now.');location.href='/renew?from=guard&add=finance';return;}
+  if(isAdmin&&why==='expired'){alert(msg);location.href='/renew?from=guard';return;}
+  alert(msg+(isAdmin?'':' Contact your school admin.'));
+  if(isAdmin){location.href='/admin';return;}
+  await auth.signOut().catch(()=>{});location.href=REGISTER_URL;
+}
+
 // ── AUTH
 auth.onAuthStateChanged(async u=>{
   if(!u){location.href=REGISTER_URL;return;}
@@ -168,6 +190,9 @@ auth.onAuthStateChanged(async u=>{
     if(d.disabled===true){await auth.signOut();alert('Your access has been disabled. Contact the school admin.');location.href=REGISTER_URL;return;}
     U=u;SID=d.schoolId||u.uid;ME=d.fullName||u.email||'User';
     ROLE=r0;
+    // Plan gate: nothing below runs (no UI shown, no data loaded) unless Finance is paid for.
+    const plan=window.ModuleAccess?await ModuleAccess.check('finance'):{ok:false,why:'error'};
+    if(!plan.ok){await denyFinance(plan.why);return;}
     $('load').style.display='none';$('app').style.display='block';
     $('who').textContent=ME+' · '+ROLE;
     if(ROLE==='admin'&&SID===u.uid)$('staffLink').style.display='';
@@ -445,10 +470,9 @@ async function refreshAll(){
   loadPayroll();await loadFeePage('first');
   renderExps();renderAccts();renderCaps();renderBud();stats();
 }
-    
 </script>
-<script src="module-access.js"></script>
 <script>
+  // Backup overlay if the page-level gate above is ever bypassed or removed.
   ModuleAccess.guardPage('finance', { adminUrl: 'admin' });
 </script>
 
