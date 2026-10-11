@@ -1414,8 +1414,12 @@ function _listenPayment(schoolId){
   if(_ownerMsgUnsub){_ownerMsgUnsub();_ownerMsgUnsub=null;}
   _clearAllSubTimers();
   _ownerMsgUnsub=db.collection('approvedSchools').doc(schoolId).onSnapshot(snap=>{
-    if(!snap.exists){_clearAllSubTimers();_stopLiveCountdown();_hideSubStatusBar();_showPaymentGate({schoolName:window.schoolSettings?.name||_schoolName},'Access not configured for this school. Please contact the administrator.');_startRenewalPoll(schoolId);return;}
+    if(!snap.exists){
+      window.ModuleAccess?.apply({modules:[]});   // ADDED: no record = no modules
+      _clearAllSubTimers();_stopLiveCountdown();_hideSubStatusBar();_showPaymentGate({schoolName:window.schoolSettings?.name||_schoolName},'Access not configured for this school. Please contact the administrator.');_startRenewalPoll(schoolId);return;
+    }
     const d=snap.data(),now=new Date(),newExpiry=d.subscriptionExpiry?.toDate?.()??null;
+    window.ModuleAccess?.apply(d);                // ADDED: feeds My Plan + sidebar locks, runs on every change
     if(d.status==='suspended'){_clearAllSubTimers();_stopLiveCountdown();_hideSubStatusBar();_showPaymentGate(d,'Your account has been suspended. Please contact the administrator to reactivate.');_startRenewalPoll(schoolId);return;}
     if(!newExpiry&&d.message?.trim()){_clearAllSubTimers();_stopLiveCountdown();_hideSubStatusBar();_showPaymentGate(d,d.message);_startRenewalPoll(schoolId);return;}
     if(!newExpiry){_hidePayment();return;}
