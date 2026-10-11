@@ -2,8 +2,8 @@
   CBE Mark Sheet System - Payment/Renewal Page
   Copyright © 2026 Bett Emanuel — https://bett.website
   All rights reserved.
-  PURPOSE: Handle plan selection and M-Pesa payment ONLY
-  After successful payment, writes new subscriptionExpiry to Firestore,
+  PURPOSE: Handle module + plan selection and M-Pesa payment ONLY
+  After successful payment, writes new subscriptionExpiry AND modules to Firestore,
   then redirects back to admin or register page with confirmation.
 -->
 <!DOCTYPE html>
@@ -80,10 +80,10 @@ body::after{content:'';position:fixed;top:0;left:0;right:0;height:3px;background
 .sp-value{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--accent);}
 .payment-summary{background:var(--green-bg);border:1.5px solid var(--green-bdr);border-radius:var(--r2);padding:14px 16px;margin-bottom:16px;}
 .ps-title{font-size:11px;font-weight:700;color:var(--green-tx);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
-.ps-row{display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px;}
+.ps-row{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px;font-size:13px;}
 .ps-row:last-child{margin-bottom:0}
 .ps-label{color:#166534;font-weight:600}
-.ps-value{font-family:'Space Grotesk',sans-serif;font-weight:700;color:#15803d;font-size:15px;}
+.ps-value{font-family:'Space Grotesk',sans-serif;font-weight:700;color:#15803d;font-size:15px;text-align:right}
 .field{margin-bottom:18px}
 .field label{display:block;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
 .hint{font-size:11.5px;color:var(--text3);margin-top:5px}
@@ -117,10 +117,10 @@ body::after{content:'';position:fixed;top:0;left:0;right:0;height:3px;background
 .success-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:10px;letter-spacing:-.3px;}
 .success-msg{font-size:13.5px;color:var(--text2);line-height:1.8;margin-bottom:22px}
 .receipt-box{background:var(--surf2);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;text-align:left;margin-bottom:16px;}
-.rb-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.rb-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
 .rb-row:last-child{border-bottom:none;padding-bottom:0}
 .rb-label{color:var(--text3);font-weight:600}
-.rb-value{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text)}
+.rb-value{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text);text-align:right}
 .rb-value.mono{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)}
 .redirect-bar{display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;color:var(--text2);margin-bottom:18px;}
 .redirect-spin{width:14px;height:14px;border:2px solid var(--accent-light);border-top-color:var(--accent);border-radius:50%;animation:sp .6s linear infinite;}
@@ -146,6 +146,23 @@ body::after{content:'';position:fixed;top:0;left:0;right:0;height:3px;background
 .manual-fallback-prominent a{color:var(--amber-tx);font-weight:700;text-decoration:none;}
 .manual-fallback-prominent a:hover{text-decoration:underline}
 .manual-fallback-prominent .mfp-text{font-size:12.5px;color:var(--amber-tx);margin-bottom:6px}
+/* Module picker */
+.mp-section{margin-bottom:20px}
+.mp-card{display:flex;align-items:center;gap:12px;border:1.5px solid var(--border);border-radius:var(--r2);padding:11px 13px;margin-bottom:8px;cursor:pointer;background:var(--surface);transition:all .15s}
+.mp-card:hover:not(.off){border-color:#93c5fd}
+.mp-card.on{border-color:var(--accent);background:var(--accent-light)}
+.mp-card.off{opacity:.55;cursor:not-allowed}
+.mp-full{border-color:#10b981}
+.mp-full.on{border-color:var(--accent)}
+.mp-check{width:20px;height:20px;border-radius:5px;border:2px solid var(--border2);display:grid;place-items:center;font-size:12px;font-weight:800;color:transparent;flex-shrink:0}
+.mp-card.on .mp-check{background:var(--accent);border-color:var(--accent);color:#fff}
+.mp-info{flex:1;min-width:0}
+.mp-name{font-weight:700;font-size:13.5px}
+.mp-desc{font-size:11.5px;color:var(--text3)}
+.mp-price{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13.5px;text-align:right;white-space:nowrap}
+.mp-price small{display:block;font-size:10.5px;color:var(--text3);font-weight:500}
+.mp-chip{display:inline-block;background:var(--green-bg);color:var(--green-tx);font-size:10px;font-weight:800;padding:1px 8px;border-radius:20px;margin-left:6px}
+.mp-note{font-size:11.5px;color:var(--amber-tx);background:var(--amber-bg);border-radius:var(--r3);padding:7px 10px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -161,17 +178,24 @@ body::after{content:'';position:fixed;top:0;left:0;right:0;height:3px;background
     <div class="mode-badge" id="modeBadge">🏫 New School Registration</div>
   </div>
 
-  <!-- SCREEN 1: PLAN SELECTION -->
+  <!-- SCREEN 1: MODULE + PLAN SELECTION -->
   <div class="screen active" id="screen1">
     <div class="card">
       <div class="card-head">
         <div class="card-head-icon">📋</div>
         <div>
           <div class="card-head-title">Choose Your Plan</div>
-          <div class="card-head-sub">All plans include full system access</div>
+          <div class="card-head-sub">Pick the modules you need, then a billing period</div>
         </div>
       </div>
       <div class="card-body">
+
+        <div class="mp-section">
+          <div class="fs-title">Choose your modules</div>
+          <div id="mpBox"></div>
+          <div class="hint">Admissions, students, teachers, referrals and settings are always included.</div>
+        </div>
+
         <div class="billing-toggle" id="billingToggle">
           <div class="bt-opt sel" data-plan="monthly" onclick="selectPlan('monthly',this)">Monthly</div>
           <div class="bt-opt" data-plan="termly" onclick="selectPlan('termly',this)">Termly<span class="save-badge">Save 10%</span></div>
@@ -190,27 +214,27 @@ body::after{content:'';position:fixed;top:0;left:0;right:0;height:3px;background
             <div class="plan-inner" style="margin-top:6px">
               <div class="plan-radio"></div>
               <div class="plan-info"><div class="plan-name">Termly</div><div class="plan-desc">3-month access · Ideal for school terms</div></div>
-              <div class="plan-pricing"><div class="plan-amount">Ksh 3,499</div><div class="plan-period">per term (3 months)</div><div class="plan-equiv">≈ Ksh 1,333/mo</div></div>
+              <div class="plan-pricing"><div class="plan-amount">Ksh 3,499</div><div class="plan-period">per term (3 months)</div><div class="plan-equiv">≈ Ksh 1,166/mo</div></div>
             </div>
           </div>
           <div class="plan-card" id="planAnnual" onclick="selectPlanCard('annual')">
             <div class="plan-inner">
               <div class="plan-radio"></div>
               <div class="plan-info"><div class="plan-name">Annual</div><div class="plan-desc">12-month access · Best long-term value</div></div>
-              <div class="plan-pricing"><div class="plan-amount">Ksh 13,388</div><div class="plan-period">per year (12 months)</div><div class="plan-equiv">≈ Ksh 1,199/mo</div></div>
+              <div class="plan-pricing"><div class="plan-amount">Ksh 13,388</div><div class="plan-period">per year (12 months)</div><div class="plan-equiv">≈ Ksh 1,116/mo</div></div>
             </div>
           </div>
         </div>
         <div class="features-section">
-          <div class="fs-title">✅ All plans include</div>
+          <div class="fs-title">✅ Always included</div>
           <div class="feat-list">
-            <div class="feat-item"><div class="feat-dot">✓</div>CBC Mark Sheets G1–9</div>
+            <div class="feat-item"><div class="feat-dot">✓</div>Student admissions &amp; records</div>
             <div class="feat-item"><div class="feat-dot">✓</div>Unlimited teachers</div>
-            <div class="feat-item"><div class="feat-dot">✓</div>Performance analysis</div>
-            <div class="feat-item"><div class="feat-dot">✓</div>Print-ready report cards</div>
-            <div class="feat-item"><div class="feat-dot">✓</div>Real-time cloud sync</div>
             <div class="feat-item"><div class="feat-dot">✓</div>Role-based access</div>
+            <div class="feat-item"><div class="feat-dot">✓</div>School settings &amp; SMS announcements</div>
+            <div class="feat-item"><div class="feat-dot">✓</div>Real-time cloud sync</div>
             <div class="feat-item"><div class="feat-dot">✓</div>Works on all devices</div>
+            <div class="feat-item"><div class="feat-dot">✓</div>Referral rewards</div>
             <div class="feat-item"><div class="feat-dot">✓</div>WhatsApp support</div>
           </div>
         </div>
@@ -237,6 +261,7 @@ body::after{content:'';position:fixed;top:0;left:0;right:0;height:3px;background
       <div class="card-body">
         <div class="payment-summary">
           <div class="ps-title">💳 Payment Summary</div>
+          <div class="ps-row"><span class="ps-label">Modules</span><span class="ps-value" id="summaryModules">—</span></div>
           <div class="ps-row"><span class="ps-label">Plan</span><span class="ps-value" id="summaryPlan">—</span></div>
           <div class="ps-row"><span class="ps-label">Duration</span><span class="ps-value" id="summaryDuration">—</span></div>
           <div class="ps-row"><span class="ps-label">Amount</span><span class="ps-value" id="summaryAmount2">—</span></div>
@@ -296,6 +321,7 @@ body::after{content:'';position:fixed;top:0;left:0;right:0;height:3px;background
 
           <div class="receipt-box" id="receiptBox" style="display:none">
             <div class="rb-row"><span class="rb-label">Plan</span><span class="rb-value" id="receiptPlan">—</span></div>
+            <div class="rb-row"><span class="rb-label">Modules</span><span class="rb-value" id="receiptModules">—</span></div>
             <div class="rb-row"><span class="rb-label">Amount Paid</span><span class="rb-value" id="receiptAmount">—</span></div>
             <div class="rb-row"><span class="rb-label">Expires</span><span class="rb-value" id="receiptExpiry">—</span></div>
             <div class="rb-row"><span class="rb-label">Transaction Ref</span><span class="rb-value mono" id="receiptRef">—</span></div>
@@ -341,12 +367,25 @@ const BACKEND    = 'https://instasend-backend.onrender.com';
 const NOTIFY_URL = 'https://instasend-backend.onrender.com/api/notify';
 const NOTIFY_KEY = 'bett254';
 
-// ⚠️ FIXED: monthly `amount` was 1 (charging Ksh 1 instead of Ksh 1,399).
-// Now matches the displayed price.
+// ══ MODULES & PRICING ═════════════════════════════════════════════════════
+// CBE Analytics = base plan (1,399/mo).
+// Finance and SBA cost 1,000/mo each WITHOUT CBE Analytics ("solo"),
+// and 500/mo each WITH it ("addon"). Termly/annual use the same discount
+// ratios as the base plan. When E-Learning is released: status:'active' + prices.
+const MODULES = {
+  cbe:       { label:'CBE Analytics', icon:'📈', status:'active', solo:1399, addon:1399, desc:'Mark sheets, analysis, reports & results SMS' },
+  finance:   { label:'Finance',       icon:'💰', status:'active', solo:1000, addon:500,  desc:'Fees, expenses, ledger & finance staff' },
+  sba:       { label:'SBA',           icon:'📊', status:'active', solo:1000, addon:500,  desc:'School-based assessment (SBA) page' },
+  elearning: { label:'E-Learning',    icon:'🎓', status:'soon',   solo:0,    addon:0,    desc:'Online lessons & assignments' }
+};
+// Base-plan prices — used to derive the termly/annual factors
+const BASE_TOTALS = { monthly:1399, termly:3499, annual:13388 };
+
+// amount/display are recalculated from the selected modules (see recalc())
 const PLANS = {
-  monthly: { name:'Monthly',  duration:'1 Month',   months:1,  amount:1399, display:'Ksh 1,399' },
-  termly:  { name:'Termly',   duration:'3 Months',  months:3,  amount:3499, display:'Ksh 3,499' },
-  annual:  { name:'Annual',   duration:'12 Months', months:12, amount:13388,display:'Ksh 13,388' }
+  monthly: { name:'Monthly',  duration:'1 Month',   months:1,  amount:1399,  display:'Ksh 1,399' },
+  termly:  { name:'Termly',   duration:'3 Months',  months:3,  amount:3499,  display:'Ksh 3,499' },
+  annual:  { name:'Annual',   duration:'12 Months', months:12, amount:13388, display:'Ksh 13,388' }
 };
 
 let selectedPlanId = 'monthly';
@@ -380,14 +419,145 @@ console.log('[Renew DEBUG] Page loaded with:', {
 el('modeBadge').innerHTML   = fromRegister ? '🏫 New School Registration' : '🔄 Subscription Renewal';
 el('pageSubtitle').textContent = fromRegister
   ? 'Complete payment to activate your school account'
-  : 'Renew your subscription to continue using the system';
+  : 'Renew or upgrade your subscription to continue using the system';
 
-// ── Manual payment fallback link — carries plan/uid/type context along ────
+// ══ MODULE SELECTION STATE ════════════════════════════════════════════════
+const activeModules = () => Object.keys(MODULES).filter(k => MODULES[k].status === 'active');
+let selModules   = new Set(['cbe']);   // default: base plan; user adds modules
+let paidSnapshot = null;               // taken when the STK prompt is sent
+let modulesPreloaded = false;
+
+const isFullSystem = () => activeModules().every(k => selModules.has(k));
+const fmtKsh = n => 'Ksh ' + Number(n).toLocaleString('en-US');
+
+// Add-ons are cheaper when CBE Analytics is in the set
+function monthlyFor(keys){
+  const withCbe = keys.includes('cbe');
+  return keys.reduce((s,k)=> s + ((withCbe ? MODULES[k].addon : MODULES[k].solo) || 0), 0);
+}
+function priceFor(period){
+  return Math.round(monthlyFor([...selModules]) * BASE_TOTALS[period] / BASE_TOTALS.monthly);
+}
+function moduleLabels(keys){
+  const act = activeModules();
+  if (act.length > 1 && act.every(k => keys.includes(k))) return 'Full System';
+  return keys.map(k => MODULES[k].label).join(', ');
+}
+// Legacy schools (no modules field) renew as the base plan they pay for
+function resolveModules(d){
+  let m = d && d.modules;
+  if (m == null) return ['cbe'];
+  if (!Array.isArray(m)) m = Object.keys(m).filter(k => m[k]);
+  if (m.includes('all')) return activeModules();
+  return m.filter(k => activeModules().includes(k));
+}
+
+function renderPicker(){
+  const box = el('mpBox'); if(!box) return;
+  const withCbe = selModules.has('cbe');
+  let html = '';
+  Object.keys(MODULES).forEach(k=>{
+    const m = MODULES[k];
+    if (m.status !== 'active'){
+      html += `<div class="mp-card off" data-k="${k}"><div class="mp-check"></div>
+        <div class="mp-info"><div class="mp-name">${m.icon} ${m.label}</div><div class="mp-desc">${m.desc}</div></div>
+        <div class="mp-price">Coming soon</div></div>`;
+      return;
+    }
+    let price, small;
+    if (k === 'cbe')      { price = fmtKsh(m.solo);          small = 'per month'; }
+    else if (withCbe)     { price = '+ ' + fmtKsh(m.addon);  small = 'per month'; }
+    else                  { price = fmtKsh(m.solo);          small = 'or ' + fmtKsh(m.addon) + ' with CBE Analytics'; }
+    html += `<div class="mp-card ${selModules.has(k)?'on':''}" data-k="${k}"><div class="mp-check">✓</div>
+      <div class="mp-info"><div class="mp-name">${m.icon} ${m.label}${k==='cbe'?'<span class="mp-chip">Base plan</span>':''}</div><div class="mp-desc">${m.desc}</div></div>
+      <div class="mp-price">${price}<small>${small}</small></div></div>`;
+  });
+  html += `<div class="mp-card mp-full ${isFullSystem()?'on':''}" data-full="1"><div class="mp-check">✓</div>
+    <div class="mp-info"><div class="mp-name">🌟 Select all modules</div><div class="mp-desc">Full system — ${fmtKsh(monthlyFor(activeModules()))} per month</div></div></div>`;
+  if (!withCbe && selModules.size){
+    const extra = monthlyFor([...selModules,'cbe']) - monthlyFor([...selModules]);
+    html += `<div class="mp-note">💡 Add CBE Analytics for just + ${fmtKsh(extra)} per month — Finance and SBA then cost ${fmtKsh(MODULES.finance.addon)} each.</div>`;
+  }
+  box.innerHTML = html;
+}
+
+// Recompute every plan price from the selected modules and refresh the UI
+function recalc(){
+  ['monthly','termly','annual'].forEach(p=>{
+    const amt = priceFor(p);
+    PLANS[p].amount  = amt;
+    PLANS[p].display = fmtKsh(amt);
+    const card = el('plan'+p.charAt(0).toUpperCase()+p.slice(1));
+    if(!card) return;
+    const a = card.querySelector('.plan-amount'); if(a) a.textContent = fmtKsh(amt);
+    const e = card.querySelector('.plan-equiv');  if(e) e.textContent = '≈ ' + fmtKsh(Math.round(amt / PLANS[p].months)) + '/mo';
+  });
+  const mo = priceFor('monthly');
+  [['termly',3],['annual',12]].forEach(([p,m])=>{
+    const b = document.querySelector('.bt-opt[data-plan="'+p+'"] .save-badge');
+    if(b && mo > 0) b.textContent = 'Save ' + Math.round((1 - priceFor(p)/(mo*m)) * 100) + '%';
+  });
+  el('summaryAmount').textContent = PLANS[selectedPlanId].display;
+  renderPicker();
+  wireManualFallbackLinks();
+}
+
+el('mpBox').addEventListener('click', e=>{
+  const c = e.target.closest('.mp-card'); if(!c) return;
+  if (c.dataset.full){
+    selModules = new Set(activeModules());
+  } else {
+    const k = c.dataset.k;
+    if (!MODULES[k] || MODULES[k].status !== 'active'){ toast('E-Learning is coming soon','err'); return; }
+    if (selModules.has(k)){
+      if (selModules.size === 1){ toast('Select at least one module','err'); return; }
+      selModules.delete(k);
+    } else selModules.add(k);
+  }
+  recalc();
+});
+
+// Renewals preselect the school's current modules; ?add=finance,sba ticks extra ones
+function preloadModules(){
+  const add = (urlParams.get('add') || '').split(',').filter(k => MODULES[k] && MODULES[k].status === 'active');
+  auth.onAuthStateChanged(async u=>{
+    if (modulesPreloaded) return;
+    modulesPreloaded = true;
+    let base = null;
+    if (!fromRegister){
+      const uid = uidFromUrl || (u && u.uid);
+      if (uid){
+        try{
+          const s = await db.collection('approvedSchools').doc(uid).get();
+          if (s.exists) base = resolveModules(s.data());
+        }catch(e){ console.warn('[Renew] could not read current modules:', e.message); }
+      }
+    }
+    if (base && base.length) selModules = new Set(base);
+    add.forEach(k => selModules.add(k));
+    if (!selModules.size) selModules = new Set(['cbe']);
+    recalc();
+  });
+}
+
+// Snapshot of what is being paid for — taken when the STK prompt is sent
+function takeSnapshot(){
+  return {
+    modules: [...selModules],
+    labels:  moduleLabels([...selModules]),
+    planId:  selectedPlanId,
+    amount:  PLANS[selectedPlanId].amount
+  };
+}
+const currentSnapshot = () => paidSnapshot || takeSnapshot();
+
+// ── Manual payment fallback link — carries plan/uid/type/modules along ────
 function buildManualPayUrl(){
   const params = new URLSearchParams();
   if (uidFromUrl) params.set('uid', uidFromUrl);
   params.set('type', fromRegister ? 'registration' : 'renewal');
   params.set('plan', selectedPlanId);
+  params.set('modules', [...selModules].join(','));
   return `/manual-pay?${params.toString()}`;
 }
 function wireManualFallbackLinks(){
@@ -439,6 +609,7 @@ function selectPlanCard(planId){
 
 function goToPayment(){
   const plan = PLANS[selectedPlanId];
+  el('summaryModules').textContent  = moduleLabels([...selModules]);
   el('summaryPlan').textContent     = plan.name;
   el('summaryDuration').textContent = plan.duration;
   el('summaryAmount2').textContent  = plan.display;
@@ -451,6 +622,7 @@ function goToPayment(){
 function goBackToPlans(){
   if(pollInterval) clearInterval(pollInterval);
   currentTxRef = null;
+  paidSnapshot = null;
   el('stkPending').style.display = 'none';
   el('payBtn').style.display     = '';
   el('phoneField').style.display = '';
@@ -502,12 +674,14 @@ async function initiatePayment(){
   const plan = PLANS[selectedPlanId];
 
   currentRequestId = makeRequestId();
+  paidSnapshot = takeSnapshot();   // lock in exactly what is being paid for
 
   const payload = {
     amount:  plan.amount,
     phone,
     userId:  fromRegister ? null : (uidFromUrl || auth.currentUser?.uid || null),
     plan:    selectedPlanId,
+    modules: paidSnapshot.modules,
     type:    fromRegister ? 'registration' : 'renewal',
     requestId: currentRequestId
   };
@@ -597,7 +771,8 @@ async function initiatePayment(){
   startPolling();
   sendTelegramAlert(
     `📱 <b>${fromRegister?'REGISTRATION':'RENEWAL'} PAYMENT INITIATED</b>\n\n`+
-    `📋 Plan: ${plan.name} — ${plan.display}\n📞 Phone: ${phone}\n`+
+    `📋 Plan: ${plan.name} — ${plan.display}\n`+
+    `🧩 Modules: ${paidSnapshot.labels}\n📞 Phone: ${phone}\n`+
     `🔖 TxRef: <code>${currentTxRef}</code>\n⏰ ${new Date().toLocaleString('en-KE')}`
   );
 }
@@ -653,7 +828,7 @@ function showRetry(msg){
 }
 function retryPayment(){
   if(pollInterval) clearInterval(pollInterval);
-  pollCount = 0; currentTxRef = null; currentRequestId = null;
+  pollCount = 0; currentTxRef = null; currentRequestId = null; paidSnapshot = null;
   el('stkPending').style.display = 'none';
   el('phoneField').style.display = '';
   el('payBtn').style.display     = '';
@@ -665,9 +840,10 @@ function retryPayment(){
   if(box){ box.style.background=''; box.style.borderColor=''; }
 }
 
-// ── THE CRITICAL FIX: write new subscriptionExpiry to Firestore ────────────
+// ── Write new subscriptionExpiry + modules to Firestore ────────────────────
 async function onPaymentConfirmed(){
-  const plan  = PLANS[selectedPlanId];
+  const snap  = currentSnapshot();                 // what was actually paid for
+  const plan  = PLANS[snap.planId];
   const phone = normalizePhone(el('phoneNumber').value.trim());
   const now   = new Date();
   const txRef = currentTxRef;
@@ -699,13 +875,16 @@ async function onPaymentConfirmed(){
         message:            '',
         renewedAt:          firebase.firestore.FieldValue.serverTimestamp(),
         renewedByTxRef:     txRef,
-        renewedPlan:        selectedPlanId
+        renewedPlan:        snap.planId,
+        modules:            snap.modules,
+        modulesUpdatedAt:   firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
 
       const userRef = db.collection('users').doc(uid);
       batch.set(userRef, {
         subscription: {
-          plan:       selectedPlanId,
+          plan:       snap.planId,
+          modules:    snap.modules,
           status:     'active',
           paidAt:     firebase.firestore.Timestamp.fromDate(now),
           expiresAt:  firebase.firestore.Timestamp.fromDate(expiry),
@@ -719,6 +898,7 @@ async function onPaymentConfirmed(){
         approvedSchoolsPath: `approvedSchools/${uid}`,
         usersPath: `users/${uid}`,
         newStatus: 'approved',
+        modules: snap.modules,
         newExpiry: expiry.toISOString()
       });
 
@@ -747,6 +927,7 @@ async function onPaymentConfirmed(){
       message:   'Firestore write failed after payment: ' + e.message,
       txRef,
       uid:       uid || 'unknown',
+      modules:   snap.modules,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).catch(()=>{});
   }
@@ -755,19 +936,23 @@ async function onPaymentConfirmed(){
   localStorage.setItem('cbe_pay_txRef',     txRef);
   localStorage.setItem('cbe_pay_phone',     phone);
   localStorage.setItem('cbe_pay_date',      now.toISOString());
-  localStorage.setItem('cbe_pay_plan',      selectedPlanId);
+  localStorage.setItem('cbe_pay_plan',      snap.planId);
+  localStorage.setItem('cbe_pay_modules',   JSON.stringify(snap.modules));   // read by register.html
+  localStorage.setItem('cbe_pay_amount',    String(snap.amount));            // read by register.html
   try{ sessionStorage.removeItem('cbe_sub_checked'); }catch(e){}
 
-  el('receiptPlan').textContent   = `${plan.name} (${plan.duration})`;
-  el('receiptAmount').textContent = plan.display;
-  el('receiptExpiry').textContent = expiryStr;
-  el('receiptRef').textContent    = txRef||'—';
-  el('receiptDate').textContent   = now.toLocaleString('en-KE');
-  el('receiptBox').style.display  = '';
+  el('receiptPlan').textContent    = `${plan.name} (${plan.duration})`;
+  el('receiptModules').textContent = snap.labels;
+  el('receiptAmount').textContent  = fmtKsh(snap.amount);
+  el('receiptExpiry').textContent  = expiryStr;
+  el('receiptRef').textContent     = txRef||'—';
+  el('receiptDate').textContent    = now.toLocaleString('en-KE');
+  el('receiptBox').style.display   = '';
 
   sendTelegramAlert(
     `✅ <b>PAYMENT CONFIRMED${firestoreOk?' + FIRESTORE UPDATED':' (localStorage only)'}</b>\n\n`+
-    `📋 Plan: ${plan.name} — ${plan.display}\n`+
+    `📋 Plan: ${plan.name} — ${fmtKsh(snap.amount)}\n`+
+    `🧩 Modules: ${snap.labels}\n`+
     `📞 Phone: ${phone}\n`+
     `📅 Expires: ${expiryStr}\n`+
     `🔖 TxRef: <code>${txRef}</code>\n`+
@@ -799,7 +984,8 @@ function doRedirect(){
 // ── Init ───────────────────────────────────────────────────────────────────
 function init(){
   selectPlan('monthly', document.querySelector('.bt-opt.sel'));
-  wireManualFallbackLinks();
+  recalc();
+  preloadModules();
 }
 init();
 
