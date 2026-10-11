@@ -3,6 +3,10 @@
    Data: approvedSchools/{schoolId}.modules
      ["finance"] | ["finance","sba"] | ["all"]   (missing = legacy full access)
    NOTE: this is the UI layer. Enforce the same rules in Firestore rules.
+
+   UPDATE: page guard now FAILS CLOSED and also checks suspension and
+   expiry. Use ModuleAccess.check(key) to gate a page before it loads
+   any data; ModuleAccess.guardPage(key) is kept as a backup overlay.
    ============================================================ */
 (function () {
   'use strict';
@@ -210,35 +214,60 @@
     };
   }
 
-  /* ---- 11. PAGE GUARD for finance / marksheet / analysis pages ---- */
-  function block(key, adminUrl) {
-    const m = MODULES[key] || { label: key, icon: '🔒' };
+  /* ---- 11. PAGE GUARD — fails CLOSED ----
+     check(key) resolves {ok:true} or {ok:false, why}, where why is one of:
+     'noauth' | 'norecord' | 'suspended' | 'expired' | 'module' | 'error'.
+     Any error reading the plan (network, rules) counts as NO access. */
+  async function check(key) {
+    const u = firebase.auth().currentUser;
+    if (!u) return { ok: false, why: 'noauth' };
+    try {
+      const db = firebase.firestore();
+      const us = await db.collection('users').doc(u.uid).get();
+      const sid = (us.exists && us.data().schoolId) || u.uid;
+      const s = await db.collection('approvedSchools').doc(sid).get();
+      if (!s.exists) return { ok: false, why: 'norecord' };
+      const d = s.data();
+      if (d.status === 'suspended') return { ok: false, why: 'suspended' };
+      const exp = d.subscriptionExpiry && d.subscriptionExpiry.toDate && d.subscriptionExpiry.toDate();
+      if (exp && exp <= new Date()) return { ok: false, why: 'expired' };
+      if (!(MODULES[key] && MODULES[key].status === 'active' && resolve(d).has(key))) return { ok: false, why: 'module' };
+      return { ok: true };
+    } catch (e) {
+      console.warn('[ModuleAccess] check failed:', e.message);
+      return { ok: false, why: 'error' };          // can't verify -> no access
+    }
+  }
+
+  function block(key, adminUrl, why) {
+    const m = MODULES[key] || { label: key };
+    const T = {
+      module:    [m.label + ' is not in your plan', 'Your school\'s subscription doesn\'t include this module.'],
+      expired:   ['Subscription expired', 'Your school\'s subscription has expired. Renew to continue.'],
+      suspended: ['Account suspended', 'Your school\'s account is suspended. Please contact the administrator.'],
+      norecord:  ['Access not configured', 'Your school\'s access is not set up yet.'],
+      error:     ['Could not verify your plan', 'Please check your connection and refresh. If this persists, contact your school admin.']
+    }[why] || ['Access blocked', 'Please contact your school admin.'];
+    const showUpgrade = why === 'module' || why === 'expired';
     const o = document.createElement('div');
     o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b1120;color:#e5e9f3;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;padding:20px;text-align:center';
     o.innerHTML = '<div style="max-width:380px"><div style="font-size:44px;margin-bottom:10px">🔒</div>' +
-      '<h2 style="font-size:20px;margin-bottom:8px">' + m.label + ' is not in your plan</h2>' +
-      '<p style="font-size:13px;color:#9aa6c4;line-height:1.7;margin-bottom:18px">Your school\'s subscription doesn\'t include this module. Upgrade to unlock it.</p>' +
-      '<a href="/renew?from=guard&add=' + encodeURIComponent(key) + '" style="display:block;padding:11px;background:#2563eb;color:#fff;border-radius:8px;font-weight:700;text-decoration:none;margin-bottom:10px">⬆️ Upgrade plan</a>' +
+      '<h2 style="font-size:20px;margin-bottom:8px">' + T[0] + '</h2>' +
+      '<p style="font-size:13px;color:#9aa6c4;line-height:1.7;margin-bottom:18px">' + T[1] + '</p>' +
+      (showUpgrade ? '<a href="/renew?from=guard&add=' + encodeURIComponent(key) + '" style="display:block;padding:11px;background:#2563eb;color:#fff;border-radius:8px;font-weight:700;text-decoration:none;margin-bottom:10px">⬆️ Upgrade plan</a>' : '') +
       '<a href="' + adminUrl + '" style="display:block;padding:11px;border:1.5px solid #232f48;color:#9aa6c4;border-radius:8px;font-weight:600;text-decoration:none">← Back to dashboard</a></div>';
     document.body.appendChild(o);
   }
+
   function guardPage(key, opts) {
     const adminUrl = (opts && opts.adminUrl) || 'admin';
-    const auth = firebase.auth(), db = firebase.firestore();
-    auth.onAuthStateChanged(async u => {
-      if (!u) return;                                   // the page's own login check handles this
-      try {
-        const us = await db.collection('users').doc(u.uid).get();
-        const sid = (us.exists && us.data().schoolId) || u.uid;
-        const s = await db.collection('approvedSchools').doc(sid).get();
-        const owned = resolve(s.exists ? s.data() : { modules: [] });
-        if (!(MODULES[key] && MODULES[key].status === 'active' && owned.has(key))) block(key, adminUrl);
-      } catch (e) {
-        console.warn('[ModuleAccess] guard check failed (rules enforce access):', e.message);  // fail-open; Firestore rules are the real lock
-      }
+    firebase.auth().onAuthStateChanged(async u => {
+      if (!u) return;                               // the page's own login check handles this
+      const r = await check(key);
+      if (!r.ok) block(key, adminUrl, r.why);
     });
   }
 
   inject();
-  window.ModuleAccess = { apply, can, guardPage, MODULES };
+  window.ModuleAccess = { apply, can, check, guardPage, MODULES };
 })();
