@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SBA Scores | CBE Admin</title>
+<title>School SBA Scores | CBE Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#f0f2f7;--s:#fff;--s2:#f6f8fc;--b:#e3e8f2;--t:#111827;--t2:#4b5675;--t3:#9ba8be;--a:#2563eb;--g:#059669;--r:#dc2626}
@@ -34,7 +34,7 @@ td input[type=number]{width:80px}td input[type=text]{width:130px}
 </style></head><body>
 <div id="tc"></div><div id="load">VERIFYING ACCESS…</div>
 <div id="app">
-<div id="top"><b>📝 SBA Scores</b><span style="flex:1"></span><i id="who" style="font-size:11px;color:var(--t3);font-style:normal"></i>
+<div id="top"><b>📝 School SBA Scores <span class="bd gr">DRAFT EXPORT</span></b><span style="flex:1"></span><i id="who" style="font-size:11px;color:var(--t3);font-style:normal"></i>
 <button class="btn o" onclick="location.href='/admin'">← Dashboard</button><button class="btn o" onclick="auth.signOut().then(()=>location.href=REGISTER_URL)">Sign Out</button></div>
 <div class="wrap">
 <div class="bar"><label>Assessment</label><select id="aSel" style="min-width:260px" onchange="pick()"></select><label>Stream</label><select id="sSel" onchange="renderAll()"><option value="">All</option></select><span id="aInfo" style="color:var(--t2)"></span></div>
@@ -46,15 +46,15 @@ td input[type=number]{width:80px}td input[type=text]{width:130px}
 </div>
 
 <div class="pane" id="p_verify">
- <div class="box" id="issues"></div>
- <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn g" onclick="verifyAll()">✔ Verify all entered</button><button class="btn" onclick="exportCsv()">⬇ Export CSV (verified only)</button></div>
+ <div class="box" id="issues"></div><div class="box"><b>Important:</b> This is an internal school draft CSV. It is <b>not confirmed as the official KNEC upload template</b>. Check the current KNEC CBA portal template before uploading.</div>
+ <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn g" onclick="verifyAll()">✔ Verify all entered</button><button class="btn" onclick="exportCsv()">⬇ Export school CSV (draft)</button></div>
  <div class="tcard"><table><thead><tr><th>#</th><th>Learner</th><th>Assessment No.</th><th>Score</th><th>Status</th><th>Entered by</th><th></th></tr></thead><tbody id="verTb"></tbody></table></div>
  <b>Export history</b>
  <div class="tcard" style="margin-top:8px"><table style="min-width:520px"><thead><tr><th>Date</th><th>Rows</th><th>Issues</th><th>Status</th><th></th></tr></thead><tbody id="batchTb"></tbody></table></div>
 </div>
 
 <div class="pane" id="p_setup">
- <div class="box">Enter each task <b>exactly as in the KNEC circular</b> (learning area, task, maximum score, dates, circular reference). Only the task details are stored here, not KNEC's task content.</div>
+ <div class="box">Enter each task <b>exactly as in the current KNEC circular</b> (learning area, task, maximum score, dates, circular reference). Only task details are stored here, not KNEC's task content. These fields and the CSV export are school-system fields; they are not proof of an official KNEC upload schema.</div>
  <div class="grid">
   <div><label>Grade</label><input id="gGrade" value="Grade 10"></div>
   <div><label>Year</label><input id="gYear" type="number"></div>
@@ -146,26 +146,28 @@ function renderEnter(){
     const sc=scores[s.id],ver=sc&&sc.status==='verified';
     return `<tr data-id="${s.id}"><td>${i+1}</td><td><b>${esc(nm(s))}</b></td><td>${esc(s.stream||'—')}</td>
     <td><input type="number" min="0" max="${cur.maxScore}" step="any" value="${sc&&sc.score!=null?sc.score:''}" ${ver?'disabled':''} oninput="dirty(this)"></td>
-    <td><input type="checkbox" ${sc&&sc.status==='absent'?'checked':''} ${ver?'disabled':''} onchange="dirty(this)"></td><td>${badge(sc)}</td></tr>`;}).join('')
+    <td><input type="checkbox" ${sc&&(sc.attendance==='Absent'||sc.status==='absent')?'checked':''} ${ver?'disabled':''} onchange="dirty(this)"></td><td>${badge(sc)}</td></tr>`;}).join('')
     :'<tr class="empty"><td colspan="6">No learners to show</td></tr>';
 }
 function dirty(el){el.closest('tr').dataset.d='1';}
 async function saveScores(){
+  if(!cur){toast('Select an assessment first','err');return;}
+  if(!Number.isFinite(Number(cur.maxScore))||Number(cur.maxScore)<=0){toast('Assessment maximum score is invalid','err');return;}
   const rows=[...document.querySelectorAll('#enterTb tr[data-d="1"]')];
   if(!rows.length){toast('Nothing changed');return;}
+  if(rows.length>450){toast('Save in smaller batches (maximum 450 changed learners at a time).','err');return;}
   const batch=db.batch();let n=0;
   for(const tr of rows){
     const s=roster.find(x=>x.id===tr.dataset.id),inp=tr.querySelector('input[type=number]'),abs=tr.querySelector('input[type=checkbox]').checked;
-    const raw=inp.value.trim();let score=null,status='absent';
+    const raw=inp.value.trim();let score=null,status='entered',attendance=abs?'Absent':'Present';
     if(!abs){
       if(raw===''){continue;}
       score=Number(raw);if(!isFinite(score)||score<0||score>cur.maxScore){toast(`${nm(s)}: score must be 0–${cur.maxScore}`,'err');return;}
-      status='entered';
     }
     batch.set(db.collection('sbaScores').doc(`${cur.id}_${s.id}`),{
       schoolId:SID,assessmentId:cur.id,studentId:s.id,grade:cur.grade,stream:s.stream||null,year:cur.year||null,
-      score,maxScore:cur.maxScore,status,enteredBy:U.uid,enteredByName:ME,updatedAt:FV.serverTimestamp(),
-      history:FV.arrayUnion({score,status,by:ME,at:new Date().toISOString()})},{merge:true});
+      score,maxScore:cur.maxScore,status,attendance,enteredBy:U.uid,enteredByName:ME,updatedAt:FV.serverTimestamp(),
+      history:FV.arrayUnion({score,status,attendance,by:ME,at:new Date().toISOString()})},{merge:true});
     n++;
   }
   if(!n){toast('No complete rows to save','err');return;}
@@ -179,9 +181,9 @@ async function saveScores(){
 function issueList(){
   const rows=vis(),out=[];
   rows.forEach(s=>{const sc=scores[s.id];
-    if(!s.assessmentNumber)out.push(`${nm(s)}: no KNEC assessment number`);
+    if(!s.assessmentNumber)out.push(`${nm(s)}: missing assessment number`);
     if(!sc)out.push(`${nm(s)}: no score entered`);
-    else if(sc.status==='entered')out.push(`${nm(s)}: not yet verified`);});
+    else if(sc.status!=='verified')out.push(`${nm(s)}: not yet verified`);});
   return out;
 }
 function renderVerify(){
@@ -190,7 +192,7 @@ function renderVerify(){
   $('verTb').innerHTML=rows.length?rows.map((s,i)=>{const sc=scores[s.id];
     return `<tr><td>${i+1}</td><td><b>${esc(nm(s))}</b></td>
     <td><input type="text" value="${esc(s.assessmentNumber||'')}" ${isOwner()?`onchange="setAsmNo('${s.id}',this.value)"`:'disabled'}></td>
-    <td>${sc?(sc.status==='absent'?'—':sc.score):'—'}</td><td>${badge(sc)}</td><td style="font-size:11px">${esc(sc?.enteredByName||'—')}</td>
+    <td>${sc?(sc.attendance==='Absent'||sc.status==='absent'?'Absent':(sc.score??'—')):'—'}</td><td>${badge(sc)}</td><td style="font-size:11px">${esc(sc?.enteredByName||'—')}</td>
     <td>${sc&&sc.status==='entered'?`<button class="btn g" onclick="verifyOne('${s.id}')">Verify</button>`:sc&&sc.status==='verified'?`<button class="btn o" onclick="reopen('${s.id}')">Reopen</button>`:''}</td></tr>`;}).join('')
     :'<tr class="empty"><td colspan="7">No learners</td></tr>';
   $('batchTb').innerHTML=batches.length?batches.map(b=>`<tr><td>${b.createdAt?.toDate?b.createdAt.toDate().toLocaleString():'—'}</td><td>${b.rowCount}</td><td>${b.issuesFound}</td><td><span class="bd ${b.status==='confirmed_uploaded'?'ok':''}">${esc(b.status)}</span></td>
@@ -213,21 +215,31 @@ async function verifyAll(){
   try{await b.commit();toast(`Verified ${ok.length}${skipped?` (${skipped} skipped: entered by you)`:''}`);await pick();}catch(e){toast('Failed: '+e.message,'err');}
 }
 async function reopen(id){
-  const sc=scores[id];if(!confirm('Reopen this verified score for correction?'))return;
-  try{await db.collection('sbaScores').doc(sc.id).update(vUpd(sc,'entered'));toast('Reopened');await pick();}catch(e){toast('Failed: '+e.message,'err');}
+  const sc=scores[id];
+  const reason=prompt('Enter the reason for reopening this score (required):');
+  if(reason===null)return;
+  if(!reason.trim()){toast('A reason is required to reopen a score','err');return;}
+  try{
+    await db.collection('sbaScores').doc(sc.id).update({
+      ...vUpd(sc,'entered'),
+      reopenedBy:U.uid,reopenedByName:ME,reopenedAt:FV.serverTimestamp(),reopenReason:reason.trim(),
+      history:FV.arrayUnion({score:sc.score,status:'entered',attendance:sc.attendance||'Present',by:ME,reason:reason.trim(),action:'reopened',at:new Date().toISOString()})
+    });
+    toast('Score reopened; reason recorded');await pick();
+  }catch(e){toast('Failed: '+e.message,'err');}
 }
 const csv=v=>`"${String(v??'').replace(/"/g,'""')}"`;
 async function exportCsv(){
   if(!cur)return;
   const rows=vis().filter(s=>scores[s.id]&&scores[s.id].status==='verified'),iss=issueList();
   if(!rows.length){toast('No verified scores to export','err');return;}
-  if(iss.length&&!confirm(`${iss.length} issue(s) remain. Export the ${rows.length} verified rows anyway?`))return;
+  if(iss.length){toast(`Resolve ${iss.length} issue(s) before exporting. This draft export requires complete, verified records.`,'err');return;}
   const head=['Assessment Number','UPI','Learner Name','Grade','Stream','Learning Area','Task','Score','Attendance'];
   const lines=[head.map(csv).join(',')].concat(rows.map(s=>{const sc=scores[s.id];
-    return [s.assessmentNumber||'',s.upi||'',nm(s),cur.grade,s.stream||'',cur.learningArea,cur.taskTitle,sc.status==='absent'?'':sc.score,sc.status==='absent'?'Absent':'Present'].map(csv).join(',');}));
+    return [s.assessmentNumber||'',s.upi||'',nm(s),cur.grade,s.stream||'',cur.learningArea,cur.taskTitle,(sc.attendance==='Absent'||sc.status==='absent')?'':sc.score,(sc.attendance==='Absent'||sc.status==='absent')?'Absent':'Present'].map(csv).join(',');}));
   const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=`SBA_${cur.grade}_${cur.learningArea}_${cur.taskTitle}.csv`.replace(/\s+/g,'_');a.click();
-  try{await db.collection('exportBatches').add({schoolId:SID,assessmentId:cur.id,grade:cur.grade,year:cur.year||null,createdBy:U.uid,createdByName:ME,createdAt:FV.serverTimestamp(),rowCount:rows.length,issuesFound:iss.length,issues:iss.slice(0,50),templateVersion:'draft-1',status:'exported'});await pick();}
+  a.href=URL.createObjectURL(blob);a.download=`SCHOOL_SBA_DRAFT_${cur.year||'year'}_${cur.grade}_${cur.learningArea}_${cur.taskTitle}.csv`.replace(/[^a-zA-Z0-9._-]+/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  try{await db.collection('exportBatches').add({schoolId:SID,assessmentId:cur.id,grade:cur.grade,year:cur.year||null,createdBy:U.uid,createdByName:ME,createdAt:FV.serverTimestamp(),rowCount:rows.length,issuesFound:iss.length,issues:iss.slice(0,50),templateVersion:'school-draft-2',exportLabel:'INTERNAL SCHOOL DRAFT — NOT VERIFIED AS KNEC TEMPLATE',status:'exported'});await pick();}
   catch(e){toast('Export saved locally, but batch record failed: '+e.message,'err');}
 }
 async function markUploaded(id){
@@ -240,7 +252,9 @@ async function markUploaded(id){
 async function addAssessment(){
   const v=id=>$(id).value.trim(),max=Number(v('gMax'));
   if(!v('gGrade')||!v('gArea')||!v('gTitle')){toast('Grade, learning area and task title are required','err');return;}
-  if(!max||max<=0){toast('Enter a valid maximum score','err');return;}
+  if(!Number.isFinite(max)||max<=0){toast('Enter a valid maximum score','err');return;}
+  if(v('gYear')&&!Number.isInteger(Number(v('gYear')))){toast('Enter a valid year','err');return;}
+  if(v('gOpen')&&v('gDead')&&v('gDead')<v('gOpen')){toast('Upload deadline cannot be before the opening date','err');return;}
   try{
     await db.collection('sbaAssessments').add({schoolId:SID,grade:v('gGrade'),year:Number(v('gYear'))||null,learningArea:v('gArea'),type:v('gType'),taskTitle:v('gTitle'),maxScore:max,
       windowOpens:v('gOpen')||null,uploadDeadline:v('gDead')||null,circularRef:v('gRef')||null,createdBy:U.uid,createdByName:ME,createdAt:FV.serverTimestamp()});
