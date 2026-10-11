@@ -47,11 +47,8 @@
   function can(key) {
     return !!MODULES[key] && MODULES[key].status === 'active' && state.owned.has(key);
   }
-  function waLink(keys) {
-    const names = keys.map(k => MODULES[k].label).join(', ');
-    const school = (state.raw && state.raw.schoolName) || '';
-    const msg = `Hello, I'd like to add ${names} to my CBE subscription${school ? ' (' + school + ')' : ''}.`;
-    return `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+  function upgradeLink(keys) {
+    return '/renew?from=guard&add=' + encodeURIComponent((keys || []).join(','));
   }
   const say = (m, t) => { if (typeof window.toast === 'function') window.toast(m, t || 'info'); };
 
@@ -119,7 +116,7 @@
     d.innerHTML = '<div class="modal" style="max-width:400px"><div class="modal-head"><div class="modal-title" id="maTitle"></div>' +
       '<button class="modal-close" id="maClose">✕</button></div><div class="modal-body"><div class="confirm-icon" id="maIcon"></div>' +
       '<div class="confirm-msg" id="maMsg"></div></div><div class="modal-foot"><button class="btn btn-outline" id="maPlan">View my plan</button>' +
-      '<a class="btn btn-primary" id="maWa" target="_blank" rel="noopener" style="text-decoration:none">💬 Upgrade</a></div></div>';
+      '<a class="btn btn-primary" id="maWa" style="text-decoration:none">⬆️ Upgrade plan</a></div></div>';
     document.body.appendChild(d);
     d.addEventListener('click', e => { if (e.target === d) d.classList.remove('open'); });
     d.querySelector('#maClose').onclick = () => d.classList.remove('open');
@@ -138,7 +135,7 @@
     d.querySelector('#maIcon').textContent = m.icon;
     d.querySelector('#maMsg').innerHTML = '<strong>' + m.label + '</strong> — ' + m.desc +
       '<br><br>Add this module to your subscription to unlock it.';
-    d.querySelector('#maWa').href = waLink([key]);
+    d.querySelector('#maWa').href = upgradeLink([key]);
     d.classList.add('open');
   }
 
@@ -156,13 +153,13 @@
       '<div><div style="font-family:\'Space Grotesk\',sans-serif;font-size:16px;font-weight:800">' +
       (full ? '🌟 Full System' : state.owned.size + ' of ' + active.length + ' modules active') + '</div>' +
       '<div style="font-size:12px;color:var(--text3);margin-top:2px">' + (exp ? 'Subscription valid until ' + exp : 'Subscription active') + '</div></div>' +
-      (full ? '' : '<a class="btn btn-primary" target="_blank" rel="noopener" style="text-decoration:none" href="' + waLink(missing) + '">⬆️ Upgrade to Full System</a>') +
+      (full ? '' : '<a class="btn btn-primary" style="text-decoration:none" href="' + upgradeLink(missing) + '">⬆️ Upgrade to Full System</a>') +
       '</div></div>';
     box.innerHTML = Object.keys(MODULES).map(k => {
       const m = MODULES[k], ok = can(k), soon = m.status === 'soon';
       const chip = soon ? '<span class="sbadge pending">Coming soon</span>'
         : ok ? '<span class="sbadge active">Included</span>' : '<span class="sbadge suspended">Not included</span>';
-      const btn = (!ok && !soon) ? '<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start" href="' + waLink([k]) + '">➕ Add to plan</a>' : '';
+      const btn = (!ok && !soon) ? '<a class="btn btn-outline btn-sm" style="text-decoration:none;align-self:flex-start" href="' + upgradeLink([k]) + '">➕ Add to plan</a>' : '';
       return '<div class="ma-card' + (ok ? ' on' : '') + '"><h4><span>' + m.icon + ' ' + m.label + '</span>' + chip + '</h4><p>' + m.desc + '</p>' + btn + '</div>';
     }).join('');
   }
@@ -221,7 +218,7 @@
     o.innerHTML = '<div style="max-width:380px"><div style="font-size:44px;margin-bottom:10px">🔒</div>' +
       '<h2 style="font-size:20px;margin-bottom:8px">' + m.label + ' is not in your plan</h2>' +
       '<p style="font-size:13px;color:#9aa6c4;line-height:1.7;margin-bottom:18px">Your school\'s subscription doesn\'t include this module. Upgrade to unlock it.</p>' +
-      '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent("Hello, I'd like to add " + m.label + ' to my CBE subscription.') + '" target="_blank" rel="noopener" style="display:block;padding:11px;background:#16a34a;color:#fff;border-radius:8px;font-weight:700;text-decoration:none;margin-bottom:10px">💬 Upgrade via WhatsApp</a>' +
+      '<a href="/renew?from=guard&add=' + encodeURIComponent(key) + '" style="display:block;padding:11px;background:#2563eb;color:#fff;border-radius:8px;font-weight:700;text-decoration:none;margin-bottom:10px">⬆️ Upgrade plan</a>' +
       '<a href="' + adminUrl + '" style="display:block;padding:11px;border:1.5px solid #232f48;color:#9aa6c4;border-radius:8px;font-weight:600;text-decoration:none">← Back to dashboard</a></div>';
     document.body.appendChild(o);
   }
