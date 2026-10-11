@@ -140,5 +140,5 @@ function clearSettingsCache() {
   // Also clear old shared key if present
   localStorage.removeItem('cbe_school_settings');
         }
-   <script src="module-access.js"></script>
+   
     
