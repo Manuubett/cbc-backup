@@ -682,6 +682,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="/module-access.js"></script>
 <script>
 firebase.initializeApp({
   apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
@@ -755,7 +756,7 @@ window.onTermChange=function(){
 // ══════════════════════════════════════════════
 // AUTH
 // ══════════════════════════════════════════════
-const _authReady=new Promise(resolve=>{
+const _authRaw=new Promise(resolve=>{
   const unsub=firebase.auth().onAuthStateChanged(async u=>{
     unsub();
     if(!u){ window.location.href='/admin'; resolve(null); return; }
@@ -774,6 +775,17 @@ const _authReady=new Promise(resolve=>{
       } else { window.location.href='/admin'; resolve(null); }
     }catch(e){ console.warn('[Analysis] Auth profile read failed:',e.message); window.location.href='/admin'; resolve(null); }
   });
+});
+
+const _authReady=_authRaw.then(async sid=>{
+  if(!sid) return null;
+  if(!window.ModuleAccess){
+    document.body.innerHTML='<div style="padding:40px;text-align:center;font-weight:700;color:#dc2626">Could not load plan checker. Please refresh.</div>';
+    return null;
+  }
+  const acc=await ModuleAccess.check('cbe');
+  if(!acc.ok){ ModuleAccess.guardPage('cbe',{adminUrl:'/admin'}); return null; }
+  return sid;
 });
 
 function _getSchoolId(){ if(_analysisSchoolId) return Promise.resolve(_analysisSchoolId); return _authReady; }
