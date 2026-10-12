@@ -12,7 +12,7 @@
   'use strict';
   if (window.ModuleAccess) return;
 
-  /* ---- 1. MODULE CATALOG (flip elearning to 'active' when released) ---- */
+  /* ---- 1. MODULE CATALOG ---- */
   const MODULES = {
     finance:   { label: 'Finance',       icon: '💰', status: 'active', desc: 'Fee collection, expenses, ledger, capitation and finance staff.' },
     sba:       { label: 'SBA',           icon: '📊', status: 'active', desc: 'School-based assessment (SBA) page.' },
@@ -22,17 +22,24 @@
   const CORE = ['Dashboard', 'Teachers', 'Admissions', 'Referrals', 'Settings', 'Announcements'];
   const WA = '254704518130';
 
-  /* ---- 2. WHICH MENU ITEMS BELONG TO WHICH MODULE ---- */
+  /* ---- 2. WHICH MENU ITEMS BELONG TO WHICH MODULE ----
+     Selectors support both clean URLs (/marksheet) and legacy (marksheet)
+     so the file works regardless of which href format the admin page uses. */
   const GATES = [
-    ['a[href="finance"]', 'finance'],
-    ['[data-page="staff"]', 'finance'],
-    ['a[href="marksheet"]', 'cbe'],
-    ['a[href="sba"]', 'sba'],            // change "sba" if your SBA page has a different link
-    ['a[href="analysis"]', 'cbe'],
-    ['[data-page="elearning"]', 'elearning'],
-    ['[onclick*="sbNav(\'elearning\')"]', 'elearning']
+    ['a[href="finance"], a[href="/finance"]',       'finance'],
+    ['[data-page="staff"]',                         'finance'],
+    ['a[href="marksheet"], a[href="/marksheet"]',   'cbe'],
+    ['a[href="analysis"],  a[href="/analysis"]',    'cbe'],
+    ['a[href="sba"],       a[href="/sba"]',          'sba'],
+    ['[data-page="elearning"]',                     'elearning'],
+    ['[onclick*="sbNav(\'elearning\')"]',           'elearning']
   ];
-  const PAGE_MODULE = { staff: 'finance', elearning: 'elearning' };
+
+  /* Maps page keys (used in sbNav) to modules */
+  const PAGE_MODULE = {
+    staff:      'finance',
+    elearning:  'elearning'
+  };
 
   const state = { loaded: false, owned: new Set(), raw: {} };
   let pendingPage = null;
@@ -76,12 +83,14 @@
     const pg = document.createElement('div');
     pg.className = 'page-view';
     pg.id = 'pagePlan';
-    pg.innerHTML = '<div id="planSummary"></div><div class="ma-grid" id="planCards"></div>' +
+    pg.innerHTML =
+      '<div id="planSummary"></div>' +
+      '<div class="ma-grid" id="planCards"></div>' +
       '<div class="panel"><div class="panel-head"><div class="panel-title">✅ Always included</div></div>' +
       '<div class="panel-body" style="font-size:12.5px;color:var(--text2);line-height:1.8">' + CORE.join(' · ') + '</div></div>';
     outer.appendChild(pg);
 
-    const settings = document.querySelector('a.sb-item[href="/settings"]');
+    const settings = document.querySelector('a.sb-item[href="/settings"], a.sb-item[href="settings"]');
     if (settings) {
       const b = document.createElement('button');
       b.className = 'sb-item';
@@ -90,7 +99,13 @@
       b.addEventListener('click', () => window.sbNav('plan'));
       settings.parentNode.insertBefore(b, settings);
     }
-    GATES.forEach(([sel, key]) => document.querySelectorAll(sel).forEach(n => { n.dataset.module = key; }));
+
+    // Apply data-module attributes to all gated elements
+    GATES.forEach(([sel, key]) => {
+      try {
+        document.querySelectorAll(sel).forEach(n => { n.dataset.module = key; });
+      } catch (_) {}
+    });
   }
 
   /* ---- 5. DECORATE MENU (lock icons) ---- */
@@ -117,15 +132,27 @@
     d.className = 'overlay';
     d.id = 'maOverlay';
     d.style.zIndex = '650';
-    d.innerHTML = '<div class="modal" style="max-width:400px"><div class="modal-head"><div class="modal-title" id="maTitle"></div>' +
-      '<button class="modal-close" id="maClose">✕</button></div><div class="modal-body"><div class="confirm-icon" id="maIcon"></div>' +
-      '<div class="confirm-msg" id="maMsg"></div></div><div class="modal-foot"><button class="btn btn-outline" id="maPlan">View my plan</button>' +
-      '<a class="btn btn-primary" id="maWa" style="text-decoration:none">⬆️ Upgrade plan</a></div></div>';
+    d.innerHTML =
+      '<div class="modal" style="max-width:400px">' +
+        '<div class="modal-head">' +
+          '<div class="modal-title" id="maTitle"></div>' +
+          '<button class="modal-close" id="maClose">✕</button>' +
+        '</div>' +
+        '<div class="modal-body">' +
+          '<div class="confirm-icon" id="maIcon"></div>' +
+          '<div class="confirm-msg" id="maMsg"></div>' +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button class="btn btn-outline" id="maPlan">View my plan</button>' +
+          '<a class="btn btn-primary" id="maWa" style="text-decoration:none">⬆️ Upgrade plan</a>' +
+        '</div>' +
+      '</div>';
     document.body.appendChild(d);
     d.addEventListener('click', e => { if (e.target === d) d.classList.remove('open'); });
     d.querySelector('#maClose').onclick = () => d.classList.remove('open');
     d.querySelector('#maPlan').onclick = () => { d.classList.remove('open'); window.sbNav('plan'); };
   }
+
   function showLocked(key) {
     const m = MODULES[key];
     if (!m) return;
@@ -137,7 +164,8 @@
     const d = document.getElementById('maOverlay');
     d.querySelector('#maTitle').textContent = '🔒 ' + m.label + ' is not in your plan';
     d.querySelector('#maIcon').textContent = m.icon;
-    d.querySelector('#maMsg').innerHTML = '<strong>' + m.label + '</strong> — ' + m.desc +
+    d.querySelector('#maMsg').innerHTML =
+      '<strong>' + m.label + '</strong> — ' + m.desc +
       '<br><br>Add this module to your subscription to unlock it.';
     d.querySelector('#maWa').href = upgradeLink([key]);
     d.classList.add('open');
@@ -150,21 +178,39 @@
     const active = activeKeys();
     const missing = active.filter(k => !can(k));
     const exp = state.raw && state.raw.subscriptionExpiry && state.raw.subscriptionExpiry.toDate
-      ? state.raw.subscriptionExpiry.toDate().toLocaleDateString('en-KE', { day: '2-digit', month: 'short', year: 'numeric' }) : null;
+      ? state.raw.subscriptionExpiry.toDate().toLocaleDateString('en-KE', { day: '2-digit', month: 'short', year: 'numeric' })
+      : null;
     const full = missing.length === 0;
+
     document.getElementById('planSummary').innerHTML =
-      '<div class="panel" style="margin-bottom:16px"><div class="panel-body" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">' +
-      '<div><div style="font-family:\'Space Grotesk\',sans-serif;font-size:16px;font-weight:800">' +
-      (full ? '🌟 Full System' : state.owned.size + ' of ' + active.length + ' modules active') + '</div>' +
-      '<div style="font-size:12px;color:var(--text3);margin-top:2px">' + (exp ? 'Subscription valid until ' + exp : 'Subscription active') + '</div></div>' +
-      (full ? '' : '<a class="btn btn-primary" style="text-decoration:none" href="' + upgradeLink(missing) + '">⬆️ Upgrade to Full System</a>') +
-      '</div></div>';
+      '<div class="panel" style="margin-bottom:16px">' +
+        '<div class="panel-body" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">' +
+          '<div>' +
+            '<div style="font-family:\'Space Grotesk\',sans-serif;font-size:16px;font-weight:800">' +
+              (full ? '🌟 Full System' : state.owned.size + ' of ' + active.length + ' modules active') +
+            '</div>' +
+            '<div style="font-size:12px;color:var(--text3);margin-top:2px">' +
+              (exp ? 'Subscription valid until ' + exp : 'Subscription active') +
+            '</div>' +
+          '</div>' +
+          (full ? '' : '<a class="btn btn-primary" style="text-decoration:none" href="' + upgradeLink(missing) + '">⬆️ Upgrade to Full System</a>') +
+        '</div>' +
+      '</div>';
+
     box.innerHTML = Object.keys(MODULES).map(k => {
       const m = MODULES[k], ok = can(k), soon = m.status === 'soon';
-      const chip = soon ? '<span class="sbadge pending">Coming soon</span>'
-        : ok ? '<span class="sbadge active">Included</span>' : '<span class="sbadge suspended">Not included</span>';
-      const btn = (!ok && !soon) ? '<a class="btn btn-outline btn-sm" style="text-decoration:none;align-self:flex-start" href="' + upgradeLink([k]) + '">➕ Add to plan</a>' : '';
-      return '<div class="ma-card' + (ok ? ' on' : '') + '"><h4><span>' + m.icon + ' ' + m.label + '</span>' + chip + '</h4><p>' + m.desc + '</p>' + btn + '</div>';
+      const chip = soon
+        ? '<span class="sbadge pending">Coming soon</span>'
+        : ok
+          ? '<span class="sbadge active">Included</span>'
+          : '<span class="sbadge suspended">Not included</span>';
+      const btn = (!ok && !soon)
+        ? '<a class="btn btn-outline btn-sm" style="text-decoration:none;align-self:flex-start" href="' + upgradeLink([k]) + '">➕ Add to plan</a>'
+        : '';
+      return '<div class="ma-card' + (ok ? ' on' : '') + '">' +
+        '<h4><span>' + m.icon + ' ' + m.label + '</span>' + chip + '</h4>' +
+        '<p>' + m.desc + '</p>' + btn +
+        '</div>';
     }).join('');
   }
 
@@ -176,11 +222,12 @@
     state.loaded = true;
     inject();
     decorate();
+
     const pg = document.getElementById('pagePlan');
     if (pg && pg.classList.contains('active')) renderPlan();
 
     const cur = (typeof _currentPage !== 'undefined') ? _currentPage : null;
-    if (cur && PAGE_MODULE[cur] && !can(PAGE_MODULE[cur])) window.sbNav('dashboard');   // plan changed while viewing
+    if (cur && PAGE_MODULE[cur] && !can(PAGE_MODULE[cur])) window.sbNav('dashboard');
     if (first && pendingPage) { const p = pendingPage; pendingPage = null; window.sbNav(p); }
   }
 
@@ -188,7 +235,12 @@
   document.addEventListener('click', e => {
     const n = e.target.closest && e.target.closest('[data-module]');
     if (!n) return;
-    if (!state.loaded) { e.preventDefault(); e.stopImmediatePropagation(); say('Checking your plan…'); return; }
+    if (!state.loaded) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      say('Checking your plan…');
+      return;
+    }
     const k = n.dataset.module;
     if (can(k)) return;
     e.preventDefault();
@@ -217,52 +269,64 @@
   /* ---- 11. PAGE GUARD — fails CLOSED ----
      check(key) resolves {ok:true} or {ok:false, why}, where why is one of:
      'noauth' | 'norecord' | 'suspended' | 'expired' | 'module' | 'error'.
-     Any error reading the plan (network, rules) counts as NO access. */
+     Any error reading the plan (network, rules) counts as NO access.
+     schoolId resolution: admins have uid==schoolId; teachers store schoolId
+     in their users profile. We read users/{uid} first then approvedSchools. */
   async function check(key) {
     const u = firebase.auth().currentUser;
     if (!u) return { ok: false, why: 'noauth' };
     try {
       const db = firebase.firestore();
+      // Resolve schoolId — admin uid IS schoolId; teacher has schoolId in profile
       const us = await db.collection('users').doc(u.uid).get();
       const sid = (us.exists && us.data().schoolId) || u.uid;
       const s = await db.collection('approvedSchools').doc(sid).get();
-      if (!s.exists) return { ok: false, why: 'norecord' };
+      if (!s.exists)                          return { ok: false, why: 'norecord' };
       const d = s.data();
-      if (d.status === 'suspended') return { ok: false, why: 'suspended' };
-      const exp = d.subscriptionExpiry && d.subscriptionExpiry.toDate && d.subscriptionExpiry.toDate();
-      if (exp && exp <= new Date()) return { ok: false, why: 'expired' };
-      if (!(MODULES[key] && MODULES[key].status === 'active' && resolve(d).has(key))) return { ok: false, why: 'module' };
+      if (d.status === 'suspended')           return { ok: false, why: 'suspended' };
+      const exp = d.subscriptionExpiry?.toDate?.();
+      if (exp && exp <= new Date())           return { ok: false, why: 'expired' };
+      if (!(MODULES[key]?.status === 'active' && resolve(d).has(key)))
+                                              return { ok: false, why: 'module' };
       return { ok: true };
     } catch (e) {
       console.warn('[ModuleAccess] check failed:', e.message);
-      return { ok: false, why: 'error' };          // can't verify -> no access
+      return { ok: false, why: 'error' };    // can't verify → no access
     }
   }
 
+  /* ---- 12. BLOCK OVERLAY (full-page, fails closed) ---- */
   function block(key, adminUrl, why) {
     const m = MODULES[key] || { label: key };
     const T = {
-      module:    [m.label + ' is not in your plan', 'Your school\'s subscription doesn\'t include this module.'],
-      expired:   ['Subscription expired', 'Your school\'s subscription has expired. Renew to continue.'],
-      suspended: ['Account suspended', 'Your school\'s account is suspended. Please contact the administrator.'],
-      norecord:  ['Access not configured', 'Your school\'s access is not set up yet.'],
-      error:     ['Could not verify your plan', 'Please check your connection and refresh. If this persists, contact your school admin.']
+      module:    [m.label + ' is not in your plan',  'Your school\'s subscription doesn\'t include this module.'],
+      expired:   ['Subscription expired',             'Your school\'s subscription has expired. Renew to continue.'],
+      suspended: ['Account suspended',                'Your school\'s account is suspended. Please contact the administrator.'],
+      norecord:  ['Access not configured',            'Your school\'s access is not set up yet. Please contact the administrator.'],
+      error:     ['Could not verify your plan',       'Please check your connection and refresh. If this persists, contact your school admin.']
     }[why] || ['Access blocked', 'Please contact your school admin.'];
+
     const showUpgrade = why === 'module' || why === 'expired';
     const o = document.createElement('div');
     o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b1120;color:#e5e9f3;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;padding:20px;text-align:center';
-    o.innerHTML = '<div style="max-width:380px"><div style="font-size:44px;margin-bottom:10px">🔒</div>' +
-      '<h2 style="font-size:20px;margin-bottom:8px">' + T[0] + '</h2>' +
-      '<p style="font-size:13px;color:#9aa6c4;line-height:1.7;margin-bottom:18px">' + T[1] + '</p>' +
-      (showUpgrade ? '<a href="/renew?from=guard&add=' + encodeURIComponent(key) + '" style="display:block;padding:11px;background:#2563eb;color:#fff;border-radius:8px;font-weight:700;text-decoration:none;margin-bottom:10px">⬆️ Upgrade plan</a>' : '') +
-      '<a href="' + adminUrl + '" style="display:block;padding:11px;border:1.5px solid #232f48;color:#9aa6c4;border-radius:8px;font-weight:600;text-decoration:none">← Back to dashboard</a></div>';
+    o.innerHTML =
+      '<div style="max-width:380px">' +
+        '<div style="font-size:44px;margin-bottom:10px">🔒</div>' +
+        '<h2 style="font-size:20px;margin-bottom:8px">' + T[0] + '</h2>' +
+        '<p style="font-size:13px;color:#9aa6c4;line-height:1.7;margin-bottom:18px">' + T[1] + '</p>' +
+        (showUpgrade
+          ? '<a href="/renew?from=guard&add=' + encodeURIComponent(key) + '" style="display:block;padding:11px;background:#2563eb;color:#fff;border-radius:8px;font-weight:700;text-decoration:none;margin-bottom:10px">⬆️ Upgrade plan</a>'
+          : '') +
+        '<a href="' + adminUrl + '" style="display:block;padding:11px;border:1.5px solid #232f48;color:#9aa6c4;border-radius:8px;font-weight:600;text-decoration:none">← Back to dashboard</a>' +
+      '</div>';
     document.body.appendChild(o);
   }
 
+  /* ---- 13. GUARD PAGE (call at top of any gated page) ---- */
   function guardPage(key, opts) {
-    const adminUrl = (opts && opts.adminUrl) || 'admin';
+    const adminUrl = (opts && opts.adminUrl) || '/admin';   // clean URL
     firebase.auth().onAuthStateChanged(async u => {
-      if (!u) return;                               // the page's own login check handles this
+      if (!u) return;   // page's own login check handles redirect
       const r = await check(key);
       if (!r.ok) block(key, adminUrl, r.why);
     });
