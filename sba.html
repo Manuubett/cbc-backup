@@ -1,219 +1,588 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>School SBA Scores | CBE Admin</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#1a56db">
+<title>SBA Scores | CBE Mark Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Familjen+Grotesk:wght@700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#f0f2f7;--s:#fff;--s2:#f6f8fc;--b:#e3e8f2;--t:#111827;--t2:#4b5675;--t3:#9ba8be;--a:#2563eb;--g:#059669;--r:#dc2626}
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--t);font-size:13px}
-#load{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--t3);z-index:900}
+:root{
+  --bg:#e8ecf4;--surface:#fff;--surf2:#f3f5fa;--border:#dce1ec;
+  --text:#131c2e;--text2:#4f6080;--text3:#9aaabb;
+  --accent:#1a56db;--ah:#1447c0;--alight:#eff4ff;
+  --green:#059669;--green-bg:#ecfdf5;--green-bd:#a7f3d0;
+  --red:#dc2626;--red-bg:#fef2f2;--red-bd:#fecaca;
+  --amber:#d97706;--amber-bg:#fef3c7;--amber-bd:#fde68a;
+  --sh:0 1px 3px rgba(0,0,0,.05);--sh2:0 8px 24px rgba(0,0,0,.1);
+  --r:10px;--r2:6px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;min-height:100vh}
+
+/* ── LOAD ── */
+#load{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:900}
+.load-spin{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .65s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 #app{display:none}
-#top{background:var(--s);border-bottom:1px solid var(--b);height:52px;display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:50}
-.wrap{padding:18px 20px;max-width:1200px;margin:0 auto}
-.bar{background:var(--s);border:1px solid var(--b);border-radius:10px;display:flex;gap:10px;align-items:center;padding:10px 14px;margin-bottom:14px;flex-wrap:wrap}
-label{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase}
-select,input{height:32px;padding:0 9px;border:1.5px solid var(--b);border-radius:7px;font:inherit;background:var(--s);color:var(--t)}
-.btn{height:32px;padding:0 12px;border:none;border-radius:7px;background:var(--a);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-.btn.o{background:none;border:1.5px solid var(--b);color:var(--t2)}.btn.g{background:var(--g)}.btn:disabled{opacity:.5}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--b);margin-bottom:14px}
-.tabs button{padding:9px 14px;border:none;background:none;font:inherit;font-weight:700;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent}
-.tabs button.on{color:var(--a);border-color:var(--a)}
+
+/* ── HEADER ── */
+header{background:var(--surface);border-bottom:1px solid var(--border);height:52px;display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:200;box-shadow:var(--sh)}
+.hdr-logo{display:flex;align-items:center;gap:8px}
+.hdr-icon{width:30px;height:30px;background:var(--accent);border-radius:7px;display:grid;place-items:center;color:#fff;font-size:15px;flex-shrink:0}
+.hdr-title{font-family:'Familjen Grotesk',sans-serif;font-size:14px;font-weight:800;letter-spacing:-.3px}
+.hdr-sub{font-size:10px;color:var(--text3)}
+.hdr-r{display:flex;align-items:center;gap:7px;margin-left:auto}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700}
+.badge-draft{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.badge-ok   {background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.badge-no   {background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+.badge-grey {background:var(--surf2);color:var(--text2);border:1px solid var(--border)}
+
+/* ── TOOLBAR ── */
+.toolbar{background:var(--surface);border-bottom:1px solid var(--border);padding:8px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:52px;z-index:190;box-shadow:var(--sh)}
+.tb-lbl{font-size:11px;color:var(--text3);font-weight:600;white-space:nowrap}
+.fsel{padding:5px 9px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:12.5px;color:var(--text);background:var(--surface);cursor:pointer;outline:none;height:32px;transition:border-color .14s}
+.fsel:focus{border-color:var(--accent)}
+.ainfo{font-size:12px;color:var(--text2);margin-left:auto}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);padding:0 20px;background:var(--surface)}
+.tab{padding:10px 16px;border:none;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2.5px solid transparent;transition:all .15s}
+.tab.on{color:var(--accent);border-color:var(--accent)}
+.tab:hover:not(.on){color:var(--text);background:var(--surf2)}
+
+/* ── LAYOUT ── */
+.wrap{padding:16px 20px;max-width:1200px;margin:0 auto}
 .pane{display:none}.pane.on{display:block}
-.box{background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:12px 14px;margin-bottom:14px;line-height:1.7}
-.tcard{background:var(--s);border:1px solid var(--b);border-radius:10px;overflow:auto;margin-bottom:14px}
-table{border-collapse:collapse;width:100%;min-width:640px}
-th{background:#1e2d4d;color:#c8d8f8;font-size:10px;text-transform:uppercase;padding:0 12px;text-align:left;height:34px;white-space:nowrap}
-td{padding:0 12px;height:44px;border-bottom:1px solid var(--b)}
-.empty td{text-align:center;color:var(--t3);padding:30px}
-.bd{padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700;background:#fef3c7;color:#92400e}.bd.ok{background:#d1fae5;color:#065f46}.bd.no{background:#fee2e2;color:#991b1b}.bd.gr{background:#e5e7eb;color:#374151}
-td input[type=number]{width:80px}td input[type=text]{width:130px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
-.grid div{display:flex;flex-direction:column;gap:4px}.grid input,.grid select{width:100%}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:var(--r2);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border:none;transition:all .14s;white-space:nowrap;height:32px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--ah)}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#047857}
+.btn-outline{background:none;border:1.5px solid var(--border);color:var(--text2)}.btn-outline:hover{background:var(--bg);color:var(--text)}
+.btn-sm{padding:3px 9px;font-size:11.5px;height:26px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── CARDS / BOXES ── */
+.info-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-bottom:12px;line-height:1.7;font-size:12.5px;color:var(--text2)}
+.info-box b{color:var(--text)}
+.warn-box{background:#fef3c7;border:1px solid #fde68a;border-radius:var(--r);padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#92400e;line-height:1.65}
+.err-box{background:var(--red-bg);border:1px solid var(--red-bd);border-radius:var(--r);padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:var(--red)}
+.ok-box{background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--r);padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:var(--green)}
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:auto;margin-bottom:14px;box-shadow:var(--sh)}
+
+/* ── TABLE ── */
+table{border-collapse:collapse;width:100%;min-width:580px}
+thead th{background:#1e2d4d;color:#c8d8f8;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:0 12px;text-align:left;height:34px;white-space:nowrap;border:1px solid #2d3e61}
+tbody td{padding:0 12px;height:44px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:middle}
+tbody tr:hover td{background:var(--alight)}
+tbody tr:nth-child(even) td{background:var(--surf2)}
+.empty-row td{text-align:center;color:var(--text3);padding:32px;font-size:13px}
+td input[type=number]{width:80px;height:28px;padding:0 8px;border:1.5px solid var(--border);border-radius:5px;font:inherit;background:var(--surface);color:var(--text);outline:none;transition:border-color .14s}
+td input[type=number]:focus{border-color:var(--accent)}
+td input[type=text]{width:150px;height:28px;padding:0 8px;border:1.5px solid var(--border);border-radius:5px;font:inherit;background:var(--surface);color:var(--text);outline:none;transition:border-color .14s}
+td input[type=text]:focus{border-color:var(--accent)}
+td input[type=number]:disabled,
+td input[type=text]:disabled{background:var(--surf2);color:var(--text3);cursor:not-allowed}
+
+/* ── SETUP GRID ── */
+.setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.setup-field{display:flex;flex-direction:column;gap:4px}
+.setup-field label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.3px}
+.setup-field input,.setup-field select{width:100%;height:32px;padding:0 9px;border:1.5px solid var(--border);border-radius:var(--r2);font:inherit;background:var(--surface);color:var(--text);outline:none;transition:border-color .14s}
+.setup-field input:focus,.setup-field select:focus{border-color:var(--accent)}
+
+/* ── STRIP ── */
+.strip{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.strip-left{font-size:13px;font-weight:700;color:var(--text)}
+
+/* ── TOAST ── */
 #tc{position:fixed;top:60px;right:14px;z-index:999;display:flex;flex-direction:column;gap:6px}
-.t{padding:9px 14px;border-radius:7px;color:#fff;background:#064e3b;font-weight:600;max-width:340px}.t.err{background:#7f1d1d}
-</style></head><body>
-<div id="tc"></div><div id="load">VERIFYING ACCESS…</div>
+.t{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:500;box-shadow:var(--sh2);min-width:210px}
+.t.ok {background:#064e3b;color:#ecfdf5;border-left:3px solid #10b981}
+.t.err{background:#7f1d1d;color:#fef2f2;border-left:3px solid #ef4444}
+.t.info{background:#1e3a5f;color:#dbeafe;border-left:3px solid var(--accent)}
+@keyframes tin {from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tout{to{transform:translateX(110%);opacity:0}}
+.t{animation:tin .25s ease}
+
+/* ── DARK ── */
+body.dark{--bg:#0c0f18;--surface:#141924;--surf2:#1a2030;--border:#252d42;--text:#e0e8f8;--text2:#7a90b8;--text3:#3d4f72;--alight:#172050}
+body.dark tbody tr:nth-child(even) td{background:#161d2e}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .wrap{padding:10px 12px}
+  .toolbar{padding:8px 12px}
+  header{padding:0 14px}
+}
+</style>
+</head>
+<body>
+<div id="tc"></div>
+
+<div id="load">
+  <div class="load-spin"></div>
+  <span style="font-size:13px;font-weight:700;color:var(--text3)">Verifying access…</span>
+</div>
+
 <div id="app">
-<div id="top"><b>📝 School SBA Scores <span class="bd gr">DRAFT EXPORT</span></b><span style="flex:1"></span><i id="who" style="font-size:11px;color:var(--t3);font-style:normal"></i>
-<button class="btn o" onclick="location.href='/admin'">← Dashboard</button><button class="btn o" onclick="auth.signOut().then(()=>location.href=REGISTER_URL)">Sign Out</button></div>
-<div class="wrap">
-<div class="bar"><label>Assessment</label><select id="aSel" style="min-width:260px" onchange="pick()"></select><label>Stream</label><select id="sSel" onchange="renderAll()"><option value="">All</option></select><span id="aInfo" style="color:var(--t2)"></span></div>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr-logo">
+    <div class="hdr-icon">📝</div>
+    <div>
+      <div class="hdr-title">SBA Scores</div>
+      <div class="hdr-sub" id="hdrSub">School-Based Assessment · Kenya CBC</div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <span class="badge badge-draft">DRAFT EXPORT</span>
+    <span id="who" style="font-size:11px;color:var(--text3)"></span>
+    <button class="btn btn-outline btn-sm" id="themeBtn">🌙</button>
+    <a href="/admin" class="btn btn-outline btn-sm">← Dashboard</a>
+    <button class="btn btn-outline btn-sm" style="color:#f87171;border-color:rgba(248,113,113,.3)" onclick="auth.signOut().then(()=>location.href='/register')">🚪 Sign Out</button>
+  </div>
+</header>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <span class="tb-lbl">Assessment</span>
+  <select id="aSel" class="fsel" style="min-width:280px" onchange="pick()"></select>
+  <span class="tb-lbl">Stream</span>
+  <select id="sSel" class="fsel" onchange="renderAll()">
+    <option value="">All Streams</option>
+  </select>
+  <span class="ainfo" id="aInfo"></span>
+</div>
+
+<!-- TABS -->
 <div class="tabs" id="tabs"></div>
 
-<div class="pane on" id="p_enter">
- <div class="sh" style="display:flex;justify-content:space-between;margin-bottom:10px"><b id="enterHint"></b><button class="btn" id="saveBtn" onclick="saveScores()">💾 Save Scores</button></div>
- <div class="tcard"><table><thead><tr><th>#</th><th>Learner</th><th>Stream</th><th>Score</th><th>Absent</th><th>Status</th></tr></thead><tbody id="enterTb"></tbody></table></div>
-</div>
+<!-- CONTENT -->
+<div class="wrap">
 
-<div class="pane" id="p_verify">
- <div class="box" id="issues"></div><div class="box"><b>Important:</b> This is an internal school draft CSV. It is <b>not confirmed as the official KNEC upload template</b>. Check the current KNEC CBA portal template before uploading.</div>
- <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn g" onclick="verifyAll()">✔ Verify all entered</button><button class="btn" onclick="exportCsv()">⬇ Export school CSV (draft)</button></div>
- <div class="tcard"><table><thead><tr><th>#</th><th>Learner</th><th>Assessment No.</th><th>Score</th><th>Status</th><th>Entered by</th><th></th></tr></thead><tbody id="verTb"></tbody></table></div>
- <b>Export history</b>
- <div class="tcard" style="margin-top:8px"><table style="min-width:520px"><thead><tr><th>Date</th><th>Rows</th><th>Issues</th><th>Status</th><th></th></tr></thead><tbody id="batchTb"></tbody></table></div>
-</div>
+  <!-- ENTER SCORES -->
+  <div class="pane on" id="p_enter">
+    <div class="strip">
+      <span class="strip-left" id="enterHint">Select an assessment to begin</span>
+      <button class="btn btn-success" id="saveBtn" onclick="saveScores()">💾 Save Scores</button>
+    </div>
+    <div class="tcard">
+      <table>
+        <thead><tr><th>#</th><th>Learner</th><th>Stream</th><th>Score</th><th>Absent</th><th>Status</th></tr></thead>
+        <tbody id="enterTb"><tr class="empty-row"><td colspan="6">Select an assessment to begin</td></tr></tbody>
+      </table>
+    </div>
+  </div>
 
-<div class="pane" id="p_setup">
- <div class="box">Enter each task <b>exactly as in the current KNEC circular</b> (learning area, task, maximum score, dates, circular reference). Only task details are stored here, not KNEC's task content. These fields and the CSV export are school-system fields; they are not proof of an official KNEC upload schema.</div>
- <div class="grid">
-  <div><label>Grade</label><input id="gGrade" value="Grade 10"></div>
-  <div><label>Year</label><input id="gYear" type="number"></div>
-  <div><label>Learning area</label><input id="gArea" placeholder="e.g. Mathematics"></div>
-  <div><label>Type</label><select id="gType"><option value="written">Written test</option><option value="performance">Performance task</option><option value="project">Project</option></select></div>
-  <div><label>Task title</label><input id="gTitle"></div>
-  <div><label>Maximum score</label><input id="gMax" type="number"></div>
-  <div><label>Window opens</label><input id="gOpen" type="date"></div>
-  <div><label>Upload deadline</label><input id="gDead" type="date"></div>
-  <div><label>Circular ref</label><input id="gRef" placeholder="KNEC/..."></div>
- </div>
- <button class="btn" onclick="addAssessment()">➕ Add Assessment</button>
- <div class="tcard" style="margin-top:14px"><table style="min-width:600px"><thead><tr><th>Grade</th><th>Learning area</th><th>Task</th><th>Max</th><th>Deadline</th></tr></thead><tbody id="aTb"></tbody></table></div>
-</div>
-</div></div>
+  <!-- VERIFY & EXPORT -->
+  <div class="pane" id="p_verify">
+    <div id="issuesBox" class="info-box">Select an assessment.</div>
+    <div class="warn-box">⚠️ <b>Important:</b> This is an internal school draft CSV. It is <b>not confirmed as the official KNEC upload template</b>. Check the current KNEC CBA portal template before uploading.</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn btn-success" onclick="verifyAll()">✔ Verify all entered</button>
+      <button class="btn btn-primary" onclick="exportCsv()">⬇ Export school CSV (draft)</button>
+    </div>
+    <div class="tcard">
+      <table>
+        <thead><tr><th>#</th><th>Learner</th><th>Assessment No.</th><th>Score</th><th>Status</th><th>Entered by</th><th style="width:100px"></th></tr></thead>
+        <tbody id="verTb"></tbody>
+      </table>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px">Export history</div>
+    <div class="tcard">
+      <table style="min-width:520px">
+        <thead><tr><th>Date</th><th>Rows</th><th>Issues</th><th>Status</th><th></th></tr></thead>
+        <tbody id="batchTb"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <div class="pane" id="p_setup">
+    <div class="info-box">Enter each task <b>exactly as in the current KNEC circular</b> (learning area, task, maximum score, dates, circular reference). Only task details are stored here, not KNEC's task content. These fields and the CSV export are school-system fields; they are not proof of an official KNEC upload schema.</div>
+    <div class="setup-grid">
+      <div class="setup-field"><label>Grade</label><input id="gGrade" value="Grade 10" placeholder="e.g. Grade 10"></div>
+      <div class="setup-field"><label>Year</label><input id="gYear" type="number" placeholder="2026"></div>
+      <div class="setup-field"><label>Learning Area</label><input id="gArea" placeholder="e.g. Mathematics"></div>
+      <div class="setup-field"><label>Type</label>
+        <select id="gType">
+          <option value="written">Written test</option>
+          <option value="performance">Performance task</option>
+          <option value="project">Project</option>
+        </select>
+      </div>
+      <div class="setup-field"><label>Task Title</label><input id="gTitle" placeholder="e.g. Mid-term test"></div>
+      <div class="setup-field"><label>Maximum Score</label><input id="gMax" type="number" placeholder="100"></div>
+      <div class="setup-field"><label>Window Opens</label><input id="gOpen" type="date"></div>
+      <div class="setup-field"><label>Upload Deadline</label><input id="gDead" type="date"></div>
+      <div class="setup-field"><label>Circular Ref</label><input id="gRef" placeholder="KNEC/..."></div>
+    </div>
+    <button class="btn btn-primary" onclick="addAssessment()">➕ Add Assessment</button>
+    <div class="tcard" style="margin-top:14px">
+      <table style="min-width:600px">
+        <thead><tr><th>Grade</th><th>Learning Area</th><th>Task</th><th>Max</th><th>Deadline</th><th>Ref</th></tr></thead>
+        <tbody id="aTb"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+</div><!-- /app -->
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <script>
-const REGISTER_URL='/register';
-if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",authDomain:"bett-294a2.firebaseapp.com",projectId:"bett-294a2",storageBucket:"bett-294a2.appspot.com",messagingSenderId:"1055511650032",appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"});
-const db=firebase.firestore(),auth=firebase.auth(),FV=firebase.firestore.FieldValue;
+if(!firebase.apps.length) firebase.initializeApp({
+  apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
+  authDomain:"bett-294a2.firebaseapp.com",
+  projectId:"bett-294a2",
+  storageBucket:"bett-294a2.appspot.com",
+  messagingSenderId:"1055511650032",
+  appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
+});
+const db=firebase.firestore(), auth=firebase.auth(), FV=firebase.firestore.FieldValue;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(m,t='ok'){const d=document.createElement('div');d.className='t '+t;d.textContent=m;$('tc').appendChild(d);setTimeout(()=>d.remove(),4000);}
+
+function toast(msg,type='ok'){
+  const t=document.createElement('div');t.className='t '+type;
+  t.innerHTML=`<span>${type==='ok'?'✅':type==='err'?'❌':'ℹ️'}</span>${esc(msg)}`;
+  $('tc').appendChild(t);
+  setTimeout(()=>{t.style.animation='tout .25s ease forwards';setTimeout(()=>t.remove(),280);},3800);
+}
+
 let U,SID,ROLE,ME,TEACH={},assess=[],cur=null,roster=[],scores={},batches=[];
 const approver=()=>ROLE==='admin'||ROLE==='principal';
-const isOwner=()=>U&&SID===U.uid&&ROLE==='admin';
+const isOwner  =()=>U&&SID===U.uid&&ROLE==='admin';
 
+// ── AUTH ──────────────────────────────────────────────────────
 auth.onAuthStateChanged(async u=>{
-  if(!u){location.href=REGISTER_URL;return;}
+  if(!u){location.href='/register';return;}
   try{
-    const p=await db.collection('users').doc(u.uid).get(),d=p.exists?p.data():null;
-    if(!d||d.disabled===true){await auth.signOut();location.href=REGISTER_URL;return;}
+    const p=await db.collection('users').doc(u.uid).get(), d=p.exists?p.data():null;
+    if(!d||d.disabled===true){await auth.signOut();location.href='/register';return;}
     ROLE=d.role;
     if(['bursar','clerk'].includes(ROLE)){location.href='/finance';return;}
-    if(!['admin','principal','teacher'].includes(ROLE)){await auth.signOut();location.href=REGISTER_URL;return;}
-    U=u;SID=d.schoolId||u.uid;ME=d.fullName||u.email||'User';TEACH={grade:d.grade||'',stream:d.stream||''};
-    $('load').style.display='none';$('app').style.display='block';$('who').textContent=ME+' · '+ROLE;
-    $('gYear').value=new Date().getFullYear();
-    const T=[['enter','✏️ Enter Scores']];if(approver())T.push(['verify','✔ Verify & Export'],['setup','⚙️ Assessments']);
-    $('tabs').innerHTML=T.map(([k,l],i)=>`<button class="${i?'':'on'}" data-k="${k}" onclick="tab('${k}')">${l}</button>`).join('');
-    await loadAssess();
-  }catch(e){$('load').textContent='Connection error: '+e.message;}
-});
-function tab(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p_'+k));}
+    if(!['admin','principal','teacher'].includes(ROLE)){await auth.signOut();location.href='/register';return;}
+    U=u; SID=d.schoolId||u.uid; ME=d.fullName||u.email||'User';
+    TEACH={grade:d.grade||'',stream:d.stream||''};
 
+    // Branding
+    if(SID){
+      db.collection('settings').doc(SID).get().then(s=>{
+        if(s.exists&&s.data().name){
+          const sub=$('hdrSub');
+          if(sub)sub.textContent=s.data().name+' · SBA';
+          document.title=s.data().name+' | SBA Scores';
+        }
+      }).catch(()=>{});
+    }
+
+    $('load').style.display='none';
+    $('app').style.display='block';
+    $('who').textContent='👤 '+ME+' · '+ROLE;
+    $('gYear').value=new Date().getFullYear();
+
+    const tabs=[['enter','✏️ Enter Scores']];
+    if(approver())tabs.push(['verify','✔ Verify & Export'],['setup','⚙️ Assessments']);
+    $('tabs').innerHTML=tabs.map(([k,l],i)=>
+      `<button class="tab${i===0?' on':''}" data-k="${k}" onclick="tab('${k}')">${l}</button>`
+    ).join('');
+
+    await loadAssess();
+  }catch(e){
+    $('load').innerHTML=`<span style="color:#dc2626;font-weight:700">Connection error: ${esc(e.message)}</span>`;
+  }
+});
+
+function tab(k){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p_'+k));
+}
+
+// ── LOAD ASSESSMENTS ─────────────────────────────────────────
 async function loadAssess(){
-  try{const s=await db.collection('sbaAssessments').where('schoolId','==',SID).get();assess=[];s.forEach(d=>assess.push({id:d.id,...d.data()}));}
-  catch(e){toast('Failed to load assessments: '+e.message,'err');}
+  try{
+    const s=await db.collection('sbaAssessments').where('schoolId','==',SID).get();
+    assess=[];s.forEach(d=>assess.push({id:d.id,...d.data()}));
+  }catch(e){toast('Failed to load assessments: '+e.message,'err');}
   assess.sort((a,b)=>(b.uploadDeadline||'').localeCompare(a.uploadDeadline||''));
-  $('aSel').innerHTML=assess.length?assess.map(a=>`<option value="${a.id}">${esc(a.grade)} · ${esc(a.learningArea)} · ${esc(a.taskTitle)}</option>`).join(''):'<option value="">No assessments yet</option>';
-  $('aTb').innerHTML=assess.length?assess.map(a=>`<tr><td>${esc(a.grade)}</td><td>${esc(a.learningArea)}</td><td>${esc(a.taskTitle)} <span class="bd gr">${esc(a.type)}</span></td><td>${a.maxScore}</td><td>${esc(a.uploadDeadline||'—')}</td></tr>`).join(''):'<tr class="empty"><td colspan="5">No assessments yet</td></tr>';
+  $('aSel').innerHTML=assess.length
+    ? assess.map(a=>`<option value="${a.id}">${esc(a.grade)} · ${esc(a.learningArea)} · ${esc(a.taskTitle)}</option>`).join('')
+    : '<option value="">No assessments yet — add one in ⚙️ Assessments</option>';
+  $('aTb').innerHTML=assess.length
+    ? assess.map(a=>`<tr>
+        <td>${esc(a.grade)}</td>
+        <td>${esc(a.learningArea)}</td>
+        <td>${esc(a.taskTitle)} <span class="badge badge-grey">${esc(a.type)}</span></td>
+        <td><b>${a.maxScore}</b></td>
+        <td>${esc(a.uploadDeadline||'—')}</td>
+        <td style="font-size:11px;color:var(--text3)">${esc(a.circularRef||'—')}</td>
+      </tr>`).join('')
+    : '<tr class="empty-row"><td colspan="6">No assessments yet</td></tr>';
   await pick();
 }
+
+// ── PICK ASSESSMENT ──────────────────────────────────────────
 async function pick(){
-  cur=assess.find(a=>a.id===$('aSel').value)||null;roster=[];scores={};batches=[];
+  cur=assess.find(a=>a.id===$('aSel').value)||null;
+  roster=[];scores={};batches=[];
   if(!cur){$('aInfo').textContent='';renderAll();return;}
-  const left=cur.uploadDeadline?Math.ceil((new Date(cur.uploadDeadline)-new Date())/864e5):null;
-  $('aInfo').innerHTML=`Max <b>${cur.maxScore}</b>${cur.uploadDeadline?` · Deadline <b>${esc(cur.uploadDeadline)}</b> (${left>=0?left+' days left':'passed'})`:''}`;
+
+  const left=cur.uploadDeadline
+    ? Math.ceil((new Date(cur.uploadDeadline)-new Date())/864e5)
+    : null;
+  $('aInfo').innerHTML=`Max <b>${cur.maxScore}</b>${
+    cur.uploadDeadline
+      ? ` &nbsp;·&nbsp; Deadline <b>${esc(cur.uploadDeadline)}</b> <span style="color:${left>=0?'var(--green)':'var(--red)'}">(${left>=0?left+' days left':'passed'})</span>`
+      : ''}`;
+
   try{
     const [st,sc]=await Promise.all([
       db.collection('students').where('schoolId','==',SID).where('grade','==',cur.grade).get(),
-      db.collection('sbaScores').where('schoolId','==',SID).where('assessmentId','==',cur.id).get()]);
+      db.collection('sbaScores').where('schoolId','==',SID).where('assessmentId','==',cur.id).get()
+    ]);
     st.forEach(d=>roster.push({id:d.id,...d.data()}));
     roster.sort((a,b)=>(a.name||a.fullName||'').localeCompare(b.name||b.fullName||''));
     sc.forEach(d=>scores[d.data().studentId]={id:d.id,...d.data()});
-    if(approver()){const b=await db.collection('exportBatches').where('schoolId','==',SID).where('assessmentId','==',cur.id).get();b.forEach(d=>batches.push({id:d.id,...d.data()}));batches.sort((x,y)=>(y.createdAt?.toMillis?.()??0)-(x.createdAt?.toMillis?.()??0));}
+    if(approver()){
+      const b=await db.collection('exportBatches')
+        .where('schoolId','==',SID).where('assessmentId','==',cur.id).get();
+      b.forEach(d=>batches.push({id:d.id,...d.data()}));
+      batches.sort((x,y)=>(y.createdAt?.toMillis?.()??0)-(x.createdAt?.toMillis?.()??0));
+    }
   }catch(e){toast('Failed to load: '+e.message,'err');}
+
   const streams=[...new Set(roster.map(r=>r.stream).filter(Boolean))].sort();
-  $('sSel').innerHTML='<option value="">All</option>'+streams.map(s=>`<option>${esc(s)}</option>`).join('');
-  if(ROLE==='teacher'&&TEACH.stream){$('sSel').value=TEACH.stream;$('sSel').disabled=true;}
+  $('sSel').innerHTML='<option value="">All Streams</option>'+
+    streams.map(s=>`<option>${esc(s)}</option>`).join('');
+  if(ROLE==='teacher'&&TEACH.stream){
+    $('sSel').value=TEACH.stream;
+    $('sSel').disabled=true;
+  } else {
+    $('sSel').disabled=false;
+  }
   renderAll();
 }
+
+// ── HELPERS ──────────────────────────────────────────────────
 const nm=s=>s.name||s.fullName||'—';
+
 function vis(){
-  let r=roster;const f=$('sSel').value;if(f)r=r.filter(x=>x.stream===f);
-  if(ROLE==='teacher'&&(cur?.grade!==TEACH.grade))return [];
+  let r=roster;
+  const f=$('sSel').value;
+  if(f)r=r.filter(x=>x.stream===f);
+  if(ROLE==='teacher'&&cur?.grade!==TEACH.grade)return [];
   return r;
 }
-function badge(sc){if(!sc)return '<span class="bd gr">Not entered</span>';return sc.status==='verified'?'<span class="bd ok">Verified</span>':sc.status==='absent'?'<span class="bd no">Absent</span>':'<span class="bd">Entered</span>';}
+
+function badge(sc){
+  if(!sc)return '<span class="badge badge-grey">Not entered</span>';
+  if(sc.status==='verified') return '<span class="badge badge-ok">✓ Verified</span>';
+  if(sc.status==='absent')   return '<span class="badge badge-no">Absent</span>';
+  return '<span class="badge badge-draft">Entered</span>';
+}
+
 function renderAll(){renderEnter();if(approver())renderVerify();}
 
+// ── ENTER SCORES ─────────────────────────────────────────────
 function renderEnter(){
   const rows=vis();
-  $('enterHint').textContent=cur?(ROLE==='teacher'&&cur.grade!==TEACH.grade?'This assessment is for another grade.':`${rows.length} learners`):'Ask the admin/principal to add an assessment.';
-  $('enterTb').innerHTML=rows.length?rows.map((s,i)=>{
-    const sc=scores[s.id],ver=sc&&sc.status==='verified';
-    return `<tr data-id="${s.id}"><td>${i+1}</td><td><b>${esc(nm(s))}</b></td><td>${esc(s.stream||'—')}</td>
-    <td><input type="number" min="0" max="${cur.maxScore}" step="any" value="${sc&&sc.score!=null?sc.score:''}" ${ver?'disabled':''} oninput="dirty(this)"></td>
-    <td><input type="checkbox" ${sc&&(sc.attendance==='Absent'||sc.status==='absent')?'checked':''} ${ver?'disabled':''} onchange="dirty(this)"></td><td>${badge(sc)}</td></tr>`;}).join('')
-    :'<tr class="empty"><td colspan="6">No learners to show</td></tr>';
+  if(!cur){
+    $('enterHint').textContent='Select an assessment to begin';
+    $('enterTb').innerHTML='<tr class="empty-row"><td colspan="6">Select an assessment to begin</td></tr>';
+    return;
+  }
+  if(ROLE==='teacher'&&cur.grade!==TEACH.grade){
+    $('enterHint').textContent='This assessment is for another grade.';
+    $('enterTb').innerHTML='<tr class="empty-row"><td colspan="6">This assessment is for '+esc(cur.grade)+' — your class is '+esc(TEACH.grade||'unassigned')+'</td></tr>';
+    return;
+  }
+  $('enterHint').textContent=rows.length+' learner'+(rows.length!==1?'s':'');
+  $('enterTb').innerHTML=rows.length
+    ? rows.map((s,i)=>{
+        const sc=scores[s.id], ver=sc&&sc.status==='verified';
+        return `<tr data-id="${s.id}">
+          <td style="color:var(--text3);font-weight:700">${i+1}</td>
+          <td><b>${esc(nm(s))}</b></td>
+          <td>${esc(s.stream||'—')}</td>
+          <td><input type="number" min="0" max="${cur.maxScore}" step="any"
+            value="${sc&&sc.score!=null?sc.score:''}"
+            ${ver?'disabled':''} oninput="dirty(this)"
+            placeholder="0–${cur.maxScore}"></td>
+          <td style="text-align:center"><input type="checkbox"
+            ${sc&&(sc.attendance==='Absent'||sc.status==='absent')?'checked':''}
+            ${ver?'disabled':''} onchange="dirty(this)"></td>
+          <td>${badge(sc)}</td>
+        </tr>`;
+      }).join('')
+    : '<tr class="empty-row"><td colspan="6">No learners in this class</td></tr>';
 }
+
 function dirty(el){el.closest('tr').dataset.d='1';}
+
 async function saveScores(){
   if(!cur){toast('Select an assessment first','err');return;}
   if(!Number.isFinite(Number(cur.maxScore))||Number(cur.maxScore)<=0){toast('Assessment maximum score is invalid','err');return;}
   const rows=[...document.querySelectorAll('#enterTb tr[data-d="1"]')];
-  if(!rows.length){toast('Nothing changed');return;}
-  if(rows.length>450){toast('Save in smaller batches (maximum 450 changed learners at a time).','err');return;}
+  if(!rows.length){toast('Nothing changed — make some edits first','info');return;}
+  if(rows.length>450){toast('Save in smaller batches — maximum 450 changed learners at a time','err');return;}
   const batch=db.batch();let n=0;
   for(const tr of rows){
-    const s=roster.find(x=>x.id===tr.dataset.id),inp=tr.querySelector('input[type=number]'),abs=tr.querySelector('input[type=checkbox]').checked;
-    const raw=inp.value.trim();let score=null,status='entered',attendance=abs?'Absent':'Present';
+    const s=roster.find(x=>x.id===tr.dataset.id);
+    const inp=tr.querySelector('input[type=number]');
+    const abs=tr.querySelector('input[type=checkbox]').checked;
+    const raw=inp.value.trim();
+    let score=null,status='entered',attendance=abs?'Absent':'Present';
     if(!abs){
-      if(raw===''){continue;}
-      score=Number(raw);if(!isFinite(score)||score<0||score>cur.maxScore){toast(`${nm(s)}: score must be 0–${cur.maxScore}`,'err');return;}
+      if(raw==='')continue;
+      score=Number(raw);
+      if(!isFinite(score)||score<0||score>cur.maxScore){
+        toast(`${nm(s)}: score must be 0–${cur.maxScore}`,'err');return;
+      }
     }
     batch.set(db.collection('sbaScores').doc(`${cur.id}_${s.id}`),{
-      schoolId:SID,assessmentId:cur.id,studentId:s.id,grade:cur.grade,stream:s.stream||null,year:cur.year||null,
-      score,maxScore:cur.maxScore,status,attendance,enteredBy:U.uid,enteredByName:ME,updatedAt:FV.serverTimestamp(),
-      history:FV.arrayUnion({score,status,attendance,by:ME,at:new Date().toISOString()})},{merge:true});
+      schoolId:SID, assessmentId:cur.id, studentId:s.id,
+      grade:cur.grade, stream:s.stream||null, year:cur.year||null,
+      score, maxScore:cur.maxScore, status, attendance,
+      enteredBy:U.uid, enteredByName:ME,
+      updatedAt:FV.serverTimestamp(),
+      history:FV.arrayUnion({score,status,attendance,by:ME,at:new Date().toISOString()})
+    },{merge:true});
     n++;
   }
   if(!n){toast('No complete rows to save','err');return;}
-  const btn=$('saveBtn');btn.disabled=true;
-  try{await batch.commit();toast(`Saved ${n} score${n>1?'s':''}`);await pick();}
-  catch(e){toast('Save failed: '+e.message,'err');}
-  btn.disabled=false;
+  const btn=$('saveBtn');btn.disabled=true;btn.textContent='⏳ Saving…';
+  try{
+    await batch.commit();
+    toast(`✅ Saved ${n} score${n>1?'s':''}`);
+    await pick();
+  }catch(e){toast('Save failed: '+e.message,'err');}
+  btn.disabled=false;btn.innerHTML='💾 Save Scores';
 }
 
-// ── verify + export (principal/admin)
+// ── VERIFY & EXPORT ───────────────────────────────────────────
 function issueList(){
   const rows=vis(),out=[];
-  rows.forEach(s=>{const sc=scores[s.id];
+  rows.forEach(s=>{
+    const sc=scores[s.id];
     if(!s.assessmentNumber)out.push(`${nm(s)}: missing assessment number`);
     if(!sc)out.push(`${nm(s)}: no score entered`);
-    else if(sc.status!=='verified')out.push(`${nm(s)}: not yet verified`);});
+    else if(sc.status!=='verified')out.push(`${nm(s)}: not yet verified`);
+  });
   return out;
 }
+
 function renderVerify(){
-  const rows=vis(),iss=issueList();
-  $('issues').innerHTML=cur?`<b>${iss.length?iss.length+' issue(s) to resolve before upload':'No issues — ready to export'}</b>`+(iss.length?`<div style="max-height:130px;overflow:auto;font-size:12px;color:var(--t2)">${iss.slice(0,60).map(esc).join('<br>')}${iss.length>60?'<br>…':''}</div>`:''):'Select an assessment.';
-  $('verTb').innerHTML=rows.length?rows.map((s,i)=>{const sc=scores[s.id];
-    return `<tr><td>${i+1}</td><td><b>${esc(nm(s))}</b></td>
-    <td><input type="text" value="${esc(s.assessmentNumber||'')}" ${isOwner()?`onchange="setAsmNo('${s.id}',this.value)"`:'disabled'}></td>
-    <td>${sc?(sc.attendance==='Absent'||sc.status==='absent'?'Absent':(sc.score??'—')):'—'}</td><td>${badge(sc)}</td><td style="font-size:11px">${esc(sc?.enteredByName||'—')}</td>
-    <td>${sc&&sc.status==='entered'?`<button class="btn g" onclick="verifyOne('${s.id}')">Verify</button>`:sc&&sc.status==='verified'?`<button class="btn o" onclick="reopen('${s.id}')">Reopen</button>`:''}</td></tr>`;}).join('')
-    :'<tr class="empty"><td colspan="7">No learners</td></tr>';
-  $('batchTb').innerHTML=batches.length?batches.map(b=>`<tr><td>${b.createdAt?.toDate?b.createdAt.toDate().toLocaleString():'—'}</td><td>${b.rowCount}</td><td>${b.issuesFound}</td><td><span class="bd ${b.status==='confirmed_uploaded'?'ok':''}">${esc(b.status)}</span></td>
-    <td>${b.status==='exported'?`<button class="btn o" onclick="markUploaded('${b.id}')">Mark uploaded to KNEC</button>`:esc(b.confirmedByName||'')}</td></tr>`).join(''):'<tr class="empty"><td colspan="5">No exports yet</td></tr>';
+  const rows=vis(), iss=issueList();
+  const box=$('issuesBox');
+  if(!cur){box.className='info-box';box.textContent='Select an assessment.';return;}
+  if(!iss.length){
+    box.className='ok-box';
+    box.innerHTML='✅ <b>No issues — all learners verified and ready to export</b>';
+  }else{
+    box.className='err-box';
+    box.innerHTML=`<b>${iss.length} issue${iss.length!==1?'s':''} to resolve before exporting</b>`+
+      `<div style="max-height:120px;overflow:auto;margin-top:6px;font-size:12px;line-height:1.7">
+        ${iss.slice(0,60).map(esc).join('<br>')}${iss.length>60?'<br>…':''}
+      </div>`;
+  }
+  $('verTb').innerHTML=rows.length
+    ? rows.map((s,i)=>{
+        const sc=scores[s.id];
+        return `<tr>
+          <td style="color:var(--text3);font-weight:700">${i+1}</td>
+          <td><b>${esc(nm(s))}</b></td>
+          <td><input type="text" value="${esc(s.assessmentNumber||'')}"
+            ${isOwner()?`onchange="setAsmNo('${s.id}',this.value)"`:'disabled'}
+            placeholder="Assessment No."></td>
+          <td>${sc?(sc.attendance==='Absent'||sc.status==='absent'?'<span style="color:var(--red)">Absent</span>':(sc.score??'—')):'—'}</td>
+          <td>${badge(sc)}</td>
+          <td style="font-size:11px;color:var(--text3)">${esc(sc?.enteredByName||'—')}</td>
+          <td>${
+            sc&&sc.status==='entered'
+              ? `<button class="btn btn-success btn-sm" onclick="verifyOne('${s.id}')">✔ Verify</button>`
+              : sc&&sc.status==='verified'
+                ? `<button class="btn btn-outline btn-sm" onclick="reopen('${s.id}')">↩ Reopen</button>`
+                : ''
+          }</td>
+        </tr>`;
+      }).join('')
+    : '<tr class="empty-row"><td colspan="7">No learners</td></tr>';
+
+  $('batchTb').innerHTML=batches.length
+    ? batches.map(b=>`<tr>
+        <td style="font-size:11.5px">${b.createdAt?.toDate?b.createdAt.toDate().toLocaleString('en-KE'):'—'}</td>
+        <td><b>${b.rowCount}</b></td>
+        <td style="color:${b.issuesFound?'var(--red)':'var(--green)'}">${b.issuesFound||'0'}</td>
+        <td><span class="badge ${b.status==='confirmed_uploaded'?'badge-ok':'badge-grey'}">${esc(b.status)}</span></td>
+        <td>${
+          b.status==='exported'
+            ? `<button class="btn btn-outline btn-sm" onclick="markUploaded('${b.id}')">Mark uploaded to KNEC</button>`
+            : esc(b.confirmedByName||'')
+        }</td>
+      </tr>`).join('')
+    : '<tr class="empty-row"><td colspan="5">No exports yet</td></tr>';
 }
+
 async function setAsmNo(id,v){
-  try{await db.collection('students').doc(id).update({assessmentNumber:v.trim()||null,updatedAt:FV.serverTimestamp()});roster.find(x=>x.id===id).assessmentNumber=v.trim();toast('Saved');renderVerify();}
-  catch(e){toast('Failed: '+e.message,'err');}
+  try{
+    await db.collection('students').doc(id).update({
+      assessmentNumber:v.trim()||null,
+      updatedAt:FV.serverTimestamp()
+    });
+    roster.find(x=>x.id===id).assessmentNumber=v.trim();
+    toast('Assessment number saved');
+    renderVerify();
+  }catch(e){toast('Failed: '+e.message,'err');}
 }
-function vUpd(sc,status){return {status,verifiedBy:status==='verified'?U.uid:null,verifiedByName:status==='verified'?ME:null,verifiedAt:status==='verified'?FV.serverTimestamp():null,updatedAt:FV.serverTimestamp(),history:FV.arrayUnion({score:sc.score,status,by:ME,at:new Date().toISOString()})};}
+
+function vUpd(sc,status){
+  return {
+    status,
+    verifiedBy:    status==='verified'?U.uid:null,
+    verifiedByName:status==='verified'?ME:null,
+    verifiedAt:    status==='verified'?FV.serverTimestamp():null,
+    updatedAt:FV.serverTimestamp(),
+    history:FV.arrayUnion({score:sc.score,status,by:ME,at:new Date().toISOString()})
+  };
+}
+
 async function verifyOne(id){
-  const sc=scores[id];if(sc.enteredBy===U.uid){toast('A different user must verify scores you entered','err');return;}
-  try{await db.collection('sbaScores').doc(sc.id).update(vUpd(sc,'verified'));toast('Verified');await pick();}catch(e){toast('Failed: '+e.message,'err');}
+  const sc=scores[id];
+  if(sc.enteredBy===U.uid){toast('A different user must verify scores you entered','err');return;}
+  try{
+    await db.collection('sbaScores').doc(sc.id).update(vUpd(sc,'verified'));
+    toast('Score verified');
+    await pick();
+  }catch(e){toast('Failed: '+e.message,'err');}
 }
+
 async function verifyAll(){
   const list=vis().map(s=>scores[s.id]).filter(sc=>sc&&sc.status==='entered');
-  const ok=list.filter(sc=>sc.enteredBy!==U.uid),skipped=list.length-ok.length;
-  if(!ok.length){toast(skipped?'Remaining scores were entered by you — another user must verify them':'Nothing to verify','err');return;}
-  const b=db.batch();ok.forEach(sc=>b.update(db.collection('sbaScores').doc(sc.id),vUpd(sc,'verified')));
-  try{await b.commit();toast(`Verified ${ok.length}${skipped?` (${skipped} skipped: entered by you)`:''}`);await pick();}catch(e){toast('Failed: '+e.message,'err');}
+  const ok=list.filter(sc=>sc.enteredBy!==U.uid);
+  const skipped=list.length-ok.length;
+  if(!ok.length){
+    toast(skipped?'Remaining scores were entered by you — another user must verify them':'Nothing to verify','err');
+    return;
+  }
+  const b=db.batch();
+  ok.forEach(sc=>b.update(db.collection('sbaScores').doc(sc.id),vUpd(sc,'verified')));
+  try{
+    await b.commit();
+    toast(`Verified ${ok.length}${skipped?` (${skipped} skipped — entered by you)`:''}`);
+    await pick();
+  }catch(e){toast('Failed: '+e.message,'err');}
 }
+
 async function reopen(id){
   const sc=scores[id];
   const reason=prompt('Enter the reason for reopening this score (required):');
@@ -222,43 +591,110 @@ async function reopen(id){
   try{
     await db.collection('sbaScores').doc(sc.id).update({
       ...vUpd(sc,'entered'),
-      reopenedBy:U.uid,reopenedByName:ME,reopenedAt:FV.serverTimestamp(),reopenReason:reason.trim(),
+      reopenedBy:U.uid, reopenedByName:ME,
+      reopenedAt:FV.serverTimestamp(),
+      reopenReason:reason.trim(),
       history:FV.arrayUnion({score:sc.score,status:'entered',attendance:sc.attendance||'Present',by:ME,reason:reason.trim(),action:'reopened',at:new Date().toISOString()})
     });
-    toast('Score reopened; reason recorded');await pick();
+    toast('Score reopened — reason recorded');
+    await pick();
   }catch(e){toast('Failed: '+e.message,'err');}
 }
-const csv=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+
+// ── EXPORT CSV ────────────────────────────────────────────────
+const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+
 async function exportCsv(){
   if(!cur)return;
-  const rows=vis().filter(s=>scores[s.id]&&scores[s.id].status==='verified'),iss=issueList();
+  const rows=vis().filter(s=>scores[s.id]&&scores[s.id].status==='verified');
+  const iss=issueList();
   if(!rows.length){toast('No verified scores to export','err');return;}
-  if(iss.length){toast(`Resolve ${iss.length} issue(s) before exporting. This draft export requires complete, verified records.`,'err');return;}
+  if(iss.length){toast(`Resolve ${iss.length} issue${iss.length!==1?'s':''} before exporting`,'err');return;}
+
   const head=['Assessment Number','UPI','Learner Name','Grade','Stream','Learning Area','Task','Score','Attendance'];
-  const lines=[head.map(csv).join(',')].concat(rows.map(s=>{const sc=scores[s.id];
-    return [s.assessmentNumber||'',s.upi||'',nm(s),cur.grade,s.stream||'',cur.learningArea,cur.taskTitle,(sc.attendance==='Absent'||sc.status==='absent')?'':sc.score,(sc.attendance==='Absent'||sc.status==='absent')?'Absent':'Present'].map(csv).join(',');}));
-  const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=`SCHOOL_SBA_DRAFT_${cur.year||'year'}_${cur.grade}_${cur.learningArea}_${cur.taskTitle}.csv`.replace(/[^a-zA-Z0-9._-]+/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  try{await db.collection('exportBatches').add({schoolId:SID,assessmentId:cur.id,grade:cur.grade,year:cur.year||null,createdBy:U.uid,createdByName:ME,createdAt:FV.serverTimestamp(),rowCount:rows.length,issuesFound:iss.length,issues:iss.slice(0,50),templateVersion:'school-draft-2',exportLabel:'INTERNAL SCHOOL DRAFT — NOT VERIFIED AS KNEC TEMPLATE',status:'exported'});await pick();}
-  catch(e){toast('Export saved locally, but batch record failed: '+e.message,'err');}
-}
-async function markUploaded(id){
-  if(!confirm('Confirm this file was uploaded on the KNEC CBA portal?'))return;
-  try{await db.collection('exportBatches').doc(id).update({status:'confirmed_uploaded',confirmedBy:U.uid,confirmedByName:ME,confirmedAt:FV.serverTimestamp()});toast('Marked as uploaded');await pick();}
-  catch(e){toast('Failed: '+e.message,'err');}
+  const lines=[head.map(csvCell).join(',')].concat(rows.map(s=>{
+    const sc=scores[s.id];
+    const absent=sc.attendance==='Absent'||sc.status==='absent';
+    return [
+      s.assessmentNumber||'', s.upi||'', nm(s),
+      cur.grade, s.stream||'', cur.learningArea, cur.taskTitle,
+      absent?'':sc.score, absent?'Absent':'Present'
+    ].map(csvCell).join(',');
+  }));
+
+  const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`SCHOOL_SBA_DRAFT_${cur.year||'year'}_${cur.grade}_${cur.learningArea}_${cur.taskTitle}`
+    .replace(/[^a-zA-Z0-9._-]+/g,'_')+'.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+
+  try{
+    await db.collection('exportBatches').add({
+      schoolId:SID, assessmentId:cur.id, grade:cur.grade, year:cur.year||null,
+      createdBy:U.uid, createdByName:ME,
+      createdAt:FV.serverTimestamp(),
+      rowCount:rows.length, issuesFound:iss.length,
+      issues:iss.slice(0,50),
+      templateVersion:'school-draft-2',
+      exportLabel:'INTERNAL SCHOOL DRAFT — NOT VERIFIED AS KNEC TEMPLATE',
+      status:'exported'
+    });
+    toast('Export downloaded — batch record saved');
+    await pick();
+  }catch(e){toast('Downloaded, but batch record failed: '+e.message,'err');}
 }
 
-// ── setup (principal/admin)
+async function markUploaded(id){
+  if(!confirm('Confirm this file was uploaded on the KNEC CBA portal?'))return;
+  try{
+    await db.collection('exportBatches').doc(id).update({
+      status:'confirmed_uploaded',
+      confirmedBy:U.uid, confirmedByName:ME,
+      confirmedAt:FV.serverTimestamp()
+    });
+    toast('Marked as uploaded to KNEC');
+    await pick();
+  }catch(e){toast('Failed: '+e.message,'err');}
+}
+
+// ── SETUP: ADD ASSESSMENT ─────────────────────────────────────
 async function addAssessment(){
-  const v=id=>$(id).value.trim(),max=Number(v('gMax'));
-  if(!v('gGrade')||!v('gArea')||!v('gTitle')){toast('Grade, learning area and task title are required','err');return;}
+  const v=id=>$(id).value.trim();
+  const max=Number(v('gMax'));
+  if(!v('gGrade')||!v('gArea')||!v('gTitle')){
+    toast('Grade, learning area and task title are required','err');return;
+  }
   if(!Number.isFinite(max)||max<=0){toast('Enter a valid maximum score','err');return;}
   if(v('gYear')&&!Number.isInteger(Number(v('gYear')))){toast('Enter a valid year','err');return;}
   if(v('gOpen')&&v('gDead')&&v('gDead')<v('gOpen')){toast('Upload deadline cannot be before the opening date','err');return;}
   try{
-    await db.collection('sbaAssessments').add({schoolId:SID,grade:v('gGrade'),year:Number(v('gYear'))||null,learningArea:v('gArea'),type:v('gType'),taskTitle:v('gTitle'),maxScore:max,
-      windowOpens:v('gOpen')||null,uploadDeadline:v('gDead')||null,circularRef:v('gRef')||null,createdBy:U.uid,createdByName:ME,createdAt:FV.serverTimestamp()});
-    ['gArea','gTitle','gMax','gOpen','gDead','gRef'].forEach(i=>$(i).value='');toast('Assessment added');await loadAssess();
+    await db.collection('sbaAssessments').add({
+      schoolId:SID,
+      grade:v('gGrade'), year:Number(v('gYear'))||null,
+      learningArea:v('gArea'), type:v('gType'), taskTitle:v('gTitle'),
+      maxScore:max, windowOpens:v('gOpen')||null,
+      uploadDeadline:v('gDead')||null, circularRef:v('gRef')||null,
+      createdBy:U.uid, createdByName:ME,
+      createdAt:FV.serverTimestamp()
+    });
+    ['gArea','gTitle','gMax','gOpen','gDead','gRef'].forEach(i=>$(i).value='');
+    toast('Assessment added successfully');
+    await loadAssess();
   }catch(e){toast('Failed: '+e.message,'err');}
 }
-</script></body></html>
+
+// ── DARK MODE ─────────────────────────────────────────────────
+document.getElementById('themeBtn').addEventListener('click',function(){
+  document.body.classList.toggle('dark');
+  this.textContent=document.body.classList.contains('dark')?'☀️':'🌙';
+  localStorage.setItem('cbe_theme',document.body.classList.contains('dark')?'dark':'light');
+});
+if(localStorage.getItem('cbe_theme')==='dark'){
+  document.body.classList.add('dark');
+  document.getElementById('themeBtn').textContent='☀️';
+}
+</script>
+</body>
+</html>
