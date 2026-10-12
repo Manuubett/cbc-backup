@@ -7,6 +7,10 @@
    UPDATE: page guard now FAILS CLOSED and also checks suspension and
    expiry. Use ModuleAccess.check(key) to gate a page before it loads
    any data; ModuleAccess.guardPage(key) is kept as a backup overlay.
+
+   FIX: inject() now only runs on the admin dashboard (where sbNav exists),
+   so pages that merely contain a ".outer" element (e.g. marksheet) no
+   longer get a stray "My Plan" panel.
    ============================================================ */
 (function () {
   'use strict';
@@ -79,7 +83,8 @@
   /* ---- 4. INJECT "MY PLAN" PAGE + SIDEBAR ITEM ---- */
   function inject() {
     const outer = document.querySelector('.outer');
-    if (!outer || document.getElementById('pagePlan')) return;
+    // Only the admin dashboard (which defines sbNav) gets the My Plan page.
+    if (!outer || typeof window.sbNav !== 'function' || document.getElementById('pagePlan')) return;
     const pg = document.createElement('div');
     pg.className = 'page-view';
     pg.id = 'pagePlan';
