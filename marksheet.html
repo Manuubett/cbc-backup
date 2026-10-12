@@ -574,6 +574,8 @@ body.dark .si.over-limit{background:#450a0a !important}
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <script src="school-settings.js"></script>
+<!-- Module/plan access (must load AFTER firebase, BEFORE the main script) -->
+<script src="/module-access.js"></script>
 <script>
 // ── Single el() definition ──
 const el = id => document.getElementById(id);
@@ -843,6 +845,20 @@ async function initUser(fbUser){
     currentUser=snap.data();currentUser.uid=fbUser.uid;
     if(currentUser.status==='suspended'){await auth.signOut();window.location.href='login?reason=suspended';return;}
     if(currentUser.status==='pending'){await auth.signOut();window.location.href='login?reason=pending';return;}
+
+    // ── MODULE / SUBSCRIPTION GATE (fails closed) ──
+    // Runs before any school data is read. Blocks if the "cbe" module is not
+    // in the plan, or the school is suspended / expired / not configured.
+    if(!window.ModuleAccess){
+      document.body.innerHTML='<div style="padding:40px;text-align:center;font-weight:700;color:#dc2626">Could not load plan checker. Please refresh.</div>';
+      return;
+    }
+    const acc=await ModuleAccess.check('cbe');
+    if(!acc.ok){
+      ModuleAccess.guardPage('cbe',{adminUrl:'/admin'}); // shows the full-page block overlay
+      return;
+    }
+
     if(currentUser.schoolId){sessionStorage.setItem('cbe_school_id',currentUser.schoolId);window._schoolId=currentUser.schoolId;}
     if(currentUser.schoolId){loadSchoolBranding(currentUser.schoolId).catch(()=>{});}
     if(currentUser.schoolId){
@@ -1529,7 +1545,7 @@ async function syncPendingRows(){
   toast(`Syncing ${ids.length} pending rows…`,'info');setDot('saving');
   let done=0;
   for(const sid of ids){try{await _saveRowSilent(sid);done++;}catch(_){}}
-  if(done>0){setDot('saved');showNetBar(`✅ Synced ${done} row${done>1?'s':''}}`,'saved');toast(`✅ Synced ${done} rows`);}
+  if(done>0){setDot('saved');showNetBar(`✅ Synced ${done} row${done>1?'s':''}`,'saved');toast(`✅ Synced ${done} rows`);}
 }
 
 // ══════════════════════════════════════════════
