@@ -239,7 +239,8 @@ body.dark tbody tr:nth-child(even) td{background:#161d2e}
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
-  <script src="module-access.js"></script>
+<!-- Module/plan access (must load AFTER firebase, BEFORE the main script) -->
+<script src="/module-access.js"></script>
 <script>
 if(!firebase.apps.length) firebase.initializeApp({
   apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
@@ -273,6 +274,21 @@ auth.onAuthStateChanged(async u=>{
     ROLE=d.role;
     if(['bursar','clerk'].includes(ROLE)){location.href='/finance';return;}
     if(!['admin','principal','teacher'].includes(ROLE)){await auth.signOut();location.href='/register';return;}
+
+    // ── MODULE / SUBSCRIPTION GATE (fails closed) ──
+    // Runs before any SBA data is read. Blocks if the "sba" module is not in
+    // the plan, or the school is suspended / expired / not configured.
+    if(!window.ModuleAccess){
+      $('load').innerHTML='<span style="color:#dc2626;font-weight:700">Could not load plan checker. Please refresh.</span>';
+      return;
+    }
+    const acc=await ModuleAccess.check('sba');
+    if(!acc.ok){
+      $('load').style.display='none';
+      ModuleAccess.guardPage('sba',{adminUrl:'/admin'}); // shows the full-page block overlay
+      return;
+    }
+
     U=u; SID=d.schoolId||u.uid; ME=d.fullName||u.email||'User';
     TEACH={grade:d.grade||'',stream:d.stream||''};
 
