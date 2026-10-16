@@ -1,20 +1,28 @@
 /* ============================================================
    module-access.js  —  module subscriptions & access (CBE)
    Data: approvedSchools/{schoolId}.modules
-     ["finance"] | ["finance","sba"] | ["all"]   (missing = legacy full access)
+     ["cbe"] | ["finance"] | ["finance","sba"] | ["all"]
+     missing = LEGACY school -> CBE Analytics ONLY (was: full access)
    NOTE: this is the UI layer. Enforce the same rules in Firestore rules.
 
-   UPDATE: page guard now FAILS CLOSED and also checks suspension and
-   expiry. Use ModuleAccess.check(key) to gate a page before it loads
-   any data; ModuleAccess.guardPage(key) is kept as a backup overlay.
-
-   FIX: inject() now only runs on the admin dashboard (where sbNav exists),
-   so pages that merely contain a ".outer" element (e.g. marksheet) no
-   longer get a stray "My Plan" panel.
+   CHANGES (this version):
+   1. Legacy schools (no `modules` field) now get ONLY the modules in
+      LEGACY_MODULES (CBE). Previously they got everything for free.
+   2. Expiry: set REQUIRE_EXPIRY = true once every school has a
+      subscriptionExpiry date; a missing date is then treated as expired.
+   3. ModuleAccess.resolve / ModuleAccess.debug() exposed for testing.
    ============================================================ */
 (function () {
   'use strict';
   if (window.ModuleAccess) return;
+
+  /* ---- 0. CONFIG ---- */
+  // What a school with NO `modules` field gets. After you migrate the data
+  // (every school has an explicit modules array), change this to [].
+  const LEGACY_MODULES = ['cbe'];
+  // false = missing subscriptionExpiry means "no expiry" (safe during rollout)
+  // true  = missing subscriptionExpiry means expired (use after migration)
+  const REQUIRE_EXPIRY = false;
 
   /* ---- 1. MODULE CATALOG ---- */
   const MODULES = {
@@ -26,9 +34,7 @@
   const CORE = ['Dashboard', 'Teachers', 'Admissions', 'Referrals', 'Settings', 'Announcements'];
   const WA = '254704518130';
 
-  /* ---- 2. WHICH MENU ITEMS BELONG TO WHICH MODULE ----
-     Selectors support both clean URLs (/marksheet) and legacy (marksheet)
-     so the file works regardless of which href format the admin page uses. */
+  /* ---- 2. WHICH MENU ITEMS BELONG TO WHICH MODULE ---- */
   const GATES = [
     ['a[href="finance"], a[href="/finance"]',       'finance'],
     ['[data-page="staff"]',                         'finance'],
@@ -53,7 +59,7 @@
   function resolve(d) {
     const active = activeKeys();
     let m = d && d.modules;
-    if (m == null) return new Set(active);                       // legacy schools: full access
+    if (m == null) return new Set(LEGACY_MODULES.filter(k => active.includes(k)));   // legacy: CBE only
     if (typeof m === 'object' && !Array.isArray(m)) m = Object.keys(m).filter(k => m[k]);
     if (!Array.isArray(m)) return new Set();
     if (m.includes('all')) return new Set(active);
@@ -273,16 +279,12 @@
 
   /* ---- 11. PAGE GUARD — fails CLOSED ----
      check(key) resolves {ok:true} or {ok:false, why}, where why is one of:
-     'noauth' | 'norecord' | 'suspended' | 'expired' | 'module' | 'error'.
-     Any error reading the plan (network, rules) counts as NO access.
-     schoolId resolution: admins have uid==schoolId; teachers store schoolId
-     in their users profile. We read users/{uid} first then approvedSchools. */
+     'noauth' | 'norecord' | 'suspended' | 'expired' | 'module' | 'error'. */
   async function check(key) {
     const u = firebase.auth().currentUser;
     if (!u) return { ok: false, why: 'noauth' };
     try {
       const db = firebase.firestore();
-      // Resolve schoolId — admin uid IS schoolId; teacher has schoolId in profile
       const us = await db.collection('users').doc(u.uid).get();
       const sid = (us.exists && us.data().schoolId) || u.uid;
       const s = await db.collection('approvedSchools').doc(sid).get();
@@ -290,7 +292,8 @@
       const d = s.data();
       if (d.status === 'suspended')           return { ok: false, why: 'suspended' };
       const exp = d.subscriptionExpiry?.toDate?.();
-      if (exp && exp <= new Date())           return { ok: false, why: 'expired' };
+      if (exp ? exp <= new Date() : REQUIRE_EXPIRY)
+                                              return { ok: false, why: 'expired' };
       if (!(MODULES[key]?.status === 'active' && resolve(d).has(key)))
                                               return { ok: false, why: 'module' };
       return { ok: true };
@@ -329,14 +332,26 @@
 
   /* ---- 13. GUARD PAGE (call at top of any gated page) ---- */
   function guardPage(key, opts) {
-    const adminUrl = (opts && opts.adminUrl) || '/admin';   // clean URL
+    const adminUrl = (opts && opts.adminUrl) || '/admin';
     firebase.auth().onAuthStateChanged(async u => {
-      if (!u) return;   // page's own login check handles redirect
+      if (!u) return;
       const r = await check(key);
       if (!r.ok) block(key, adminUrl, r.why);
     });
   }
 
+  /* ---- 14. TEST HELPERS ---- */
+  function debug() {
+    return {
+      loaded: state.loaded,
+      owned: [...state.owned],
+      modulesField: state.raw && state.raw.modules,
+      legacyFallback: LEGACY_MODULES,
+      requireExpiry: REQUIRE_EXPIRY,
+      can: Object.fromEntries(Object.keys(MODULES).map(k => [k, can(k)]))
+    };
+  }
+
   inject();
-  window.ModuleAccess = { apply, can, check, guardPage, MODULES };
+  window.ModuleAccess = { apply, can, check, guardPage, resolve, debug, MODULES };
 })();
