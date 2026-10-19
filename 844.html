@@ -1,0 +1,299 @@
+<!--
+  8-4-4 Report System — companion to CBE Mark Sheet System
+  Reads the SAME Firestore marks (students + results). No re-entry needed.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8-4-4 Analysis & Reports</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f2efe8;--sf:#fff;--ink:#1b2a22;--ink2:#58675e;--line:#d9d4c7;--g:#0f5c3a;--gd:#0a4129;--warn:#b45309}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,select,input{font-family:system-ui,Arial,sans-serif;font-size:13px}
+.bar{background:var(--g);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar h1{font-size:17px;font-weight:700;margin-right:auto;letter-spacing:.2px}
+.bar label{font:12px system-ui;opacity:.85}
+.bar select,.bar input{padding:6px 8px;border:0;border-radius:4px;height:30px;min-width:80px}
+.btn{padding:6px 12px;border:0;border-radius:4px;height:30px;cursor:pointer;font-weight:600;background:#fff;color:var(--gd)}
+.btn.dk{background:var(--gd);color:#fff}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f5c542}
+main{padding:18px;max-width:1200px;margin:auto}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.stat{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-width:130px}
+.stat b{display:block;font-size:22px;color:var(--g)}
+.stat span{font:12px system-ui;color:var(--ink2)}
+.wrap{background:var(--sf);border:1px solid var(--line);border-radius:6px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:13px system-ui}
+th{background:var(--gd);color:#fff;padding:7px 8px;text-align:center;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid #ece8dc;text-align:center}
+td.l,th.l{text-align:left}
+tr:nth-child(even) td{background:#faf8f2}
+.msg{padding:50px;text-align:center;color:var(--ink2)}
+#printArea{display:none}
+/* ---- Report card ---- */
+.rc{background:#fff;color:#000;font-family:Georgia,serif;padding:14mm 12mm;width:100%;max-width:190mm;margin:0 auto}
+.rc-h{display:flex;align-items:center;gap:12px;border-bottom:3px double #000;padding-bottom:8px;text-align:center}
+.rc-h img{width:62px;height:62px;object-fit:contain}
+.rc-h div{flex:1}.rc-h h2{font-size:21px;text-transform:uppercase}.rc-h p{font-size:11px}
+.rc-t{text-align:center;font-weight:700;margin:8px 0;text-decoration:underline;font-size:14px}
+.rc-i{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;font-size:12px;margin-bottom:8px}
+.rc-i span{border-bottom:1px dotted #555;padding:2px 0}
+.rc table{font:11.5px Georgia,serif;border:1px solid #000}
+.rc th{background:#e6e6e6;color:#000;border:1px solid #000;padding:4px 6px}
+.rc td{border:1px solid #000;padding:3px 6px;background:#fff!important}
+.rc-s{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0;font-size:12px}
+.rc-s div{border:1px solid #000;padding:5px;text-align:center}.rc-s b{display:block;font-size:16px}
+.rc-r{font-size:12px;margin-top:8px;line-height:1.5}
+.rc-r p{border-bottom:1px dotted #000;min-height:22px;padding-top:2px}
+.rc-sig{display:flex;gap:20px;margin-top:22px;font-size:11px}
+.rc-sig div{flex:1;border-top:1px solid #000;padding-top:3px;text-align:center}
+.rc-f{margin-top:8px;font-size:10.5px;display:flex;justify-content:space-between;border-top:1px solid #000;padding-top:4px}
+.key{font-size:9.5px;margin-top:6px}
+@media print{
+ body{background:#fff}.bar,main{display:none!important}
+ #printArea{display:block!important}
+ .rc{break-after:page;page-break-after:always;padding:0;max-width:none}
+ .rc:last-child{break-after:auto;page-break-after:auto}
+ @page{size:A4 portrait;margin:10mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>8-4-4 Analysis &amp; Reports</h1>
+  <label>Class</label>
+  <select id="selGrade" onchange="onGrade()">
+    <option value="">Select</option>
+    <option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option>
+    <option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option>
+    <option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+  </select>
+  <label>Stream</label>
+  <select id="selStream" onchange="load()"><option value="">All</option></select>
+  <label>Term</label>
+  <select id="selTerm" onchange="load()"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
+  <label>Exam</label>
+  <select id="selExam" onchange="load()">
+    <option value="">Any (single result)</option><option>Exam 1</option><option>Exam 2</option><option>Exam 3</option><option>Term Avg</option>
+  </select>
+  <label>Year</label>
+  <input type="number" id="selYear" value="2026" style="width:78px" onchange="load()">
+  <button class="btn" onclick="printMerit()">Print merit list</button>
+  <button class="btn dk" id="btnAll" onclick="printAll()" disabled>Print all reports</button>
+</div>
+
+<main id="main"><div class="msg">Select a class to begin. Marks already entered in the CBE system are used as they are.</div></main>
+<div id="printArea"></div>
+
+<script src="subjects.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
+  authDomain:"bett-294a2.firebaseapp.com",
+  projectId:"bett-294a2",
+  storageBucket:"bett-294a2.appspot.com",
+  messagingSenderId:"1055511650032",
+  appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
+});
+const db=firebase.firestore(), $=id=>document.getElementById(id);
+let SID=null, settings={name:'School'}, students=[], rows=[], cols=[];
+
+/* ---- 8-4-4 grading (edit here to match your school) ---- */
+const SCALE=[[80,'A',12],[75,'A-',11],[70,'B+',10],[65,'B',9],[60,'B-',8],[55,'C+',7],
+             [50,'C',6],[45,'C-',5],[40,'D+',4],[35,'D',3],[30,'D-',2],[0,'E',1]];
+const grade=p=>SCALE.find(s=>p>=s[0]);
+const byPts=pt=>SCALE.find(s=>s[2]===Math.max(1,Math.min(12,Math.round(pt))));
+const SUBJ_REMARK={A:'Excellent',
+ 'A-':'Very good','B+':'Very good','B':'Good','B-':'Good','C+':'Fair','C':'Fair','C-':'Average','D+':'Weak','D':'Weak','D-':'Poor','E':'Very poor'};
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- Auth: same session as the CBE system ---- */
+firebase.auth().onAuthStateChanged(async u=>{
+  if(!u){location.href='/admin';return;}
+  SID=sessionStorage.getItem('cbe_school_id');
+  if(!SID){
+    const p=await db.collection('users').doc(u.uid).get();
+    if(!p.exists){location.href='/admin';return;}
+    const d=p.data(); SID=d.role==='admin'?u.uid:d.schoolId;
+    if(!SID){location.href='/admin';return;}
+    sessionStorage.setItem('cbe_school_id',SID);
+  }
+  const s=await db.collection('settings').doc(SID).get();
+  if(s.exists) settings={...settings,...s.data()};
+  document.title=(settings.name||'School')+' | 8-4-4 Reports';
+});
+
+/* ---- Marks helpers (same field names the CBE system saves) ---- */
+function subjectsFor(grade){
+  return typeof getSubs==='function'?getSubs(grade):[];
+}
+function score(rec,sub){
+  if(!rec)return null;
+  if(sub.parts){
+    const t=rec[sub.id+'_tot']; if(t>0)return t;
+    const s=sub.parts.reduce((a,p)=>a+(Number(rec[sub.id+'_'+p.id])||0),0);
+    return s>0?s:null;
+  }
+  const v=rec[sub.id+'_score']; return v>0?v:null;
+}
+function outOf(rec,sub){
+  if(sub.parts)return sub.parts.reduce((a,p)=>a+(rec['oof_'+sub.id+'_'+p.id]||100),0);
+  return rec['oof_'+sub.id]||100;
+}
+// Fallback if subjects.js has no list: discover subjects from the saved keys
+function discover(recs){
+  const ids=new Set();
+  recs.forEach(r=>Object.keys(r).forEach(k=>{const m=k.match(/^(.+)_score$/);if(m)ids.add(m[1]);}));
+  return [...ids].map(id=>({id,label:id.replace(/_/g,' ').toUpperCase(),icon:''}));
+}
+
+async function onGrade(){
+  const g=$('selGrade').value, ss=$('selStream');
+  ss.innerHTML='<option value="">All</option>';
+  if(!g)return;
+  const snap=await db.collection('students').where('grade','==',g).where('schoolId','==',SID).get();
+  const set=new Set(); snap.forEach(d=>{const s=(d.data().stream||'').trim();if(s)set.add(s);});
+  [...set].sort().forEach(s=>ss.insertAdjacentHTML('beforeend','<option>'+esc(s)+'</option>'));
+  load();
+}
+
+async function load(){
+  const g=$('selGrade').value,st=$('selStream').value,term=$('selTerm').value,
+        year=$('selYear').value,exam=$('selExam').value;
+  if(!g)return;
+  $('main').innerHTML='<div class="msg">Loading…</div>';
+  try{
+    const stuSnap=await db.collection('students').where('grade','==',g).where('schoolId','==',SID).get();
+    students=[]; stuSnap.forEach(d=>students.push({id:d.id,...d.data()}));
+    if(st) students=students.filter(s=>(s.stream||'').trim()===st);
+    students.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+
+    let q=db.collection('results').where('grade','==',g).where('term','==',term)
+            .where('year','==',year).where('schoolId','==',SID);
+    if(st) q=q.where('stream','==',st);
+    const rs=await q.get(); const recs=[]; rs.forEach(d=>recs.push({id:d.id,...d.data()}));
+
+    // one record per student for the chosen exam
+    const per={};
+    recs.forEach(r=>{
+      const ex=r.exam||'';
+      if(exam==='Term Avg'){ if(!['Exam 1','Exam 2','Exam 3'].includes(ex))return; (per[r.studentId]=per[r.studentId]||[]).push(r); }
+      else if(!exam||ex===exam){ per[r.studentId]=[r]; }
+    });
+    let subs=subjectsFor(g);
+    if(!subs.length) subs=discover(recs);
+    const merged={};
+    Object.keys(per).forEach(id=>{
+      const list=per[id];
+      if(list.length===1){merged[id]=list[0];return;}
+      const m={...list[0]};
+      subs.forEach(sub=>{
+        const keyS=sub.parts?null:sub.id+'_score';
+        const vals=list.map(r=>score(r,sub)).filter(v=>v!=null);
+        if(vals.length){const av=vals.reduce((a,b)=>a+b,0)/vals.length;
+          if(sub.parts){m[sub.id+'_tot']=av;}else m[keyS]=av;}
+      });
+      merged[id]=m;
+    });
+
+    cols=subs;
+    rows=students.map(s=>{
+      const rec=merged[s.id]; if(!rec)return null;
+      let tot=0,oof=0,pts=0,n=0; const subj=[];
+      subs.forEach(sub=>{
+        const sc=score(rec,sub); if(sc==null)return;
+        const o=outOf(rec,sub), pct=sc/o*100, gr=grade(pct);
+        tot+=sc;oof+=o;pts+=gr[2];n++;
+        subj.push({sub,sc,o,pct,gr});
+      });
+      if(!n)return null;
+      const mean=tot/oof*100, mp=pts/n;
+      return{s,rec,subj,tot,oof,mean,pts,mp,mg:byPts(mp)};
+    }).filter(Boolean).sort((a,b)=>b.mean-a.mean);
+    rows.forEach((r,i)=>r.pos=i+1);
+    render(g,st,term,year,exam);
+  }catch(e){$('main').innerHTML='<div class="msg">Error: '+esc(e.message)+'</div>';}
+}
+
+function render(g,st,term,year,exam){
+  $('btnAll').disabled=!rows.length;
+  if(!rows.length){$('main').innerHTML='<div class="msg">No marks found for this selection.</div>';return;}
+  const avg=rows.reduce((a,r)=>a+r.mean,0)/rows.length;
+  const dist={}; rows.forEach(r=>dist[r.mg[1]]=(dist[r.mg[1]]||0)+1);
+  let h='<div class="stats">'+
+   '<div class="stat"><b>'+rows.length+'</b><span>of '+students.length+' students with marks</span></div>'+
+   '<div class="stat"><b>'+avg.toFixed(1)+'%</b><span>Class mean</span></div>'+
+   '<div class="stat"><b>'+byPts(rows.reduce((a,r)=>a+r.mp,0)/rows.length)[1]+'</b><span>Class mean grade</span></div>'+
+   '<div class="stat"><b>'+esc(rows[0].s.name.split(' ')[0])+'</b><span>Top: '+rows[0].mean.toFixed(1)+'%</span></div></div>'+
+   '<div class="wrap"><table><thead><tr><th>Pos</th><th class="l">Student</th><th>Adm</th>'+
+   cols.map(c=>'<th>'+esc(c.label.split(' ')[0])+'</th>').join('')+
+   '<th>Total</th><th>Mean %</th><th>Grade</th><th>Report</th></tr></thead><tbody>';
+  rows.forEach((r,i)=>{
+    const map={}; r.subj.forEach(x=>map[x.sub.id]=x);
+    h+='<tr><td><b>'+r.pos+'</b></td><td class="l">'+esc(r.s.name)+'</td><td>'+esc(r.s.admissionNumber||'')+'</td>'+
+     cols.map(c=>{const x=map[c.id];return '<td>'+(x?x.pct.toFixed(0)+' <small>'+x.gr[1]+'</small>':'–')+'</td>';}).join('')+
+     '<td>'+r.tot.toFixed(0)+'/'+r.oof.toFixed(0)+'</td><td><b>'+r.mean.toFixed(1)+'</b></td><td><b>'+r.mg[1]+'</b></td>'+
+     '<td><button class="btn dk" onclick="printOne('+i+')">Print</button></td></tr>';
+  });
+  $('main').innerHTML=h+'</tbody></table></div>';
+}
+
+/* ---- Report card ---- */
+function remark(r){
+  const f=r.s.name.split(' ')[0], g=r.mg[1];
+  const best=[...r.subj].sort((a,b)=>b.pct-a.pct)[0], weak=[...r.subj].sort((a,b)=>a.pct-b.pct)[0];
+  const tone=r.mp>=9?'An excellent performance':r.mp>=7?'A good performance':r.mp>=5?'A fair performance':'A performance that needs improvement';
+  return tone+', '+f+'. Mean grade '+g+'. Strongest in '+best.sub.label+'; give more attention to '+weak.sub.label+'. Keep working hard.';
+}
+function card(r){
+  const g=$('selGrade').value, st=$('selStream').value, term=$('selTerm').value,
+        year=$('selYear').value, ex=$('selExam').value;
+  const stream=r.rec.stream||st;
+  let h='<div class="rc"><div class="rc-h">'+
+   (settings.logoUrl?'<img src="'+esc(settings.logoUrl)+'" alt="">':'')+
+   '<div><h2>'+esc(settings.name)+'</h2><p>'+esc([settings.motto,settings.county].filter(Boolean).join(' · '))+'</p></div></div>'+
+   '<div class="rc-t">STUDENT REPORT FORM — '+esc(term.toUpperCase())+(ex?' ('+esc(ex)+')':'')+' '+esc(year)+'</div>'+
+   '<div class="rc-i"><span>Name: <b>'+esc(r.s.name)+'</b></span><span>Adm No: <b>'+esc(r.s.admissionNumber||'')+'</b></span>'+
+   '<span>Class: <b>'+esc(g+(stream?' '+stream:''))+'</b></span></div>'+
+   '<table><thead><tr><th class="l">Subject</th><th>Marks</th><th>Out of</th><th>%</th><th>Grade</th><th>Pts</th><th class="l">Comment</th></tr></thead><tbody>';
+  r.subj.forEach(x=>{
+    h+='<tr><td class="l">'+esc(x.sub.label)+'</td><td>'+(Number.isInteger(x.sc)?x.sc:x.sc.toFixed(1))+'</td><td>'+x.o+'</td><td>'+x.pct.toFixed(1)+'</td><td><b>'+x.gr[1]+'</b></td><td>'+x.gr[2]+'</td><td class="l">'+SUBJ_REMARK[x.gr[1]]+'</td></tr>';
+  });
+  h+='<tr><td class="l"><b>TOTAL</b></td><td><b>'+r.tot.toFixed(0)+'</b></td><td><b>'+r.oof.toFixed(0)+'</b></td><td><b>'+r.mean.toFixed(1)+'</b></td><td><b>'+r.mg[1]+'</b></td><td><b>'+r.pts+'</b></td><td></td></tr></tbody></table>'+
+   '<div class="rc-s"><div><b>'+r.mean.toFixed(1)+'%</b>Mean score</div><div><b>'+r.mg[1]+'</b>Mean grade</div>'+
+   '<div><b>'+r.pos+' / '+rows.length+'</b>Class position</div><div><b>'+r.mp.toFixed(2)+'</b>Mean points</div></div>'+
+   '<div class="rc-r"><b>Class teacher\'s remarks:</b><p>'+esc(remark(r))+'</p>'+
+   '<b>Principal\'s remarks:</b><p></p></div>'+
+   '<div class="rc-sig"><div>Class Teacher</div><div>Principal</div><div>Parent / Guardian</div></div>'+
+   '<div class="rc-f"><span>Closing: <b>'+esc(settings.closingDate||'To be advised')+'</b> &nbsp; Opening: <b>'+esc(settings.openingDate||'To be advised')+'</b></span><span>Printed '+new Date().toLocaleDateString()+'</span></div>'+
+   '<div class="key">Grading: '+SCALE.map(s=>s[1]+' '+s[0]+'+').join(' · ')+'</div></div>';
+  return h;
+}
+function doPrint(html){$('printArea').innerHTML=html;window.print();}
+function printOne(i){doPrint(card(rows[i]));}
+function printAll(){if(rows.length)doPrint(rows.map(card).join(''));}
+
+function printMerit(){
+  if(!rows.length)return;
+  const g=$('selGrade').value,st=$('selStream').value,term=$('selTerm').value,year=$('selYear').value;
+  let h='<style>@page{size:A4 landscape;margin:8mm}</style><div class="rc" style="max-width:none"><div class="rc-h"><div><h2>'+esc(settings.name)+'</h2><p>Merit list — '+esc(g+(st?' '+st:''))+' · '+esc(term)+' '+esc(year)+'</p></div></div>'+
+   '<table style="margin-top:8px"><thead><tr><th>Pos</th><th class="l">Student</th><th>Adm</th>'+cols.map(c=>'<th>'+esc(c.label.split(' ')[0])+'</th>').join('')+'<th>Total</th><th>Mean %</th><th>Grade</th></tr></thead><tbody>';
+  rows.forEach(r=>{
+    const m={};r.subj.forEach(x=>m[x.sub.id]=x);
+    h+='<tr><td>'+r.pos+'</td><td class="l">'+esc(r.s.name)+'</td><td>'+esc(r.s.admissionNumber||'')+'</td>'+
+      cols.map(c=>'<td>'+(m[c.id]?m[c.id].pct.toFixed(0):'–')+'</td>').join('')+
+      '<td>'+r.tot.toFixed(0)+'</td><td>'+r.mean.toFixed(1)+'</td><td>'+r.mg[1]+'</td></tr>';
+  });
+  doPrint(h+'</tbody></table></div>');
+}
+</script>
+</body>
+</html>
