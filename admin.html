@@ -1762,26 +1762,104 @@ async function _patchTeachersSchoolId(schoolId){
 let _teachersUnsub=null;
 const FINANCE_ROLES=['principal','bursar','clerk'];
 let allStaff=[];
-function _onTeachersSnap(snap){
-  allTeachers=[];allStaff=[];
-  snap.forEach(d=>{
-    const data=d.data();
-    if(FINANCE_ROLES.includes(data.role))allStaff.push({uid:d.id,...data});
-    else if(data.role==='teacher'||!data.role)allTeachers.push({uid:d.id,...data});
+function _onTeachersSnap(staff) {
+  allTeachers = [];
+  allStaff = [];
+
+  staff.forEach(person => {
+    if (FINANCE_ROLES.includes(person.role)) {
+      allStaff.push(person);
+    } else if (person.role === 'teacher' || !person.role) {
+      allTeachers.push(person);
+    }
   });
-  allTeachers.sort((a,b)=>(b.createdAt?.toMillis?.()??0)-(a.createdAt?.toMillis?.()??0));
-  allStaff.sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||''));
-  updateStats();renderTable();renderTeacherStatusChart();renderStaffTable();
-  const pending=allTeachers.filter(t=>t.status==='pending').length;
-  document.title=pending>0?`(${pending}) ${_schoolName||'CBE Admin'}`:(_schoolName?`${_schoolName} | CBE Admin`:'CBE Admin | Dashboard');
+
+  allTeachers.sort((a, b) => {
+    const dateA = new Date(a.createdAt || 0).getTime();
+    const dateB = new Date(b.createdAt || 0).getTime();
+    return dateB - dateA;
+  });
+
+  allStaff.sort((a, b) =>
+    (a.fullName || '').localeCompare(b.fullName || '')
+  );
+
+  updateStats();
+  renderTable();
+  renderTeacherStatusChart();
+  renderStaffTable();
+
+  const pending = allTeachers.filter(
+    teacher => teacher.status === 'pending'
+  ).length;
+
+  document.title = pending > 0
+    ? `(${pending}) ${_schoolName || 'CBE Admin'}`
+    : (_schoolName
+        ? `${_schoolName} | CBE Admin`
+        : 'CBE Admin | Dashboard');
 }
-function loadTeachers(){
-  if(!_schoolId)return;
-  if(_teachersUnsub){_teachersUnsub();_teachersUnsub=null;}
-  el('teacherTbody').innerHTML=`<tr class="empty-row"><td colspan="8"><div style="font-size:30px;margin-bottom:8px">⏳</div><div>Loading teachers…</div></td></tr>`;
-  _teachersUnsub=db.collection('users').where('schoolId','==',_schoolId).onSnapshot(_onTeachersSnap,e=>{
-    el('teacherTbody').innerHTML=`<tr class="empty-row"><td colspan="8"><div style="font-size:30px;margin-bottom:8px">❌</div><div>${e.code==='permission-denied'?'Permission denied — check Firestore rules':e.message}</div></td></tr>`;
-  });
+async function loadTeachers() {
+  if (!_schoolId) return;
+
+  // Stop the old Firestore listener, if one exists
+  if (_teachersUnsub) {
+    _teachersUnsub();
+    _teachersUnsub = null;
+  }
+
+  el('teacherTbody').innerHTML = `
+    <tr class="empty-row">
+      <td colspan="8">
+        <div style="font-size:30px;margin-bottom:8px">⏳</div>
+        <div>Loading teachers…</div>
+      </td>
+    </tr>`;
+
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      throw new Error('You are not logged in. Please log in again.');
+    }
+
+    const token = await user.getIdToken(true);
+
+    const response = await fetch(
+      'https://cbe-analytics-api.onrender.com/api/cbe/staff',
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || `API request failed (${response.status})`
+      );
+    }
+
+    if (!Array.isArray(result.staff)) {
+      throw new Error('Invalid staff data received from API.');
+    }
+
+    _onTeachersSnap(result.staff);
+
+  } catch (error) {
+    console.error('[CBE Admin] Staff API error:', error);
+
+    el('teacherTbody').innerHTML = `
+      <tr class="empty-row">
+        <td colspan="8">
+          <div style="font-size:30px;margin-bottom:8px">❌</div>
+          <div>${error.message || 'Could not load staff. Please refresh.'}</div>
+        </td>
+      </tr>`;
+  }
 }
 
 // ══ STATS ══
