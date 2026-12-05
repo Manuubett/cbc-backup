@@ -851,39 +851,37 @@ function showSignupWaitFromLocal(uid){
   setTimeout(()=>listenForTeacherApproval(uid), 500);
 }
 
+
 async function showClassSelectionStep(profile){
   toggleVisibility('panelLogin', false);
   toggleVisibility('panelSignup', true);
-  
+
   const tabSignup = document.getElementById('tabSignup');
   const tabLogin = document.getElementById('tabLogin');
   if(tabSignup && tabLogin) {
     tabSignup.classList.add('active');
     tabLogin.classList.remove('active');
   }
-  
+
   toggleVisibility('step0', false);
   toggleVisibility('stepWait', false);
   toggleVisibility('step1', true);
-  
+
   for(let i=0;i<2;i++){
     const d=document.getElementById('dot'+i);
     if(d) d.className='step'+(i===0?'done':'active');
   }
-  
-  if(profile.schoolId){
-    try{
-      const settSnap = await db.collection('settings').doc(profile.schoolId).get();
-      if(settSnap.exists){
-        const sch = settSnap.data();
-        _schoolName = sch.name||'';
-        const infoEl = document.getElementById('approvedSchoolInfo');
-        if(infoEl) infoEl.innerHTML=`🏫 <strong>${sch.name||''}</strong>${sch.county?' · '+sch.county:''}`;
-      }
-    }catch(_){}
+
+  _schoolName = profile.schoolName || '';
+
+  const infoEl = document.getElementById('approvedSchoolInfo');
+  if(infoEl) {
+    infoEl.innerHTML = `🏫 <strong>${_schoolName}</strong>`;
   }
+
   showErr('signupErr','Please select your grade and stream to complete setup.');
 }
+
 
 // URL reason param handling
 (function(){
