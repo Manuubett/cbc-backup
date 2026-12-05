@@ -816,7 +816,7 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
     <div class="overlay" id="addStaffOverlay">
       <div class="modal" style="max-width:420px">
         <div class="modal-head">
-          <div class="modal-title">➕ Add Finance Staff</div>
+          <div class="modal-title">➕ Add Staff</div>
           <button class="modal-close" onclick="closeAddStaff()">✕</button>
         </div>
         <div class="modal-body">
@@ -825,7 +825,7 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
           <div class="mfield"><label>Email Address *</label><input class="minp" type="email" id="asEmail" placeholder="bursar@school.ac.ke"></div>
           <div class="mfield">
             <label>Role *</label>
-            <select class="minp" id="asRole">
+             <select class="minp" id="asRole">   <option value="teacher">Teacher</option>   <option value="principal">Principal</option>   <option value="bursar">Bursar</option>   <option value="clerk">Clerk</option> </select>
               <option value="principal">Principal</option>
               <option value="bursar">Bursar</option>
               <option value="clerk">Clerk</option>
