@@ -761,11 +761,11 @@ const profile = {
       return;
     }
 
-    if(profile.status === 'active' && !profile.schoolId){
-      await auth.signOut();
-      showErr('loginErr','Your account is not linked to a school. Contact the administrator.');
-      return;
-    }
+    if (
+  profile.status === 'active' &&
+  (!profile.grade || !profile.stream) &&
+  profile.schoolId
+) {
 
     // Fully set up — mark device as registered, redirect
     sessionStorage.removeItem('cbe_pending_uid');
