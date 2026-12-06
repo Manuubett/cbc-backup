@@ -767,16 +767,8 @@ const profile = {
   profile.schoolId
 ) {
 
-    // Fully set up — mark device as registered, redirect
-    sessionStorage.removeItem('cbe_pending_uid');
+   sessionStorage.removeItem('cbe_pending_uid');
     sessionStorage.removeItem('cbe_pending_email');
-    
-    window.location.href = 'marksheet';
-
-  }catch(e){
-    console.warn('Auth state check failed:', e.message);
-  }
-});
 
 function checkLocalPendingRequest(){
   const uid   = sessionStorage.getItem('cbe_pending_uid');
