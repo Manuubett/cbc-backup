@@ -715,7 +715,7 @@ auth.onAuthStateChanged(async u=>{
       return;
     }
 
-    const profile = { ...result.user, status: result.user.accountStatus };
+    const profile = {   ...result.user,   status: result.user.accountStatus || result.user.status };
 
     if(profile.status === 'pending'){
       manualRedirect = true;
@@ -726,11 +726,23 @@ auth.onAuthStateChanged(async u=>{
       return;
     }
 
-    if(profile.status === 'suspended'){
-      await auth.signOut();
-      showErr('loginErr','Your account has been suspended. Contact the administrator.');
-      return;
-    }
+  
+if(profile.status === 'suspended'){
+  await auth.signOut();
+  showErr('loginErr','Your account has been suspended. Contact the administrator.');
+  return;
+}
+
+// Active account without a school
+if(profile.status === 'active' && !profile.schoolId){
+  await auth.signOut();
+  showErr(
+    'loginErr',
+    'Your account is not linked to a school yet. Contact the administrator.'
+  );
+  return;
+}
+
 
     if(profile.status === 'active' && !profile.grade && profile.schoolId){
       manualRedirect = true;
