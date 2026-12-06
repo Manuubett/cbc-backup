@@ -689,59 +689,39 @@ auth.onAuthStateChanged(async u=>{
     checkLocalPendingRequest();
     return;
   }
-  
+
   try{
-   
-const token = await u.getIdToken(true);
+    const token = await u.getIdToken(true);
 
-const response = await fetch(
-  'https://cbe-analytics-api.onrender.com/api/auth/me',
-  {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`
+    const response = await fetch(
+      'https://cbe-analytics-api.onrender.com/api/auth/me',
+      { method:'GET', headers:{ Authorization:`Bearer ${token}` } }
+    );
+    const result = await response.json();
+
+    if(!response.ok || !result.success || !result.user){
+      await auth.signOut();
+      if(result.code === 'ACCOUNT_SUSPENDED'){
+        showErr('loginErr','Your account has been suspended. Contact the administrator.');
+      } else {
+        showErr('loginErr', result.message || 'Your account profile could not be verified.');
+      }
+      return;
     }
-  }
-);
 
-const result = await response.json();
+    if(result.user.uid !== u.uid){
+      await auth.signOut();
+      showErr('loginErr','Account verification failed. Please sign in again.');
+      return;
+    }
 
-if (!response.ok || !result.success || !result.user) {
-  await auth.signOut();
-
-  if (result.code === 'ACCOUNT_SUSPENDED') {
-    showErr(
-      'loginErr',
-      'Your account has been suspended. Contact the administrator.'
-    );
-  } else {
-    showErr(
-      'loginErr',
-      result.message || 'Your account profile could not be verified.'
-    );
-  }
-
-  return;
-}
-
-if (result.user.uid !== u.uid) {
-  await auth.signOut();
-  showErr('loginErr', 'Account verification failed. Please sign in again.');
-  return;
-}
-
-const profile = {
-  ...result.user,
-  status: result.user.accountStatus
-};
-
+    const profile = { ...result.user, status: result.user.accountStatus };
 
     if(profile.status === 'pending'){
-      // Keep signed in — listener needs auth to watch for approval
       manualRedirect = true;
       _pendingUid = u.uid;
       sessionStorage.setItem('cbe_pending_uid', u.uid);
-      sessionStorage.setItem('cbe_pending_email', u.email||'');
+      sessionStorage.setItem('cbe_pending_email', u.email || '');
       showSignupWaitFromLocal(u.uid);
       return;
     }
@@ -753,22 +733,22 @@ const profile = {
     }
 
     if(profile.status === 'active' && !profile.grade && profile.schoolId){
-      // Keep signed in — need auth for saveClassAssignment
       manualRedirect = true;
       _pendingUid = u.uid;
-      _schoolId   = profile.schoolId||null;
+      _schoolId = profile.schoolId || null;
       showClassSelectionStep(profile);
       return;
     }
 
-   if (
-  profile.status === 'active' &&
-  !profile.grade &&
-  profile.schoolId
-) {
-
-   sessionStorage.removeItem('cbe_pending_uid');
+    // Fully set up
+    sessionStorage.removeItem('cbe_pending_uid');
     sessionStorage.removeItem('cbe_pending_email');
+    window.location.href = 'marksheet';
+
+  }catch(e){
+    console.warn('Auth state check failed:', e.message);
+  }
+});
 
 function checkLocalPendingRequest(){
   const uid   = sessionStorage.getItem('cbe_pending_uid');
