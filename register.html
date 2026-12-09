@@ -1,3 +1,4 @@
+
 <!--
   CBE Mark Sheet System
   Copyright © 2026 Bett Emanuel — https://bett.website
@@ -470,6 +471,13 @@ select.inp{cursor:pointer;padding-left:12px}
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  const supabaseClient = window.supabase.createClient(
+    "https://aiivayughfpqnkovgoeo.supabase.co",
+    "sb_publishable_WW9BIrNapLV-uzYI9NFcYw_Qvrkj6d0"
+  );
+</script>
 <script>
 firebase.initializeApp({
   apiKey:"AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24",
@@ -854,66 +862,68 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 // ══ CREATE ACCOUNT ════════════════════════════════════════════════════════════
 async function createAccount(){
-  el('acctErr').classList.remove('show');
+  const errBox = el('acctErr');
+  const showMsg = (msg, ok=false) => {
+    el('acctErrMsg').textContent = msg;
+    // reuse the alert box, but green for success
+    errBox.style.background = ok ? 'var(--green-bg)' : '';
+    errBox.style.borderColor = ok ? '#6ee7b7' : '';
+    errBox.style.color = ok ? 'var(--green-tx)' : '';
+    errBox.classList.add('show');
+  };
+
+  errBox.classList.remove('show');
+
   const name  = el('aName').value.trim();
-  const email = el('aEmail').value.trim();
+  const email = el('aEmail').value.trim().toLowerCase();
   const pass  = el('aPass').value;
   const pass2 = el('aPass2').value;
 
-  if(!name||!email||!pass){ el('acctErrMsg').textContent='All fields are required.'; el('acctErr').classList.add('show'); return; }
-  if(pass.length<8){ el('acctErrMsg').textContent='Password must be at least 8 characters.'; el('acctErr').classList.add('show'); return; }
-  if(pass!==pass2){ el('acctErrMsg').textContent='Passwords do not match.'; el('acctErr').classList.add('show'); return; }
+  if(!name || !email || !pass){ showMsg('All fields are required.'); return; }
+  if(pass.length < 8){ showMsg('Password must be at least 8 characters.'); return; }
+  if(pass !== pass2){ showMsg('Passwords do not match.'); return; }
 
-  const btn=el('acctBtn'), txt=el('acctBtnTxt');
-  btn.disabled=true; txt.innerHTML='<div class="spin-sm"></div> Creating account…';
-  log('info','Creating account',email);
+  const btn = el('acctBtn');
+  const txt = el('acctBtnTxt');
+  btn.disabled = true;
+  txt.innerHTML = '<div class="spin-sm"></div> Creating account…';
+  log('info', 'Creating Supabase account', email);
 
-  const txRef    = localStorage.getItem(PAY_TXREF) || null;
-  const payPhone = localStorage.getItem(PAY_PHONE) || null;
-  const payDate  = localStorage.getItem(PAY_DATE)  || null;
-  const plan     = localStorage.getItem(PAY_PLAN)  || 'monthly';
+  try {
+    const response = await fetch(
+      'https://cbe-analytics-api.onrender.com/api/auth/register',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName: name, email, password: pass })
+      }
+    );
 
-  try{
-    const cred = await auth.createUserWithEmailAndPassword(email, pass);
-    _createdUid = cred.user.uid;
+    const result = await response.json().catch(() => ({}));
 
-    localStorage.setItem('cbe_reg_uid',   cred.user.uid);
+    if(!response.ok || !result.success){
+      throw new Error(result.message || 'Registration failed. Please try again.');
+    }
+
+    const user = result.user || {};
+    _createdUid = user.uid || user.id;
+
+    localStorage.setItem('cbe_reg_uid', _createdUid);
     localStorage.setItem('cbe_reg_email', email);
 
-    await db.collection('users').doc(_createdUid).set({
-      fullName:  name,
-      email,
-      role:      'admin',
-      status:    'pending',
-      paid:      true,
-      txRef,
-      payPhone,
-      payDate,
-      plan,
-      schoolId:  _createdUid,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
+    log('info', 'Supabase account created', { uid: _createdUid, email });
 
-    db.collection('ownerLog').add({
-      type: 'account_created',
-      message: 'New admin account created — awaiting school details',
-      color: 'blue',
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    }).catch(()=>{});
+    showMsg('Account created successfully! You can now sign in.', true);
+    toast('Account created!');
 
-    log('info','Account created successfully',_createdUid);
-    toast('Account created! Now fill in your school details.');
-    goToStep(3);
-    restoreSchoolDetails();
+    // Keep the button disabled so a second click can't hit "email already registered".
+    txt.textContent = 'Account created ✓';
 
-  }catch(e){
-    log('error','Account creation failed',e.message);
-    btn.disabled=false; txt.textContent='Create Account →';
-    const msg = e.code==='auth/email-already-in-use'
-      ? 'This email is already registered. <a href="/admin" style="color:var(--red-tx);font-weight:700">Sign in instead →</a>'
-      : e.code==='auth/invalid-email' ? 'Invalid email address.' : e.message;
-    el('acctErrMsg').innerHTML=msg;
-    el('acctErr').classList.add('show');
+  } catch(e) {
+    log('error', 'Supabase registration failed', e.message);
+    btn.disabled = false;
+    txt.textContent = 'Create Account →';
+    showMsg(e.message);
   }
 }
 
