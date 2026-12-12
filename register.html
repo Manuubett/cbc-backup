@@ -1,4 +1,3 @@
-
 <!--
   CBE Mark Sheet System
   Copyright © 2026 Bett Emanuel — https://bett.website
@@ -783,12 +782,39 @@ async function _recordReferral(newSchoolId, schoolName, plan){
   }
 }
 
-// ══ LOGIN — with timing logs + 15s timeout ════════════════════════════════════
+// ══ LOGIN — Supabase first, then bridge to Firebase for the Firestore-based pages ══
+const CBE_API_BASE = 'https://cbe-analytics-api.onrender.com';
+
+// Exchanges the Supabase access token for a Firebase custom token.
+async function _bridgeToFirebase(accessToken){
+  const res = await fetch(`${CBE_API_BASE}/api/auth/firebase-token`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` }
+  });
+  const out = await res.json().catch(() => ({}));
+  if(!res.ok || !out.success){
+    const err = new Error(out.message || 'Could not complete sign-in. Please try again.');
+    err.code = 'bridge-failed';
+    throw err;
+  }
+  return out.customToken;
+}
+
+function _loginErrorMessage(e){
+  const c = e.code || '';
+  if(c==='invalid_credentials' || c==='auth/user-not-found' || c==='auth/wrong-password' || c==='auth/invalid-credential')
+    return 'Incorrect email or password.';
+  if(c==='email_not_confirmed') return 'Please verify your email first — check your inbox.';
+  if(c==='over_request_rate_limit' || c==='auth/too-many-requests') return 'Too many attempts. Try again later.';
+  if(c==='auth/network-request-failed') return 'Network error — check your connection.';
+  return e.message || 'Sign-in failed. Please try again.';
+}
+
 async function doLogin(){
   el('loginErr').classList.remove('show');
   el('loginStatusBar').style.display = 'none';
 
-  const email = el('liEmail').value.trim();
+  const email = el('liEmail').value.trim().toLowerCase();
   const pass  = el('liPass').value;
   const remember = el('rememberMe').checked;
 
@@ -804,46 +830,61 @@ async function doLogin(){
 
   const loginStart = Date.now();
   log('info','Login started',{email, remember});
-  showLoginStatus('⏳ Connecting to Firebase…');
+  showLoginStatus('⏳ Signing in…');
 
   const loginTimeout = setTimeout(()=>{
-    log('error','Login timed out after 15s — Firebase may be unreachable');
+    log('error','Login timed out after 20s');
     _resetLoginBtn();
     el('loginErrMsg').textContent='Sign-in timed out. Check your internet connection and try again.';
     el('loginErr').classList.add('show');
-    showLoginStatus('❌ Timed out after 15s');
-  }, 15000);
+    showLoginStatus('❌ Timed out');
+  }, 20000);
 
   try{
-    const t0 = Date.now();
-    showLoginStatus('⏳ Setting auth persistence…');
-    const persistence = remember
-      ? firebase.auth.Auth.Persistence.LOCAL
-      : firebase.auth.Auth.Persistence.SESSION;
-    await auth.setPersistence(persistence);
-    log('info','setPersistence done',{ms: Date.now()-t0, type: remember?'LOCAL':'SESSION'});
+    // Firebase session persistence (Supabase keeps its own session)
+    await auth.setPersistence(
+      remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION
+    );
 
-    showLoginStatus('⏳ Authenticating with Firebase…');
-    await auth.signInWithEmailAndPassword(email, pass);
-    const loginMs = Date.now() - loginStart;
-    log('info','signInWithEmailAndPassword succeeded',{totalMs: loginMs});
-    showLoginStatus(`✅ Authenticated in ${loginMs}ms — loading profile…`);
+    // 1) Supabase is the primary login
+    showLoginStatus('⏳ Checking your account…');
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
+
+    if(error){
+      if(error.code === 'invalid_credentials'){
+        // 2) Legacy fallback: accounts that have not been moved to Supabase yet.
+        //    Remove this branch once every user has been migrated.
+        log('info','Supabase did not accept the login — trying legacy Firebase sign-in');
+        showLoginStatus('⏳ Checking legacy account…');
+        await auth.signInWithEmailAndPassword(email, pass);   // throws on wrong password
+      } else {
+        throw error;
+      }
+    } else {
+      // 3) Supabase accepted it — open the matching Firebase session
+      showLoginStatus('⏳ Loading your profile…');
+      try{
+        const customToken = await _bridgeToFirebase(data.session.access_token);
+        await auth.signInWithCustomToken(customToken);
+      }catch(bridgeErr){
+        // do not leave a half-signed-in Supabase session behind
+        await supabaseClient.auth.signOut().catch(()=>{});
+        throw bridgeErr;
+      }
+    }
 
     clearTimeout(loginTimeout);
+    log('info','Login succeeded',{ms: Date.now()-loginStart});
+    showLoginStatus(`✅ Signed in (${Date.now()-loginStart}ms) — loading…`);
     localStorage.setItem('cbe_reg_email', email);
+    // onAuthStateChanged takes it from here (unchanged)
 
   }catch(e){
     clearTimeout(loginTimeout);
-    const loginMs = Date.now() - loginStart;
-    log('warn','Login failed',{code: e.code, ms: loginMs});
-    showLoginStatus(`❌ Failed after ${loginMs}ms — ${e.code}`);
+    log('warn','Login failed',{code: e.code, ms: Date.now()-loginStart});
+    showLoginStatus(`❌ Sign-in failed`);
     _resetLoginBtn();
-    const msg = e.code==='auth/user-not-found'||e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'
-      ? 'Incorrect email or password.'
-      : e.code==='auth/too-many-requests' ? 'Too many attempts. Try again later.'
-      : e.code==='auth/network-request-failed' ? 'Network error — check your connection.'
-      : e.message;
-    el('loginErrMsg').textContent=msg;
+    el('loginErrMsg').textContent = _loginErrorMessage(e);
     el('loginErr').classList.add('show');
   }
 }
