@@ -1491,6 +1491,32 @@ function collectRow(sid){
 const _autoSaveTimers={};
 const _pendingSync=new Set();
 
+// ── One result document per student/term/year/exam ──
+function resultDocId(sid,term,year,catKey,schoolId){
+  return [schoolId,sid,term,year,catKey||'single'].join('_').replace(/[\/\s.#$\[\]]+/g,'-');
+}
+const _writeChain={}, _docIds={};
+// Serialises writes per result and reuses the existing document when there is one.
+// Returns true when a new result document was created.
+function writeResult(sid,payload){
+  const key=resultDocId(sid,payload.term,payload.year,payload.exam,payload.schoolId);
+  // Captured now, so switching exam while a write waits cannot redirect it
+  const map=savedMap, known=map[sid];
+  const prev=_writeChain[key]||Promise.resolve();
+  const run=prev.catch(()=>{}).then(async()=>{
+    const id=known?.id||_docIds[key]||key;
+    const isNew=!known&&!_docIds[key];
+    const data=isNew?{...payload,createdAt:firebase.firestore.FieldValue.serverTimestamp()}:payload;
+    await db.collection('results').doc(id).set(data,{merge:true});
+    _docIds[key]=id;
+    map[sid]={...(map[sid]||{}),id,...payload};
+    if(isNew&&map===savedMap)el('pilSv').textContent=++savedCount;
+    return isNew;
+  });
+  _writeChain[key]=run;
+  return run;
+}
+
 window.autoSaveRow=function(sid){
   if(!examConfirmed)return; // hard gate — no autosave without confirmed Term/Exam
   if(hasValidationErrors())return;
@@ -1523,16 +1549,7 @@ async function _saveRowSilent(sid){
     teacherId:currentUser?.uid||'',teacherName:currentUser?.fullName||'',
     ...d,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   };
-  const ex=savedMap[sid];
-  if(ex){
-    await db.collection('results').doc(ex.id).update(payload);
-    savedMap[sid]={...ex,...payload};
-  }else{
-    payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();
-    const ref=await db.collection('results').add(payload);
-    savedMap[sid]={id:ref.id,...payload};
-    el('pilSv').textContent=++savedCount;
-  }
+  await writeResult(sid,payload);
   const ck=_cacheKey(grade,el('selStream')?.value||currentUser?.stream||'',term,year,catKey,_sid);
   _cacheUpdateSave(ck,sid,savedMap[sid]);
   el(`tr-${sid}`)?.classList.add('saved');
@@ -1572,16 +1589,7 @@ window.saveRow=async function(sid){
     ...d,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   };
   try{
-    const ex=savedMap[sid];
-    if(ex){
-      await db.collection('results').doc(ex.id).update(payload);
-      savedMap[sid]={...ex,...payload};
-    }else{
-      payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();
-      const ref=await db.collection('results').add(payload);
-      savedMap[sid]={id:ref.id,...payload};
-      el('pilSv').textContent=++savedCount;
-    }
+    await writeResult(sid,payload);
     const ck=_cacheKey(grade,el('selStream')?.value||currentUser?.stream||'',term,year,catKey,_sid);
     _cacheUpdateSave(ck,sid,savedMap[sid]);
     el(`tr-${sid}`)?.classList.add('saved');
