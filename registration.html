@@ -785,6 +785,23 @@ async function _recordReferral(newSchoolId, schoolName, plan){
 // ══ LOGIN — Supabase first, then bridge to Firebase for the Firestore-based pages ══
 const CBE_API_BASE = 'https://cbe-analytics-api.onrender.com';
 
+// Returns the Supabase client. Uses the page's own client if it exists,
+// otherwise creates one (the URL and publishable key are public values).
+function getSupabase(){
+  if(typeof supabaseClient !== 'undefined') return supabaseClient;
+  if(window._cbeSb) return window._cbeSb;
+  if(window.supabase && window.supabase.createClient){
+    window._cbeSb = window.supabase.createClient(
+      'https://aiivayughfpqnkovgoeo.supabase.co',
+      'sb_publishable_WW9BIrNapLV-uzYI9NFcYw_Qvrkj6d0'
+    );
+    return window._cbeSb;
+  }
+  const err = new Error('Sign-in library did not load. Disable ad blockers, check your connection and refresh the page.');
+  err.code = 'supabase-not-loaded';
+  throw err;
+}
+
 // Exchanges the Supabase access token for a Firebase custom token.
 async function _bridgeToFirebase(accessToken){
   const res = await fetch(`${CBE_API_BASE}/api/auth/firebase-token`, {
@@ -848,7 +865,7 @@ async function doLogin(){
 
     // 1) Supabase is the primary login
     showLoginStatus('⏳ Checking your account…');
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
+    const { data, error } = await getSupabase().auth.signInWithPassword({ email, password: pass });
 
     if(error){
       if(error.code === 'invalid_credentials'){
@@ -868,7 +885,7 @@ async function doLogin(){
         await auth.signInWithCustomToken(customToken);
       }catch(bridgeErr){
         // do not leave a half-signed-in Supabase session behind
-        await supabaseClient.auth.signOut().catch(()=>{});
+        await getSupabase().auth.signOut().catch(()=>{});
         throw bridgeErr;
       }
     }
