@@ -472,10 +472,15 @@ select.inp{cursor:pointer;padding-left:12px}
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-  const supabaseClient = window.supabase.createClient(
-    "https://aiivayughfpqnkovgoeo.supabase.co",
-    "sb_publishable_WW9BIrNapLV-uzYI9NFcYw_Qvrkj6d0"
-  );
+  // Safe init: if the Supabase CDN is blocked, the page still loads and
+  // getSupabase() shows a clear error at sign-in instead of crashing.
+  window.supabaseClient = null;
+  try{
+    window.supabaseClient = window.supabase.createClient(
+      "https://aiivayughfpqnkovgoeo.supabase.co",
+      "sb_publishable_WW9BIrNapLV-uzYI9NFcYw_Qvrkj6d0"
+    );
+  }catch(e){ console.error('[CBE] Supabase failed to load', e); }
 </script>
 <script>
 firebase.initializeApp({
@@ -788,7 +793,7 @@ const CBE_API_BASE = 'https://cbe-analytics-api.onrender.com';
 // Returns the Supabase client. Uses the page's own client if it exists,
 // otherwise creates one (the URL and publishable key are public values).
 function getSupabase(){
-  if(typeof supabaseClient !== 'undefined') return supabaseClient;
+  if(window.supabaseClient) return window.supabaseClient;
   if(window._cbeSb) return window._cbeSb;
   if(window.supabase && window.supabase.createClient){
     window._cbeSb = window.supabase.createClient(
