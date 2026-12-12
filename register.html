@@ -470,17 +470,30 @@ select.inp{cursor:pointer;padding-left:12px}
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-  // Safe init: if the Supabase CDN is blocked, the page still loads and
-  // getSupabase() shows a clear error at sign-in instead of crashing.
-  window.supabaseClient = null;
-  try{
-    window.supabaseClient = window.supabase.createClient(
-      "https://aiivayughfpqnkovgoeo.supabase.co",
-      "sb_publishable_WW9BIrNapLV-uzYI9NFcYw_Qvrkj6d0"
-    );
-  }catch(e){ console.error('[CBE] Supabase failed to load', e); }
+  // Loads supabase-js from several CDNs in turn, so one blocked/slow CDN
+  // does not stop sign-in. Resolves when window.supabase is available.
+  window.loadSupabaseLib = function(){
+    if(window._sbLibPromise) return window._sbLibPromise;
+    const sources = [
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+      'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
+      'https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'
+    ];
+    const tryLoad = i => new Promise((resolve, reject) => {
+      if(window.supabase && window.supabase.createClient) return resolve();
+      if(i >= sources.length) return reject(new Error('all CDNs failed'));
+      const sc = document.createElement('script');
+      sc.src = sources[i];
+      sc.onload = () => (window.supabase && window.supabase.createClient) ? resolve() : reject(new Error('loaded but no client'));
+      sc.onerror = () => { console.warn('[CBE] Supabase CDN failed:', sources[i]); sc.remove(); tryLoad(i+1).then(resolve, reject); };
+      document.head.appendChild(sc);
+    });
+    window._sbLibPromise = tryLoad(0);
+    window._sbLibPromise.catch(() => { window._sbLibPromise = null; });
+    return window._sbLibPromise;
+  };
+  window.loadSupabaseLib().catch(e => console.error('[CBE] Supabase failed to load', e));
 </script>
 <script>
 firebase.initializeApp({
@@ -790,11 +803,10 @@ async function _recordReferral(newSchoolId, schoolName, plan){
 // ══ LOGIN — Supabase first, then bridge to Firebase for the Firestore-based pages ══
 const CBE_API_BASE = 'https://cbe-analytics-api.onrender.com';
 
-// Returns the Supabase client. Uses the page's own client if it exists,
-// otherwise creates one (the URL and publishable key are public values).
-function getSupabase(){
-  if(window.supabaseClient) return window.supabaseClient;
+// Returns the Supabase client, loading the library first if needed.
+async function getSupabase(){
   if(window._cbeSb) return window._cbeSb;
+  try{ await window.loadSupabaseLib(); }catch(_){}
   if(window.supabase && window.supabase.createClient){
     window._cbeSb = window.supabase.createClient(
       'https://aiivayughfpqnkovgoeo.supabase.co',
@@ -802,7 +814,7 @@ function getSupabase(){
     );
     return window._cbeSb;
   }
-  const err = new Error('Sign-in library did not load. Disable ad blockers, check your connection and refresh the page.');
+  const err = new Error('Could not reach the sign-in service (blocked or offline). Check your connection, turn off ad blockers/VPN or try another network, then refresh.');
   err.code = 'supabase-not-loaded';
   throw err;
 }
@@ -870,7 +882,7 @@ async function doLogin(){
 
     // 1) Supabase is the primary login
     showLoginStatus('⏳ Checking your account…');
-    const { data, error } = await getSupabase().auth.signInWithPassword({ email, password: pass });
+    const { data, error } = await (await getSupabase()).auth.signInWithPassword({ email, password: pass });
 
     if(error){
       if(error.code === 'invalid_credentials'){
@@ -890,7 +902,7 @@ async function doLogin(){
         await auth.signInWithCustomToken(customToken);
       }catch(bridgeErr){
         // do not leave a half-signed-in Supabase session behind
-        await getSupabase().auth.signOut().catch(()=>{});
+        if(window._cbeSb) await window._cbeSb.auth.signOut().catch(()=>{});
         throw bridgeErr;
       }
     }
