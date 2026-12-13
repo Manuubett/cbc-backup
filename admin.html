@@ -1255,6 +1255,25 @@ if(!firebase.apps.length){
   });
 }
 const db=firebase.firestore(), auth=firebase.auth();
+
+// ══ API (students and results now live in Supabase) ══
+const CBE_API='https://cbe-analytics-api.onrender.com';
+async function api(path,options={}){
+  const user=auth.currentUser;
+  if(!user) throw new Error('Not signed in');
+  const token=await user.getIdToken();
+  const res=await fetch(CBE_API+path,{
+    ...options,
+    headers:{Authorization:`Bearer ${token}`,...(options.body?{'Content-Type':'application/json'}:{})}
+  });
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||data.success===false){
+    const err=new Error(data.message||`Request failed (${res.status})`);
+    err.code=data.code; err.status=res.status;
+    throw err;
+  }
+  return data;
+}
 let allTeachers=[], editingUid=null, deletingUid=null;
 const el=id=>document.getElementById(id);
 const _logs=[];
@@ -1556,9 +1575,9 @@ _resetIdleTimer();
 
 // ══ RESULTS COUNT ══
 async function loadResultsCount(){
-  try{const snap=await db.collection('results').where('schoolId','==',_schoolId).get();
-    el('statResults').textContent=snap.size;
-    const r2=el('statResults2');if(r2)r2.textContent=snap.size;
+  try{const rc=await api('/api/cbe/results-count');
+    el('statResults').textContent=rc.count;
+    const r2=el('statResults2');if(r2)r2.textContent=rc.count;
   }catch(e){
     el('statResults').textContent='?';
     const r2=el('statResults2');if(r2)r2.textContent='?';
@@ -1575,9 +1594,7 @@ async function _getStudents(force=false){
   if(!_schoolId) return [];
   if(!force && _studentsCache && (Date.now()-_studentsCacheTs)<STUDENTS_CACHE_MS) return _studentsCache;
   try{
-    const snap=await db.collection('students').where('schoolId','==',_schoolId).get();
-    const list=[];
-    snap.forEach(d=>list.push({id:d.id,...d.data()}));
+    const list=(await api('/api/cbe/school-students')).students||[];
     _studentsCache=list; _studentsCacheTs=Date.now();
     return list;
   }catch(e){ log('warn','Load students failed',e.message); return _studentsCache||[]; }
@@ -1648,9 +1665,9 @@ function renderRecentAdmissions(students){
     box.innerHTML='<div class="ra-empty">No students admitted yet</div>';
     return;
   }
-  const sorted=[...students].sort((a,b)=>(b.createdAt?.toMillis?.()??0)-(a.createdAt?.toMillis?.()??0)).slice(0,6);
+  const sorted=[...students].sort((a,b)=>(new Date(b.createdAt||0).getTime()||0)-(new Date(a.createdAt||0).getTime()||0)).slice(0,6);
   box.innerHTML = sorted.map(s=>{
-    const when = s.createdAt?.toDate ? s.createdAt.toDate().toLocaleDateString('en-KE',{day:'2-digit',month:'short'}) : '—';
+    const when = s.createdAt ? new Date(s.createdAt).toLocaleDateString('en-KE',{day:'2-digit',month:'short'}) : '—';
     const name = s.name||s.fullName||'—';
     return `<div class="ra-row">
       <div class="ra-avatar">🎓</div>
@@ -1722,9 +1739,8 @@ async function onReassignGradeChange(){
   const grade=el('reassignGrade').value,ss=el('reassignStream'),hint=el('reassignStreamHint');
   ss.innerHTML='<option value="">Loading…</option>';if(!grade){ss.innerHTML='<option value="">-- No Stream --</option>';hint.textContent='';return;}
   try{
-    const snap=await db.collection('students').where('grade','==',grade).where('schoolId','==',_schoolId).get();
-    const set=new Set();snap.forEach(d=>{const s=d.data();if(s.stream?.trim())set.add(s.stream.trim());});
-    const streams=[...set].sort();
+    const sr=await api('/api/cbe/streams?grade='+encodeURIComponent(grade));
+    const streams=(sr.streams||[]).slice().sort();
     if(!streams.length){ss.innerHTML='<option value="">-- No Stream --</option>';hint.textContent='No streams found.';hint.style.color='var(--text3)';}
     else{ss.innerHTML='<option value="">-- No Stream --</option>'+streams.map(s=>`<option value="${s}">${s}</option>`).join('');hint.textContent=streams.length+' stream'+(streams.length>1?'s':'')+' available';hint.style.color='var(--green)';}
   }catch(e){ss.innerHTML='<option value="">Error loading</option>';}
@@ -1943,8 +1959,8 @@ async function onEditGradeChange(preselect=''){
   try{const raw=localStorage.getItem('cbe_streams');if(raw){const map=JSON.parse(raw);if(map[grade]?.length)streams=map[grade];}}catch(_){}
   try{
     if(_schoolId){
-      const snap=await db.collection('students').where('grade','==',grade).where('schoolId','==',_schoolId).get();
-      const set=new Set(streams);snap.forEach(d=>{const s=d.data();if(s.stream?.trim())set.add(s.stream.trim());});streams=[...set].sort();
+      const sr=await api('/api/cbe/streams?grade='+encodeURIComponent(grade));
+      streams=(sr.streams||[]).slice().sort();
       try{const raw=localStorage.getItem('cbe_streams');const map=raw?JSON.parse(raw):{};map[grade]=streams;localStorage.setItem('cbe_streams',JSON.stringify(map));localStorage.setItem('cbe_streams_ts',Date.now().toString());}catch(_){}
     }
   }catch(_){}
@@ -2009,8 +2025,8 @@ async function onAddTeacherGradeChange(){
   const grade=el('atGrade').value,ss=el('atStream');
   ss.innerHTML='<option value="">Loading…</option>';if(!grade){ss.innerHTML='<option value="">-- Select Grade --</option>';return;}
   try{
-    const snap=await db.collection('students').where('grade','==',grade).where('schoolId','==',_schoolId).get();
-    const set=new Set();snap.forEach(d=>{const s=d.data();if(s.stream?.trim())set.add(s.stream.trim());});const streams=[...set].sort();
+    const sr=await api('/api/cbe/streams?grade='+encodeURIComponent(grade));
+    const streams=(sr.streams||[]).slice().sort();
     ss.innerHTML='<option value="">-- No Stream --</option>'+streams.map(s=>`<option>${s}</option>`).join('');
   }catch(_){ss.innerHTML='<option value="">-- No Stream --</option>';}
 }
@@ -2511,13 +2527,9 @@ async function sendAnnouncementSMS(){
   if(!_schoolId){toast('Not authenticated — please refresh','err');return;}
   if(typeof window.CBE_SMS==='undefined'){toast('SMS module not loaded — check sms-integration.js','err');return;}
   try{
-    const studentsSnap=await db.collection('students').where('schoolId','==',_schoolId).get();
-    if(studentsSnap.empty){toast('No students found for this school','info');return;}
-    const roster=[];
-    studentsSnap.forEach(d=>{
-      const s=d.data();
-      roster.push({studentId:d.id,studentName:s.name||s.fullName||'—',grade:s.grade||'',stream:s.stream||'',parentPhone:s.parentPhone||s.guardianPhone||s.motherPhone||''});
-    });
+    const stuList=(await api('/api/cbe/school-students')).students||[];
+    if(!stuList.length){toast('No students found for this school','info');return;}
+    const roster=stuList.map(s=>({studentId:s.id,studentName:s.name||'—',grade:s.grade||'',stream:s.stream||'',parentPhone:s.parentPhone||''}));
     let settingsData={};
     try{const snap=await db.collection('settings').doc(_schoolId).get();if(snap.exists)settingsData=snap.data();}catch(_){}
     const schoolName=settingsData.name||window.schoolSettings?.name||_schoolName||'';
