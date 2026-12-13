@@ -538,6 +538,7 @@ body.dark .sw-lbl{color:#6ee7b7}
     <div class="modal-body"><div id="printAllSummary"></div></div>
     <div style="padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px">
       <button class="btn btn-outline" onclick="closePrintAllModal()">Cancel</button>
+      <button class="btn btn-outline" onclick="closePrintAllModal();showRemarkReview()">📝 Check Remarks</button>
       <button class="btn btn-primary" id="doPrintAllBtn" onclick="printAllReports()">🖨️ Print All</button>
     </div>
   </div>
@@ -695,6 +696,25 @@ firebase.initializeApp({
   appId:"1:1055511650032:web:7e0f9c28e58515f549ac35"
 });
 const db=firebase.firestore();
+
+// ══ API (students and results now live in Supabase) ══
+const CBE_API='https://cbe-analytics-api.onrender.com';
+async function api(path,options={}){
+  const user=firebase.auth().currentUser;
+  if(!user) throw new Error('Not signed in');
+  const token=await user.getIdToken();
+  const res=await fetch(CBE_API+path,{
+    ...options,
+    headers:{Authorization:`Bearer ${token}`,...(options.body?{'Content-Type':'application/json'}:{})}
+  });
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||data.success===false){
+    const err=new Error(data.message||`Request failed (${res.status})`);
+    err.code=data.code; err.status=res.status;
+    throw err;
+  }
+  return data;
+}
 const el=id=>document.getElementById(id);
 
 let schoolSettings={name:'Junior School',motto:'',county:'',logoUrl:'',principal:''};
@@ -765,16 +785,13 @@ const _authRaw=new Promise(resolve=>{
     const stored=sessionStorage.getItem('cbe_school_id');
     if(stored){ _analysisSchoolId=stored; window._schoolId=stored; resolve(stored); return; }
     try{
-      const snap=await db.collection('users').doc(u.uid).get();
-      if(snap.exists){
-        const profile=snap.data(); _analysisRole=profile.role;
-        if(profile.role==='admin') _analysisSchoolId=u.uid;
-        else if(profile.role==='teacher'&&profile.schoolId) _analysisSchoolId=profile.schoolId;
-        else{ window.location.href='/admin'; resolve(null); return; }
-        window._schoolId=_analysisSchoolId;
-        sessionStorage.setItem('cbe_school_id',_analysisSchoolId);
-        resolve(_analysisSchoolId);
-      } else { window.location.href='/admin'; resolve(null); }
+      const me=await api('/api/auth/me');
+      const profile=me.user; _analysisRole=profile.role;
+      if((profile.role==='admin'||profile.role==='teacher')&&profile.schoolId) _analysisSchoolId=profile.schoolId;
+      else{ window.location.href='/admin'; resolve(null); return; }
+      window._schoolId=_analysisSchoolId;
+      sessionStorage.setItem('cbe_school_id',_analysisSchoolId);
+      resolve(_analysisSchoolId);
     }catch(e){ console.warn('[Analysis] Auth profile read failed:',e.message); window.location.href='/admin'; resolve(null); }
   });
 });
@@ -925,8 +942,8 @@ window.onGradeChange=async function(){
     const schoolId=await _getSchoolId();
     let arr=[];
     try{ const raw=localStorage.getItem('cbe_streams'),ts=localStorage.getItem('cbe_streams_ts'); if(raw&&ts&&(Date.now()-parseInt(ts))<86400000){ const map=JSON.parse(raw); if(map[grade]?.length) arr=map[grade]; } }catch(_){}
-    const snap=await db.collection('students').where('grade','==',grade).where('schoolId','==',schoolId).get();
-    const set=new Set(arr); snap.forEach(d=>{const s=d.data();if(s.stream?.trim())set.add(s.stream.trim());}); arr=[...set].sort();
+    const sr=await api('/api/cbe/streams?grade='+encodeURIComponent(grade));
+    arr=(sr.streams||[]).slice().sort();
     try{ const raw=localStorage.getItem('cbe_streams');const map=raw?JSON.parse(raw):{};map[grade]=arr;localStorage.setItem('cbe_streams',JSON.stringify(map));localStorage.setItem('cbe_streams_ts',Date.now().toString()); }catch(_){}
     if(!arr.length){ if(streamWrap) streamWrap.style.display='none'; ss.innerHTML='<option value="">__none__</option>'; ss.value=''; ss.disabled=true; loadAnalysis(); return; }
     if(streamWrap) streamWrap.style.display='';
@@ -954,11 +971,10 @@ window.loadAnalysis=async function(){
   try{
     const schoolId=await _getSchoolId();
     const hasStream=Boolean(stream);
-    let stuQuery=db.collection('students').where('grade','==',grade).where('schoolId','==',schoolId);
-    const [stuSnap]=await Promise.all([stuQuery.get()]);
-    allStudents=[];
-    stuSnap.forEach(d=>allStudents.push({id:d.id,...d.data()}));
-    if(hasStream) allStudents=allStudents.filter(s=>(s.stream||'').trim()===stream);
+    const sq=new URLSearchParams({grade});
+    if(hasStream) sq.set('stream',stream);
+    const sData=await api('/api/cbe/students?'+sq);
+    allStudents=sData.students||[];
     allStudents.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
 
     // Update sidebar student count badge
@@ -974,11 +990,10 @@ window.loadAnalysis=async function(){
     }
 
     if(!usesCats){
-      let rsQuery=db.collection('results').where('grade','==',grade).where('term','==',term).where('year','==',year).where('schoolId','==',schoolId);
-      if(hasStream) rsQuery=rsQuery.where('stream','==',stream);
-      const rsSnap=await rsQuery.get();
-      allResults=[];
-      rsSnap.forEach(d=>allResults.push({id:d.id,...d.data()}));
+      const rq=new URLSearchParams({grade,term,year});
+      if(hasStream) rq.set('stream',stream);
+      const rData=await api('/api/cbe/results?'+rq);
+      allResults=rData.results||[];
       catResultsMap={};
       renderAnalysis(grade,hasStream?stream:'',term,year,false);
     } else {
@@ -986,13 +1001,12 @@ window.loadAnalysis=async function(){
       const allCatResults={};
       cats.forEach(c=>allCatResults[c]=[]);
 
-      let rsQuery=db.collection('results').where('grade','==',grade).where('term','==',term).where('year','==',year).where('schoolId','==',schoolId);
-      if(hasStream) rsQuery=rsQuery.where('stream','==',stream);
-      const rsSnap=await rsQuery.get();
+      const rq=new URLSearchParams({grade,term,year});
+      if(hasStream) rq.set('stream',stream);
+      const rData=await api('/api/cbe/results?'+rq);
 
       catResultsMap={};
-      rsSnap.forEach(d=>{
-        const rec={id:d.id,...d.data()};
+      (rData.results||[]).forEach(rec=>{
         const exam=rec.exam||'';
         if(cats.includes(exam)){
           allCatResults[exam].push(rec);
@@ -1397,41 +1411,158 @@ function confirmPrintAll(){
 }
 function closePrintAllModal(){ el('printAllModal').classList.remove('open'); }
 
-async function printAllReports(){
-  const pd=window._printData; if(!pd) return;
-  if(!_schoolSettingsReady) await _schoolSettingsPromise;
-  closePrintAllModal();
-  const{ranked,resMap}=pd,total=ranked.length;
-  toast(`Generating AI remarks for ${total} students…`,'info');
-  const progressDiv=document.createElement('div'); progressDiv.id='_printProgress';
-  progressDiv.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;font-family:\'Plus Jakarta Sans\',sans-serif';
-  progressDiv.innerHTML=`<div style="background:#fff;border-radius:14px;padding:28px 36px;text-align:center;min-width:320px;box-shadow:0 20px 60px rgba(0,0,0,.4)"><div style="font-family:'Familjen Grotesk',sans-serif;font-size:18px;font-weight:800;color:#1a56db;margin-bottom:6px">Preparing Reports</div><div id="_progressMsg" style="font-size:12.5px;color:#4f6080;margin-bottom:16px">Starting…</div><div style="height:8px;background:#e8ecf4;border-radius:4px;overflow:hidden;margin-bottom:10px"><div id="_progressBar" style="height:100%;width:0%;background:#1a56db;border-radius:4px;transition:width .3s ease"></div></div><div id="_progressCount" style="font-size:11px;color:#9aaabb">0 of ${total}</div></div>`;
-  document.body.appendChild(progressDiv);
-  const updateProgress=(i,name)=>{ const pct=Math.round((i/total)*100); const bar=document.getElementById('_progressBar'),msg=document.getElementById('_progressMsg'),cnt=document.getElementById('_progressCount'); if(bar)bar.style.width=pct+'%'; if(msg)msg.textContent=`Generating remark for ${name}…`; if(cnt)cnt.textContent=`${i} of ${total} students`; };
-  const remarks={};
-  for(let i=0;i<ranked.length;i++){
-    const s=ranked[i],rec=resMap[s.id]; if(!rec||!rec.overallAvg) continue;
-    updateProgress(i,s.name);
+// ══════════ AI REMARKS: store, retry, review ══════════
+const _remarkStore={};            // per class/term: { studentId: {text, source:'ai'|'fallback'} }
+let _remarkStop=false, _remarkBusy=false;
+const _escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function _rStore(){ const pd=window._printData; const k=pd?[pd.displayLabel,pd.term,pd.year].join('|'):'_'; return _remarkStore[k]||(_remarkStore[k]={}); }
+
+// One AI call: checks HTTP status, times out, retries with backoff
+async function fetchRemarkWithRetry(prompt,attempts=3){
+  for(let a=1;a<=attempts&&!_remarkStop;a++){
+    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),30000);
+    try{
+      const res=await fetch('https://instasend-backend.onrender.com/api/ai-remark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:ctrl.signal});
+      clearTimeout(t);
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const data=await res.json(); const text=((data&&data.text)||'').trim();
+      if(!text) throw new Error('Empty remark');
+      return text;
+    }catch(err){
+      clearTimeout(t);
+      console.warn(`Remark attempt ${a}/${attempts} failed:`,err.message);
+      if(a<attempts) await new Promise(r=>setTimeout(r,a*2000));
+    }
+  }
+  return '';
+}
+// Plain remark used only if the teacher chooses "print with fallback"
+function localRemark(first,lv,best,weak){
+  const lvl=(lv&&lv.l)||'';
+  const praise=lvl.startsWith('EE')?'an outstanding performance':lvl.startsWith('ME')?'a commendable performance':lvl.startsWith('AE')?'a fair performance with room to grow':'a performance that needs more support';
+  return `${first} has shown ${praise} this term${best?`, doing especially well in ${best}`:''}.${weak?` With more practice in ${weak}, ${first} can improve further.`:''} Keep up the effort and positive attitude.`;
+}
+// Everything needed to write one student's remark
+function _remarkItems(){
+  const pd=window._printData; if(!pd) return [];
+  const{ranked,resMap}=pd,total=ranked.length,items=[];
+  ranked.forEach((s,i)=>{
+    const rec=resMap[s.id]; if(!rec||!rec.overallAvg) return;
     const avg=Number(rec.overallAvg).toFixed(1),lv=getLevel(Number(avg)),firstName=s.name.split(' ')[0],rank=i+1;
     const subScores=SUBS.map(sub=>{ const sc=getSubjectScore(rec,sub),oof=getSubjectOof(rec,sub); if(sc===null)return null; return{label:sub.label,pct:(sc/oof)*100}; }).filter(Boolean).sort((a,b)=>b.pct-a.pct);
     const best=subScores.slice(0,2).map(x=>x.label).join(' and '),weak=subScores.slice(-2).map(x=>x.label).join(' and ');
-    try{
-      const response=await fetch('https://instasend-backend.onrender.com/api/ai-remark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:`You are a Kenyan primary school teacher writing a CBC report card remark. Be warm, specific, and encouraging.\nStudent first name: ${firstName}\nOverall Average: ${avg}% — CBC Level: ${lv.l} (${lv.p} points)\nClass Position: ${rank} of ${total} students\nStrongest subjects: ${best||'N/A'}\nNeeds improvement in: ${weak||'N/A'}\n\nWrite ONE remark of 2-3 sentences. Use CBC language. Address the student by first name. No bullet points. No heading. Output the remark only.`})});
-      const data=await response.json(); remarks[s.id]=data.text?.trim()||'';
-    }catch(err){ console.warn(`Remark failed for ${s.name}:`,err.message); remarks[s.id]=''; }
-    await new Promise(r=>setTimeout(r,300));
+    const prompt=`You are a Kenyan primary school teacher writing a CBC report card remark. Be warm, specific, and encouraging.\nStudent first name: ${firstName}\nOverall Average: ${avg}% — CBC Level: ${lv.l} (${lv.p} points)\nClass Position: ${rank} of ${total} students\nStrongest subjects: ${best||'N/A'}\nNeeds improvement in: ${weak||'N/A'}\n\nWrite ONE remark of 2-3 sentences. Use CBC language. Address the student by first name. No bullet points. No heading. Output the remark only.`;
+    items.push({s,rec,rank,avg,lv,firstName,best,weak,prompt});
+  });
+  return items;
+}
+function _remarkStatus(){
+  const st=_rStore(),items=_remarkItems();
+  const done=items.filter(it=>st[it.s.id]&&st[it.s.id].source==='ai');
+  const skipped=items.filter(it=>!(st[it.s.id]&&st[it.s.id].source==='ai'));
+  return{items,done,skipped};
+}
+
+// Progress overlay with a Stop button
+function _remarkProgressUI(title){
+  const d=document.createElement('div'); d.id='_printProgress';
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;font-family:\'Plus Jakarta Sans\',sans-serif';
+  d.innerHTML=`<div style="background:#fff;border-radius:14px;padding:28px 36px;text-align:center;min-width:320px;box-shadow:0 20px 60px rgba(0,0,0,.4)"><div id="_progressTitle" style="font-family:'Familjen Grotesk',sans-serif;font-size:18px;font-weight:800;color:#1a56db;margin-bottom:6px">${_escH(title)}</div><div id="_progressMsg" style="font-size:12.5px;color:#4f6080;margin-bottom:16px">Starting…</div><div style="height:8px;background:#e8ecf4;border-radius:4px;overflow:hidden;margin-bottom:10px"><div id="_progressBar" style="height:100%;width:0%;background:#1a56db;border-radius:4px;transition:width .3s ease"></div></div><div id="_progressCount" style="font-size:11px;color:#9aaabb;margin-bottom:14px"></div><button class="btn btn-outline btn-sm" onclick="_remarkStop=true;this.textContent='Stopping…'">⏹ Stop</button></div>`;
+  document.body.appendChild(d);
+  return{
+    set(i,n,msg,title2){ const b=document.getElementById('_progressBar'),m=document.getElementById('_progressMsg'),c=document.getElementById('_progressCount'),t=document.getElementById('_progressTitle'); if(b)b.style.width=(n?Math.round(i/n*100):0)+'%'; if(m)m.textContent=msg; if(c)c.textContent=`${i} of ${n}`; if(t&&title2)t.textContent=title2; },
+    close(){ if(d.parentNode) d.parentNode.removeChild(d); }
+  };
+}
+// One pass over the given students; saves every success immediately
+async function _remarkPass(list,title){
+  const ui=_remarkProgressUI(title),st=_rStore();
+  try{
+    for(let i=0;i<list.length&&!_remarkStop;i++){
+      const it=list[i]; ui.set(i,list.length,`Writing remark for ${it.s.name}…`);
+      const text=await fetchRemarkWithRetry(it.prompt,3);
+      if(text) st[it.s.id]={text,source:'ai'};
+      await new Promise(r=>setTimeout(r,500));
+    }
+  } finally { ui.close(); }
+}
+// Keep retrying skipped remarks until every one is done (or Stop / pass limit)
+async function _remarkUntilDone(maxPasses=10){
+  _remarkStop=false;
+  for(let pass=1;pass<=maxPasses&&!_remarkStop;pass++){
+    const{skipped}=_remarkStatus(); if(!skipped.length) return;
+    await _remarkPass(skipped,pass===1?'Writing remarks':`Retrying skipped remarks (round ${pass})`);
+    if(!_remarkStatus().skipped.length||_remarkStop) return;
+    const wait=Math.min(pass*3000,12000); const t0=Date.now();
+    while(Date.now()-t0<wait&&!_remarkStop) await new Promise(r=>setTimeout(r,250));
   }
-  updateProgress(total,'Done!'); await new Promise(r=>setTimeout(r,400));
-  document.body.removeChild(progressDiv);
-  let allHtml='';
-  ranked.forEach((s,i)=>{ const rec=resMap[s.id]; if(!rec||!rec.overallAvg) return; const avg=Number(rec.overallAvg).toFixed(1),lv=getLevel(Number(avg)),remark=remarks[s.id]||''; allHtml+=buildStudentPrintHtml(s,rec,avg,lv,i+1,allStudents.length,pd,remark); if(i<ranked.length-1) allHtml+=`<div style="page-break-after:always;break-after:page"></div>`; });
-  triggerPrint(`<div id="all-reports">${allHtml}</div>`);
-  toast(`✅ ${total} reports ready — opening print preview…`);
+}
+
+// Review window: check which remarks were skipped, retry, then print
+function showRemarkReview(){
+  if(!window._printData){ toast('Open a class first','err'); return; }
+  let m=document.getElementById('remarkReviewModal');
+  if(!m){ m=document.createElement('div'); m.id='remarkReviewModal'; m.className='modal-overlay'; document.body.appendChild(m); }
+  const{items,done,skipped}=_remarkStatus();
+  const allDone=!skipped.length;
+  m.innerHTML=`<div class="modal" style="max-width:480px">
+    <div class="modal-header"><div class="modal-title">📝 Remarks Check</div><button class="close-btn" onclick="document.getElementById('remarkReviewModal').classList.remove('open')">✕</button></div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div style="border:1px solid var(--border);border-radius:var(--r2);padding:10px;text-align:center"><div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase">Remarks done</div><div style="font-family:'Familjen Grotesk',sans-serif;font-size:24px;font-weight:800;color:#059669">${done.length}/${items.length}</div></div>
+        <div style="border:1px solid var(--border);border-radius:var(--r2);padding:10px;text-align:center"><div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase">Skipped</div><div style="font-family:'Familjen Grotesk',sans-serif;font-size:24px;font-weight:800;color:${allDone?'#9aaabb':'#d97706'}">${skipped.length}</div></div>
+      </div>
+      ${allDone?`<div style="background:#dcfce7;border:1px solid #86efac;border-radius:var(--r2);padding:9px 12px;font-size:12px;color:#166534">✅ All ${items.length} remarks are ready.</div>`
+      :`<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:var(--r2);padding:9px 12px;font-size:12px;color:#92400e;margin-bottom:8px">⚠️ These students have no AI remark yet:</div>
+        <div style="max-height:160px;overflow:auto;border:1px solid var(--border);border-radius:var(--r2);padding:6px 10px;font-size:12px;line-height:1.8">${skipped.map(it=>`<div>#${it.rank} · ${_escH(it.s.name)}</div>`).join('')}</div>`}
+    </div>
+    <div style="padding:12px 20px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px">
+      ${allDone?'':`<button class="btn btn-outline" onclick="remarkReviewAction('once')">🔁 Retry skipped</button>
+      <button class="btn btn-primary" onclick="remarkReviewAction('until')">♻️ Retry until done</button>`}
+      ${allDone?`<button class="btn btn-primary" onclick="remarkReviewAction('print')">🖨️ Print All</button>`
+      :`<button class="btn btn-outline" onclick="remarkReviewAction('fallback')" title="Skipped students get a simple standard remark">🖨️ Print with standard remark</button>`}
+    </div></div>`;
+  m.classList.add('open');
+}
+async function remarkReviewAction(a){
+  if(_remarkBusy) return;
+  const m=document.getElementById('remarkReviewModal');
+  if(a==='print'||a==='fallback'){ m.classList.remove('open'); _printReports(a==='fallback'); return; }
+  _remarkBusy=true; m.classList.remove('open');
+  try{
+    if(a==='until') await _remarkUntilDone();
+    else { _remarkStop=false; await _remarkPass(_remarkStatus().skipped,'Retrying skipped remarks'); }
+  } finally { _remarkBusy=false; }
+  const left=_remarkStatus().skipped.length;
+  toast(left?`${left} remark${left>1?'s':''} still skipped`:'✅ All remarks done', left?'info':'ok');
+  showRemarkReview();
+}
+
+async function printAllReports(){
+  const pd=window._printData; if(!pd||_remarkBusy) return;
+  if(!_schoolSettingsReady) await _schoolSettingsPromise;
+  closePrintAllModal();
+  _remarkBusy=true;
+  try{ toast(`Generating AI remarks for ${_remarkStatus().items.length} students…`,'info'); await _remarkUntilDone(3); }
+  finally{ _remarkBusy=false; }
+  // Anything still skipped → let the teacher check and retry instead of printing blanks
+  if(_remarkStatus().skipped.length){ showRemarkReview(); return; }
+  _printReports(false);
+}
+function _printReports(useFallback){
+  const pd=window._printData; if(!pd) return;
+  const st=_rStore(); let allHtml='',n=0;
+  _remarkItems().forEach(it=>{
+    const r=st[it.s.id]; const remark=(r&&r.text)||(useFallback?localRemark(it.firstName,it.lv,it.best,it.weak):'');
+    allHtml+=buildStudentPrintHtml(it.s,it.rec,it.avg,it.lv,it.rank,allStudents.length,pd,remark); n++;
+  });
+  triggerPrint(`<style>#all-reports .print-page{break-after:page;page-break-after:always}#all-reports .print-page:last-child{break-after:auto;page-break-after:auto}</style><div id="all-reports">${allHtml}</div>`);
+  toast(`✅ ${n} reports ready — opening print preview…`);
 }
 
 function triggerPrint(html){
   const styles=Array.from(document.querySelectorAll('style,link[rel="stylesheet"]')).map(n=>n.outerHTML).join('\n');
-  const fullHtml=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Print Report</title>${styles}<style>body{background:#fff!important;color:#000!important;font-family:'Plus Jakarta Sans',sans-serif;margin:0;padding:0}@media print{body{margin:0;padding:0}.print-page{padding:20px 24px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}#_printBar{display:none!important}}#_printBar{position:sticky;top:0;z-index:999;background:#1e2d4d;color:#c8d8f8;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;gap:10px}#_printBar button{padding:6px 16px;border-radius:5px;border:none;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700}.pb-print{background:#059669;color:#fff}.pb-close{background:rgba(255,255,255,.15);color:#c8d8f8}</style></head><body><div id="_printBar"><span>📄 Print Preview — click Print below</span><div style="display:flex;gap:8px"><button class="pb-print" onclick="window.print()">🖨️ Print / Save PDF</button><button class="pb-close" onclick="window.close()">✕ Close</button></div></div>${html}</body></html>`;
+  const fullHtml=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Print Report</title>${styles}<style>body{background:#fff!important;color:#000!important;font-family:'Plus Jakarta Sans',sans-serif;margin:0;padding:0}@media print{body{margin:0;padding:0}.print-page{padding:20px 24px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}#_printBar{display:none!important}}@page{size:A4 portrait;margin:8mm}@media print{.print-page{padding:0!important;max-width:none!important;break-inside:avoid;page-break-inside:avoid}.print-school-header{padding-bottom:6px;margin-bottom:8px}.print-overall-box{padding:8px 14px;margin-bottom:8px}.print-avg{font-size:30px}.print-meta-grid{gap:5px;margin-bottom:8px}.print-meta-box{padding:4px 8px}.print-section{margin-bottom:8px}.print-sub-table th,.print-sub-table td{padding:3px 8px;font-size:10.5px}.print-remarks{min-height:0;padding:6px 10px}.print-sig-line{margin-top:12px}.print-footer{margin-top:6px;padding-top:6px}}#_printBar{position:sticky;top:0;z-index:999;background:#1e2d4d;color:#c8d8f8;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;gap:10px}#_printBar button{padding:6px 16px;border-radius:5px;border:none;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700}.pb-print{background:#059669;color:#fff}.pb-close{background:rgba(255,255,255,.15);color:#c8d8f8}</style></head><body><div id="_printBar"><span>📄 Print Preview — click Print below</span><div style="display:flex;gap:8px"><button class="pb-print" onclick="window.print()">🖨️ Print / Save PDF</button><button class="pb-close" onclick="window.close()">✕ Close</button></div></div>${html}</body></html>`;
   const w=window.open('','_blank','width=900,height=700'); if(!w){ toast('Pop-up blocked! Allow pop-ups to print.','err'); return; }
   w.document.open(); w.document.write(fullHtml); w.document.close(); w.onload=function(){ w.focus(); };
 }
@@ -1473,10 +1604,6 @@ function buildStudentPrintHtml(s,rec,avg,lv,rank,total,pd,autoRemark=''){
       <div class="print-meta-box"><div class="print-meta-lbl">Adm Number</div><div class="print-meta-val">${s.admissionNumber||'—'}</div></div>
       <div class="print-meta-box"><div class="print-meta-lbl">${rec.stream?"Grade & Stream":"Grade"}</div><div class="print-meta-val">${rec.grade}${rec.stream?" "+rec.stream:""}</div></div>
       <div class="print-meta-box"><div class="print-meta-lbl">Term / Year</div><div class="print-meta-val">${rec.term}${examLabel} / ${rec.year}</div></div>
-      <div class="print-meta-box" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #93c5fd">
-        <div class="print-meta-lbl" style="color:#1e40af">Class Position</div>
-        <div class="print-meta-val" style="color:#1e40af;font-size:28px;font-weight:800;line-height:1.1">${rank}<span style="font-size:14px;font-weight:600;color:#3b82f6"> of ${total}</span></div>
-      </div>
     </div>
     <div class="print-section">
       <div class="print-section-title">Subject Performance Breakdown</div>
@@ -1488,12 +1615,11 @@ function buildStudentPrintHtml(s,rec,avg,lv,rank,total,pd,autoRemark=''){
     const pProfile=computeLowerPathwayProfile(rec,rec.grade||s.grade,SUBS);
     if(pProfile) h+=buildPathwayProfileHtml(pProfile);
   }
-  if(pd){ const classLv=getLevel(Number(pd.classAvg)),diff=(Number(avg)-Number(pd.classAvg)).toFixed(1); h+=`<div class="print-section"><div class="print-section-title">Comparison with Class</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="print-compare-box"><div class="print-compare-lbl">Class Average</div><div class="print-compare-val">${pd.classAvg}% <span class="lbadge ${classLv.c}" style="font-size:9px">${classLv.l}</span></div></div><div class="print-compare-box"><div class="print-compare-lbl">Student Average</div><div class="print-compare-val">${avg}% <span class="lbadge ${lv.c}" style="font-size:9px">${lv.l}</span></div></div><div class="print-compare-box"><div class="print-compare-lbl">Difference</div><div class="print-compare-val" style="color:${diff>=0?'#059669':'#dc2626'}">${diff>0?'+':''}${diff}%</div></div></div></div>`; }
+  if(pd){ const classLv=getLevel(Number(pd.classAvg)),diff=(Number(avg)-Number(pd.classAvg)).toFixed(1); h+=`<div class="print-section"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><div class="print-compare-box"><div class="print-compare-lbl">Class Average</div><div class="print-compare-val">${pd.classAvg}% <span class="lbadge ${classLv.c}" style="font-size:9px">${classLv.l}</span></div></div><div class="print-compare-box"><div class="print-compare-lbl">Student Average</div><div class="print-compare-val">${avg}% <span class="lbadge ${lv.c}" style="font-size:9px">${lv.l}</span></div></div><div class="print-compare-box"><div class="print-compare-lbl">Difference</div><div class="print-compare-val" style="color:${diff>=0?'#059669':'#dc2626'}">${diff>0?'+':''}${diff}%</div></div></div></div>`; }
   const _editEl=document.getElementById('aiRemarkEdit');
   const _remarkText=autoRemark||(_editEl&&_editEl.value.trim())||'';
   h+=`<div class="print-section"><div class="print-section-title">Remarks &amp; Signature</div><div class="print-remarks"><div class="print-remarks-lbl">Class Teacher's Remarks</div>${_remarkText?`<div style="font-size:12px;color:#131c2e;line-height:1.75;padding:6px 0 10px;border-bottom:1px dashed #dce1ec">${_remarkText}</div>`:`<div style="border-bottom:1px dashed #dce1ec;height:28px;margin-bottom:8px"></div><div style="border-bottom:1px dashed #dce1ec;height:28px"></div>`}</div><div style="display:flex;gap:28px;margin-top:18px"><div class="print-sig-line">Class Teacher</div><div class="print-sig-line">Head Teacher</div><div class="print-sig-line">Parent/Guardian</div><div class="print-sig-line">Date</div></div></div>`;
-  h+=`<div class="print-section"><div class="print-section-title">Term Dates</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="print-meta-box"><div class="print-meta-lbl">🔴 Closing Date</div><div class="print-meta-val">${schoolSettings.closingDate||'To be advised'}</div></div><div class="print-meta-box"><div class="print-meta-lbl">🟢 Opening Date (Next Term)</div><div class="print-meta-val">${schoolSettings.openingDate||'To be advised'}</div></div></div></div>`;
-  h+=`<div class="print-footer"><div>${schoolSettings.name||'CBE Mark Sheet System'} · ${schoolSettings.county||'Kenya CBC'}</div><div>Printed: ${new Date().toLocaleString()}</div></div></div>`;
+  h+=`<div class="print-footer"><div>🔴 Closing: <strong>${schoolSettings.closingDate||'To be advised'}</strong> &nbsp;|&nbsp; 🟢 Opening: <strong>${schoolSettings.openingDate||'To be advised'}</strong><br>${schoolSettings.name||'CBE Mark Sheet System'} · ${schoolSettings.county||'Kenya CBC'}</div><div>Printed: ${new Date().toLocaleString()}</div></div></div>`;
   return h;
 }
 function buildPathwayProfileHtml(profile) {
@@ -1513,7 +1639,7 @@ function buildPathwayProfileHtml(profile) {
 
   const bars = results.map(r => {
     const h = r.pct !== null ? Math.max(r.pct, 2) : 0;
-    return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:120px;width:60px">
+    return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:70px;width:60px">
       <div style="font-size:10.5px;font-weight:700;margin-bottom:3px">${r.pct !== null ? r.pct.toFixed(0) + '%' : '—'}</div>
       <div style="width:100%;height:${h}%;background:${r.color};border-radius:3px 3px 0 0;transition:height .3s"></div>
       <div style="font-size:9px;color:#9aaabb;margin-top:4px;text-align:center">${r.label}</div>
@@ -1529,8 +1655,8 @@ function buildPathwayProfileHtml(profile) {
       <tbody>${rows}</tbody>
     </table>
     ${strongest ? `<div style="font-weight:700;font-size:12.5px;margin-bottom:8px">Strongest Pathway: <span style="text-decoration:underline">${strongest.label} (${strongest.pct.toFixed(1)}%)</span></div>` : ''}
-    <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:14px;border:1px solid #dce1ec;border-radius:8px;padding:12px;align-items:center">
-      <div style="font-size:12px;line-height:1.7;color:#4f6080">${narrative}</div>
+    <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:10px;border:1px solid #dce1ec;border-radius:8px;padding:6px 10px;align-items:center">
+      <div style="font-size:10.5px;line-height:1.4;color:#4f6080">${narrative}</div>
       <div style="display:flex;align-items:flex-end;gap:14px;justify-content:center;border-left:1px solid #dce1ec;border-bottom:1px solid #dce1ec;padding:8px 8px 0">${bars}</div>
     </div>
   </div>`;
@@ -1540,7 +1666,7 @@ window.printClassReport=async function(){
   if(!_schoolSettingsReady) await _schoolSettingsPromise;
   const pd=window._printData; if(!pd||!pd.ranked.length){ toast('Load analysis first','err'); return; }
   const{grade,stream,classLabel,displayLabel,term,year,ranked,resMap,scored,classAvg,levelCounts,subjectStats}=pd;
-  let h=`<div class="print-page" style="max-width:900px">
+  let h=`<style>@page{size:A4 landscape;margin:8mm}</style><div class="print-page" style="max-width:none">
     <div class="print-school-header">
       <div style="display:flex;align-items:center">
         ${schoolSettings.logoUrl?`<img src="${schoolSettings.logoUrl}" style="width:52px;height:52px;object-fit:contain;border-radius:6px;margin-right:12px" onerror="this.style.display='none'">` : ''}
