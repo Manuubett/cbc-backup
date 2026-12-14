@@ -409,6 +409,24 @@ function authMsg(e){
   return e.message || 'Something went wrong. Please try again.';
 }
 
+// ══ API (profile, class and sign-up now live in Supabase) ═════════════════════
+async function apiCall(path, options = {}){
+  const user = auth.currentUser;
+  if(!user) throw new Error('Not signed in');
+  const token = await user.getIdToken();
+  const res = await fetch(CBE_API_BASE + path, {
+    ...options,
+    headers: { Authorization: `Bearer ${token}`, ...(options.body ? { 'Content-Type': 'application/json' } : {}) }
+  });
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok || data.success === false){
+    const err = new Error(data.message || `Request failed (${res.status})`);
+    err.code = data.code; err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
 // ══ STATE + UI HELPERS ════════════════════════════════════════════════════════
 let manualRedirect = false, _schoolId = null, _schoolName = '', _pendingUid = null, _unsub = null;
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -478,13 +496,16 @@ async function signOutAll(){
 
 // ══ PROFILE ROUTING (shared by sign-in and page load) ═════════════════════════
 async function handleProfile(u){
-  const snap = await db.collection('users').doc(u.uid).get();
-  if(!snap.exists){
+  let p;
+  try{
+    p = (await apiCall('/api/auth/me')).user;
+  }catch(e){
     await signOutAll(); manualRedirect = false;
-    showErr('loginErr', 'Account profile not found. Contact the administrator.');
+    if(e.code === 'ACCOUNT_SUSPENDED') showErr('loginErr', 'Your account has been suspended. Contact the school administrator.');
+    else showErr('loginErr', 'Account profile not found. Contact the administrator.');
     return;
   }
-  const p = snap.data();
+  if(p.status === 'pending' && p.role === 'admin'){ location.href = '/register'; return; }   // school registration not finished
   if(p.status === 'pending'){
     manualRedirect = true; _pendingUid = u.uid; rememberPending(u.uid, u.email);
     showWait(u.uid); return;
@@ -493,6 +514,8 @@ async function handleProfile(u){
     await signOutAll(); manualRedirect = false;
     showErr('loginErr', 'Your account has been suspended. Contact the school administrator.'); return;
   }
+  if(p.role === 'admin'){ clearPending(); location.href = '/admin'; return; }
+  if(['principal','bursar','clerk'].includes(p.role)){ clearPending(); location.href = '/finance'; return; }
   if(p.status === 'active' && !p.schoolId){
     await signOutAll(); manualRedirect = false;
     showErr('loginErr', 'Your account is not linked to a school yet. Contact the administrator.'); return;
@@ -580,9 +603,9 @@ async function doSignup(){
   setLoading('signupBtn','signupBtnTxt', true);
   manualRedirect = true;
   try{
-    const res = await fetch(`${CBE_API_BASE}/api/auth/register`, {
+    const res = await fetch(`${CBE_API_BASE}/api/cbe/teacher-signup`, {
       method:'POST', headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ fullName:`${first} ${last}`, email, password: pass })
+      body: JSON.stringify({ schoolId:_schoolId, firstName:first, lastName:last, email, password:pass, phone, tscNumber:tsc })
     });
     const out = await res.json().catch(() => ({}));
     if(!res.ok || !out.success) throw new Error(out.message || 'Registration failed. Please try again.');
@@ -590,18 +613,6 @@ async function doSignup(){
     await signInAny(email, pass);
     const uid = auth.currentUser.uid;
     _pendingUid = uid; rememberPending(uid, email);
-
-    await db.collection('users').doc(uid).set({
-      firstName:first, lastName:last, fullName:`${first} ${last}`, email,
-      phone:phone||null, tscNumber:tsc||null, role:'teacher', status:'pending',
-      schoolId:_schoolId, schoolName:_schoolName,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    await db.collection('teacherRequests').doc(uid).set({
-      uid, fullName:`${first} ${last}`, email, phone:phone||null, tscNumber:tsc||null,
-      schoolId:_schoolId, schoolName:_schoolName, status:'pending',
-      requestedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
     setLoading('signupBtn','signupBtnTxt', false, '📤 Submit Access Request');
     showWait(uid);
   }catch(e){
@@ -612,47 +623,38 @@ async function doSignup(){
 }
 
 // ══ ADMIN APPROVAL LISTENER ═══════════════════════════════════════════════════
-function listenForTeacherApproval(uid, retry=0){
+function listenForTeacherApproval(uid){
   stopListen();
-  const user = auth.currentUser;
-  if(!user){ if(retry < 3) setTimeout(() => listenForTeacherApproval(uid, retry+1), 1500); return; }
-
-  user.getIdToken(true).then(() => {
-    _unsub = db.collection('users').doc(uid).onSnapshot(async snap => {
-      if(!snap.exists) return;
-      const d = snap.data();
-      if(d.adminMessage) showWaitMsg(d.adminMessage);
-
-      if(d.status === 'suspended'){
+  const check = async () => {
+    try{
+      const p = (await apiCall('/api/auth/me')).user;
+      if(p.status === 'suspended'){
         stopListen(); setStep('form');
-        showErr('signupErr', d.adminMessage || 'Your request was not approved. Contact the administrator.');
+        showErr('signupErr', 'Your request was not approved. Contact the administrator.');
         return;
       }
-      if(d.status === 'active' && d.schoolId){
-        stopListen(); _pendingUid = uid; _schoolId = d.schoolId;
-        if(d.grade){
+      if(p.status === 'active' && p.schoolId){
+        stopListen(); _pendingUid = uid; _schoolId = p.schoolId;
+        if(p.grade){
           clearPending(); manualRedirect = true;
           showWaitMsg('✅ Approved! Redirecting…');
           setTimeout(() => { location.href = 'marksheet'; }, 1500);
           return;
         }
-        await showClassStep(d);
+        await showClassStep(p);
+      }
+    }catch(e){
+      if(e.code === 'ACCOUNT_SUSPENDED'){
+        stopListen(); setStep('form');
+        showErr('signupErr', 'Your request was not approved. Contact the administrator.');
         return;
       }
-      if(d.status === 'active') showWaitMsg('Approved! The administrator is completing your setup…');
-    }, e => {
-      console.warn('Approval listener error:', e.code, e.message);
-      if(e.code === 'permission-denied' && !auth.currentUser){
-        setView('login');
-        showOk('loginOk', '⏳ Please sign in to check your approval status.');
-      } else if(retry < 5){
-        setTimeout(() => listenForTeacherApproval(uid, retry+1), 2000*(retry+1));
-      }
-    });
-  }).catch(e => {
-    console.warn('Token refresh failed:', e.message);
-    if(retry < 3) setTimeout(() => listenForTeacherApproval(uid, retry+1), 2000);
-  });
+      console.warn('Approval check failed:', e.message);
+    }
+  };
+  check();
+  const timer = setInterval(check, 8000);   // asks the server every 8 seconds
+  _unsub = () => clearInterval(timer);
 }
 
 // ══ CLASS ASSIGNMENT ══════════════════════════════════════════════════════════
@@ -662,22 +664,10 @@ async function onSignupGradeChange(){
   if(!grade){ ss.innerHTML = '<option value="">-- Select Grade first --</option>'; return; }
   ss.innerHTML = '<option value="">Loading streams…</option>'; ss.disabled = true;
 
-  let sid = _schoolId;
-  if(!sid && auth.currentUser){
-    try{ const s = await db.collection('users').doc(auth.currentUser.uid).get(); sid = s.exists ? (s.data().schoolId || null) : null; if(sid) _schoolId = sid; }catch(_){}
-  }
-  if(!sid){
-    ss.innerHTML = '<option value="">School not identified — contact admin</option>'; ss.disabled = false;
-    hint.textContent = 'Could not identify your school. Please contact the administrator.'; hint.style.color = 'var(--err)';
-    return;
-  }
-
   let streams = [];
   try{
-    const snap = await db.collection('students').where('grade','==',grade).where('schoolId','==',sid).get();
-    const set = new Set();
-    snap.forEach(d => { const s = d.data(); if(s.stream && s.stream.trim()) set.add(s.stream.trim()); });
-    streams = [...set].sort();
+    const r = await apiCall('/api/cbe/streams?grade=' + encodeURIComponent(grade));
+    streams = (r.streams || []).slice().sort();
   }catch(e){
     hint.textContent = 'Could not load streams: ' + e.message; hint.style.color = 'var(--err)';
   }
@@ -693,12 +683,10 @@ async function onSignupGradeChange(){
 async function saveClassAssignment(){
   const grade = el('suGrade').value, stream = el('suStream').value;
   if(!grade){ showErr('signupErr', 'Please select your grade.'); return; }
-  if(!_pendingUid || !auth.currentUser){ showErr('signupErr', 'Session expired. Please sign in again, then complete setup.'); return; }
+  if(!auth.currentUser){ showErr('signupErr', 'Session expired. Please sign in again, then complete setup.'); return; }
   setLoading('classBtn','classBtnTxt', true);
   try{
-    await db.collection('users').doc(_pendingUid).update({
-      grade, stream: stream || null, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
+    await apiCall('/api/cbe/me/class', { method:'PATCH', body: JSON.stringify({ grade, stream: stream || '' }) });
     clearPending(); manualRedirect = true;
     location.href = 'marksheet';
   }catch(e){
