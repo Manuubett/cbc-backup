@@ -825,17 +825,24 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
           <div class="mfield"><label>Email Address *</label><input class="minp" type="email" id="asEmail" placeholder="bursar@school.ac.ke"></div>
           <div class="mfield">
             <label>Role *</label>
-             <select class="minp" id="asRole">   <option value="teacher">Teacher</option>   <option value="principal">Principal</option>   <option value="bursar">Bursar</option>   <option value="clerk">Clerk</option> </select>
+             <select class="minp" id="asRole">
               <option value="principal">Principal</option>
               <option value="bursar">Bursar</option>
               <option value="clerk">Clerk</option>
             </select>
           </div>
-          <div style="font-size:11.5px;color:var(--text3)">A setup email is sent so they choose their own password. You never see or share a password.</div>
+          <div class="mfield">
+            <label>Temporary Password *</label>
+            <div style="position:relative">
+              <input class="minp" id="asPass" type="text" style="padding-right:90px">
+              <button type="button" onclick="el('asPass').value=_randomPassword()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:3px 8px;border-radius:4px;font-size:11px;cursor:pointer;background:var(--surf2);border:1px solid var(--border);color:var(--text2)">🔄 Generate</button>
+            </div>
+            <div style="font-size:11px;color:var(--text3);margin-top:3px">They sign in with this, then can change it with "Forgot password". Share it securely.</div>
+          </div>
         </div>
         <div class="modal-foot">
           <button class="btn btn-outline" onclick="closeAddStaff()">Cancel</button>
-          <button class="btn btn-primary" id="addStaffBtn" onclick="saveStaff()">Create &amp; Send Setup Email</button>
+          <button class="btn btn-primary" id="addStaffBtn" onclick="saveStaff()">Create Account</button>
         </div>
       </div>
     </div>
@@ -1196,7 +1203,7 @@ select.minp{cursor:pointer;appearance:none;background-image:url("data:image/svg+
             <b>Roles</b><br>
             <b>Principal</b> — approves and voids expenses, sets fee structure and budget, marks payroll paid.<br>
             <b>Bursar</b> and <b>Clerk</b> — record fees, expenses, ledger entries and capitation; cannot approve or void.<br>
-            <span style="font-size:11.5px;color:var(--text3)">New staff get a setup email to choose their own password. They sign in on the register page and go straight to Finance.</span>
+            <span style="font-size:11.5px;color:var(--text3)">New staff get a temporary password from you, and can change it with "Forgot password" on the sign-in page. They sign in on the register page and go straight to Finance.</span>
           </div>
         </div>
         <div class="sec-head">
@@ -1411,7 +1418,6 @@ auth.onAuthStateChanged(async u=>{
     applySchoolSettings(db).then(()=>{
       if(window.schoolSettings?.name) _applySchoolName(window.schoolSettings.name, window.schoolSettings.logoUrl||window.schoolSettings.logo);
     }).catch(()=>{});
-    _patchTeachersSchoolId(_schoolId).catch(()=>{});
     _listenPayment(_schoolId);
     _trackSession(u,profile).catch(()=>{});
     refreshDashboard();
@@ -1703,14 +1709,10 @@ function renderPendingBanner(){
 }
 async function quickApprove(uid){
   const t=allTeachers.find(x=>x.uid===uid);if(!t){toast('Teacher not found','err');return;}
-  if(!_schoolId){toast('Not authenticated — please refresh','err');return;}
-  if(t.schoolId&&t.schoolId!==_schoolId){toast('⚠️ This teacher belongs to a different school','err');return;}
   const btn=event?.target;if(btn){btn.disabled=true;btn.textContent='Approving…';}
   try{
-    const schoolName=_schoolName||window.schoolSettings?.name||'';
-    await db.collection('users').doc(uid).update({status:'active',schoolId:_schoolId,schoolName,approvedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    db.collection('teacherRequests').doc(uid).update({status:'approved',approvedAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
-    t.status='active';t.schoolId=_schoolId;
+    await api('/api/cbe/people/'+encodeURIComponent(uid),{method:'PATCH',body:JSON.stringify({status:'active'})});
+    t.status='active';
     updateStats();renderTable();renderPendingBanner();renderTeacherStatusChart();
     toast(`✅ ${t.fullName} approved`);
   }catch(e){toast(`Failed: ${e.message}`,'err');if(btn){btn.disabled=false;btn.textContent='✅ Approve';}}
@@ -1718,10 +1720,12 @@ async function quickApprove(uid){
 async function quickReject(uid){
   const t=allTeachers.find(x=>x.uid===uid);if(!t)return;
   if(!confirm('Reject and suspend '+t.fullName+'?'))return;
-  try{await db.collection('users').doc(uid).update({status:'suspended'});t.status='suspended';updateStats();renderTable();renderPendingBanner();renderTeacherStatusChart();toast(`${t.fullName} rejected`,'info');}
-  catch(e){toast('Failed: '+e.message,'err');}
+  try{
+    await api('/api/cbe/people/'+encodeURIComponent(uid),{method:'PATCH',body:JSON.stringify({status:'suspended'})});
+    t.status='suspended';updateStats();renderTable();renderPendingBanner();renderTeacherStatusChart();
+    toast(`${t.fullName} rejected`,'info');
+  }catch(e){toast('Failed: '+e.message,'err');}
 }
-
 // ══ REASSIGN CLASS MODAL ══
 let _reassignUid=null;
 function openReassign(uid){
@@ -1751,14 +1755,13 @@ async function saveReassign(){
   const t=allTeachers.find(x=>x.uid===_reassignUid);if(!t)return;
   const btn=el('reassignOverlay').querySelector('.btn-primary');btn.disabled=true;btn.textContent='Saving…';
   try{
-    const upd={status};if(grade){upd.grade=grade;upd.stream=stream||null;}else{upd.grade=null;upd.stream=null;}
-    await db.collection('users').doc(_reassignUid).update(upd);
-    Object.assign(t,upd);updateStats();renderTable();renderPendingBanner();renderTeacherStatusChart();closeReassign();
+    await api('/api/cbe/people/'+encodeURIComponent(_reassignUid),{method:'PATCH',body:JSON.stringify({status,grade:grade||'',stream:grade?(stream||''):''})});
+    Object.assign(t,{status,grade:grade||null,stream:grade?(stream||null):null});
+    updateStats();renderTable();renderPendingBanner();renderTeacherStatusChart();closeReassign();
     toast(`${t.fullName} — ${grade?grade+' '+stream:'no class'} · ${status==='active'?'activated ✅':status==='suspended'?'suspended 🚫':'set to pending'}`);
   }catch(e){toast('Save failed: '+e.message,'err');}
   btn.disabled=false;btn.textContent='💾 Save Changes';
 }
-
 // ══ PATCH TEACHERS MISSING schoolId ══
 async function _patchTeachersSchoolId(schoolId){
   if(!schoolId)return;
@@ -1842,7 +1845,7 @@ async function loadTeachers() {
     const token = await user.getIdToken(true);
 
     const response = await fetch(
-      'https://cbe-analytics-api.onrender.com/api/cbe/staff',
+      'https://cbe-analytics-api.onrender.com/api/cbe/people',
       {
         method: 'GET',
         headers: {
@@ -1913,6 +1916,7 @@ function renderTable(){
     actions+=`<button class="act-btn act-edit" onclick="openEdit('${t.uid}')">✏️ Edit</button>`;
     actions+=`<button class="act-btn" style="background:var(--alight);color:var(--accent)" onclick="openReassign('${t.uid}')">🔄 Class</button>`;
     if(t.grade&&t.stream)actions+=`<button class="act-btn" style="background:var(--alight);color:var(--accent)" onclick="openAnalysisFor('${t.grade}','${t.stream}')">📈</button>`;
+    actions+=`<button class="act-btn act-edit" onclick="resetStaffPassword('${t.uid}')" title="Set a new password">🔑</button>`;
     actions+=`<button class="act-btn act-delete" onclick="openDel('${t.uid}')" title="Delete">🗑️</button>`;
     return `<tr>
       <td style="color:var(--text3);font-size:11px;font-weight:700">${i+1}</td>
@@ -1930,17 +1934,14 @@ function renderTable(){
 // ══ SET STATUS ══
 async function setStatus(uid,newStatus){
   const t=allTeachers.find(x=>x.uid===uid);if(!t)return;
-  if(!_schoolId){toast('Not authenticated — please refresh','err');return;}
   try{
-    const upd={status:newStatus};if(newStatus==='active')upd.schoolId=_schoolId;
-    await db.collection('users').doc(uid).update(upd);
-    t.status=newStatus;if(newStatus==='active')t.schoolId=_schoolId;
+    await api('/api/cbe/people/'+encodeURIComponent(uid),{method:'PATCH',body:JSON.stringify({status:newStatus})});
+    t.status=newStatus;
     updateStats();renderTable();renderPendingBanner();renderTeacherStatusChart();
     const labels={active:'activated ✅',suspended:'suspended 🚫',pending:'set to pending'};
     toast(`${t.fullName} ${labels[newStatus]||newStatus}`);
   }catch(e){toast(`Update failed: ${e.message}`,'err');}
 }
-
 // ══ EDIT MODAL ══
 async function openEdit(uid){
   const t=allTeachers.find(x=>x.uid===uid);if(!t)return;
@@ -1982,14 +1983,17 @@ async function saveEdit(){
   if(!grade){toast('Grade is required','err');return;}
   const btn=el('editSaveBtn');btn.disabled=true;btn.textContent='Saving…';
   try{
-    const upd={firstName:first,lastName:last,fullName:`${first} ${last}`,grade,stream,status,tscNumber:tsc||null,parentPhone:parentPhone||null};
-    await db.collection('users').doc(editingUid).update(upd);
-    Object.assign(allTeachers.find(x=>x.uid===editingUid),upd);
+    await api('/api/cbe/people/'+encodeURIComponent(editingUid),{method:'PATCH',body:JSON.stringify({
+      firstName:first,lastName:last,grade,stream:stream||'',status,tscNumber:tsc,parentPhone
+    })});
+    Object.assign(allTeachers.find(x=>x.uid===editingUid),{
+      firstName:first,lastName:last,fullName:`${first} ${last}`,grade,stream,status,
+      tscNumber:tsc||null,parentPhone:parentPhone||null
+    });
     updateStats();renderTable();closeEdit();renderTeacherStatusChart();toast(`${first} ${last} updated`);
   }catch(e){toast('Save failed: '+e.message,'err');}
   btn.disabled=false;btn.textContent='Save Changes';
 }
-
 // ══ DELETE MODAL ══
 function openDel(uid){const t=allTeachers.find(x=>x.uid===uid);if(!t)return;deletingUid=uid;el('delName').textContent=t.fullName||t.email||uid;el('delOverlay').classList.add('open');}
 function closeDel(){el('delOverlay').classList.remove('open');deletingUid=null;}
@@ -1997,13 +2001,12 @@ async function confirmDelete(){
   if(!deletingUid)return;
   const btn=el('delConfirmBtn');btn.disabled=true;btn.textContent='Deleting…';
   try{
-    await db.collection('users').doc(deletingUid).delete();
+    await api('/api/cbe/people/'+encodeURIComponent(deletingUid),{method:'DELETE'});
     allTeachers=allTeachers.filter(x=>x.uid!==deletingUid);
-    updateStats();renderTable();closeDel();renderTeacherStatusChart();toast('Teacher profile deleted');
+    updateStats();renderTable();closeDel();renderTeacherStatusChart();toast('Teacher removed');
   }catch(e){toast('Delete failed: '+e.message,'err');}
   btn.disabled=false;btn.textContent='Delete Profile';
 }
-
 // ══ MODAL CLOSE ══
 el('editOverlay').addEventListener('click',e=>{if(e.target===el('editOverlay'))closeEdit();});
 el('delOverlay').addEventListener('click',e=>{if(e.target===el('delOverlay'))closeDel();});
@@ -2017,7 +2020,7 @@ function openAddTeacher(){
   el('addTeacherErr').classList.remove('show');
   ['atFirst','atLast','atEmail','atTSC','atParentPhone'].forEach(id=>{const e=el(id);if(e)e.value='';});
   el('atGrade').value='';el('atStream').innerHTML='<option value="">-- Select Grade --</option>';
-  el('atPass').value='Teacher@2026';
+  generatePassword();
   el('addTeacherOverlay').classList.add('open');
 }
 function closeAddTeacher(){el('addTeacherOverlay').classList.remove('open');}
@@ -2031,9 +2034,7 @@ async function onAddTeacherGradeChange(){
   }catch(_){ss.innerHTML='<option value="">-- No Stream --</option>';}
 }
 function generatePassword(){
-  const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#';
-  let p='';for(let i=0;i<10;i++)p+=chars[Math.floor(Math.random()*chars.length)];
-  el('atPass').value=p;
+  el('atPass').value=_randomPassword();
 }
 async function saveAddTeacher(){
   const first=el('atFirst').value.trim(),last=el('atLast').value.trim();
@@ -2041,33 +2042,23 @@ async function saveAddTeacher(){
   const parentPhone=el('atParentPhone').value.trim();
   const grade=el('atGrade').value,stream=el('atStream').value;
   const pass=el('atPass').value.trim();
+  const showErr=m=>{el('addTeacherErrMsg').textContent=m;el('addTeacherErr').classList.add('show');};
   el('addTeacherErr').classList.remove('show');
-  if(!first||!last){el('addTeacherErrMsg').textContent='First and last name required.';el('addTeacherErr').classList.add('show');return;}
-  if(!email){el('addTeacherErrMsg').textContent='Email required.';el('addTeacherErr').classList.add('show');return;}
-  if(!grade){el('addTeacherErrMsg').textContent='Grade is required.';el('addTeacherErr').classList.add('show');return;}
-  if(!pass||pass.length<6){el('addTeacherErrMsg').textContent='Password must be at least 6 characters.';el('addTeacherErr').classList.add('show');return;}
+  if(!first||!last){showErr('First and last name required.');return;}
+  if(!email){showErr('Email required.');return;}
+  if(!grade){showErr('Grade is required.');return;}
+  if(!pass||pass.length<8){showErr('Password must be at least 8 characters.');return;}
   const btn=el('addTeacherBtn');btn.disabled=true;btn.textContent='Creating…';
   try{
-    const apiKey='AIzaSyBdabXqlBQ-6yVNJKdu8Zhb9Cm_-59_u24';
-    const res=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass,returnSecureToken:true})});
-    const data=await res.json();
-    if(data.error){el('addTeacherErrMsg').textContent=data.error.message==='EMAIL_EXISTS'?'This email is already registered.':data.error.message;el('addTeacherErr').classList.add('show');btn.disabled=false;btn.textContent='➕ Add Teacher';return;}
-    const uid=data.localId;
-    await db.collection('users').doc(uid).set({
-      firstName:first,lastName:last,fullName:`${first} ${last}`,
-      email,tscNumber:tsc||null,grade,stream,
-      parentPhone:parentPhone||null,
-      role:'teacher',status:'active',schoolId:_schoolId,
-      schoolName:_schoolName||window.schoolSettings?.name||'',
-      addedByAdmin:true,
-      createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
+    await api('/api/cbe/people',{method:'POST',body:JSON.stringify({
+      role:'teacher',firstName:first,lastName:last,email,tscNumber:tsc,parentPhone,grade,stream,password:pass
+    })});
     toast(`✅ ${first} ${last} added — ${grade} ${stream} · Share password: ${pass}`);
     closeAddTeacher();
-  }catch(e){el('addTeacherErrMsg').textContent=e.message;el('addTeacherErr').classList.add('show');}
+    loadTeachers();
+  }catch(e){showErr(e.message);}
   btn.disabled=false;btn.textContent='➕ Add Teacher';
 }
-
 // ══ REGISTRATION LINK ══
 function copyRegLink(){
   if(!_schoolId){toast('Not logged in','err');return;}
@@ -2313,13 +2304,13 @@ function renderStaffTable(){
       <td class="tc"><span class="sbadge ${dis?'suspended':'active'}">${dis?'Disabled':'Active'}</span></td>
       <td><div class="act-wrap">
         <button class="act-btn ${dis?'act-activate':'act-suspend'}" onclick="toggleStaff('${s.uid}')">${dis?'✅ Enable':'🚫 Disable'}</button>
-        <button class="act-btn act-edit" onclick="resendStaffEmail('${s.uid}')">✉️ Setup email</button>
+        <button class="act-btn act-edit" onclick="resetStaffPassword('${s.uid}')">🔑 New password</button>
       </div></td></tr>`;
   }).join('');
 }
 function openAddStaff(){
   el('addStaffErr').classList.remove('show');
-  el('asName').value='';el('asEmail').value='';el('asRole').value='principal';
+  el('asName').value='';el('asEmail').value='';el('asRole').value='principal';el('asPass').value=_randomPassword();
   el('addStaffOverlay').classList.add('open');
 }
 function closeAddStaff(){el('addStaffOverlay').classList.remove('open');}
@@ -2329,6 +2320,7 @@ async function saveStaff() {
   const name = el('asName').value.trim();
   const email = el('asEmail').value.trim().toLowerCase();
   const role = el('asRole').value;
+  const pass = el('asPass').value.trim();
 
   const err = message => {
     el('addStaffErrMsg').textContent = message;
@@ -2337,165 +2329,60 @@ async function saveStaff() {
 
   el('addStaffErr').classList.remove('show');
 
-  const allowedRoles = ['teacher', 'principal', 'bursar', 'clerk'];
-
-  if (!name) {
-    err('Full name is required.');
-    return;
-  }
-
-  if (!/^\S+@\S+\.\S+$/.test(email)) {
-    err('Enter a valid email address.');
-    return;
-  }
-
-  if (!allowedRoles.includes(role)) {
-    err('Choose a valid staff role.');
-    return;
-  }
-
-  if (!_schoolId) {
-    err('Not authenticated — please refresh.');
-    return;
-  }
+  if (!name) { err('Full name is required.'); return; }
+  if (!/^\S+@\S+\.\S+$/.test(email)) { err('Enter a valid email address.'); return; }
+  if (!['principal','bursar','clerk'].includes(role)) { err('Choose a valid staff role.'); return; }
+  if (pass.length < 8) { err('Password must be at least 8 characters.'); return; }
 
   const btn = el('addStaffBtn');
   btn.disabled = true;
   btn.textContent = 'Creating…';
 
-  let staffIdToken = null;
-  let apiRequestSent = false;
-  let profileCreated = false;
-
   try {
-    // Create Firebase Authentication account
-    const a = new Uint8Array(16);
-    crypto.getRandomValues(a);
-
-    const pw =
-      Array.from(a, x => x.toString(36)).join('') + 'Aa1!';
-
-    const signup = await _idt('signUp', {
-      email,
-      password: pw,
-      returnSecureToken: true
+    await api('/api/cbe/people', {
+      method: 'POST',
+      body: JSON.stringify({ role, fullName: name, email, password: pass })
     });
-
-    if (signup.error) {
-      err(
-        signup.error.message === 'EMAIL_EXISTS'
-          ? 'This email already has an account.'
-          : signup.error.message
-      );
-      return;
-    }
-
-    staffIdToken = signup.idToken;
-
-    // Get the currently logged-in Admin's Firebase token
-    const admin = auth.currentUser;
-
-    if (!admin) {
-      await _idt('delete', { idToken: staffIdToken }).catch(() => {});
-      staffIdToken = null;
-      err('Admin session expired. Please log in again.');
-      return;
-    }
-
-    const adminToken = await admin.getIdToken(true);
-
-    // Save staff profile through Supabase API
-    apiRequestSent = true;
-
-    const response = await fetch(
-      'https://cbe-analytics-api.onrender.com/api/cbe/staff',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminToken}`
-        },
-        body: JSON.stringify({
-          authUid: signup.localId,
-          email,
-          fullName: name,
-          role
-        })
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      // API explicitly rejected the profile creation.
-      // Remove the newly created Firebase account.
-      await _idt('delete', { idToken: staffIdToken }).catch(() => {});
-      staffIdToken = null;
-
-      err(result.message || 'Could not save staff profile.');
-      return;
-    }
-
-    profileCreated = true;
-
-    // Send the password setup email
-    const emailResult = await _idt('sendOobCode', {
-      requestType: 'PASSWORD_RESET',
-      email
-    });
-
-    if (emailResult.error) {
-      toast(
-        `Staff profile created, but setup email could not be sent to ${email}.`,
-        'err'
-      );
-    } else {
-      toast(`✅ ${name} added as ${role}. Setup email sent to ${email}`);
-    }
-
+    toast(`✅ ${name} added as ${role} · Share this password: ${pass}`);
     closeAddStaff();
-
-    // Refresh the staff list from the API
     await loadTeachers();
-
   } catch (error) {
-    console.error('[CBE Admin] Save staff error:', error);
-
-    if (profileCreated) {
-      err('Staff was created, but the page could not finish refreshing. Please refresh.');
-    } else if (apiRequestSent) {
-      // The API may have saved the profile even if the connection failed.
-      // Do not delete the Firebase account or retry blindly.
-      err('Could not confirm the API result. Refresh the staff list before trying again.');
-    } else {
-      if (staffIdToken) {
-        await _idt('delete', { idToken: staffIdToken }).catch(() => {});
-      }
-
-      err(error.message || 'Could not create staff account.');
-    }
-
+    err(error.message || 'Could not create the staff account.');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Create & Send Setup Email';
+    btn.textContent = 'Create Account';
   }
 }
 async function setStaffRole(uid,role){
-  try{await db.collection('users').doc(uid).update({role,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Role updated');}
-  catch(e){toast('Update failed: '+e.message,'err');}
+  try{
+    await api('/api/cbe/people/'+encodeURIComponent(uid),{method:'PATCH',body:JSON.stringify({role})});
+    toast('Role updated');
+  }catch(e){toast('Update failed: '+e.message,'err');loadTeachers();}
 }
 async function toggleStaff(uid){
   const s=allStaff.find(x=>x.uid===uid);if(!s)return;
-  if(!confirm((s.disabled?'Enable ':'Disable ')+(s.fullName||'this user')+'?'))return;
-  try{await db.collection('users').doc(uid).update({disabled:!s.disabled,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toast(s.disabled?'Enabled':'Disabled');}
-  catch(e){toast('Update failed: '+e.message,'err');}
+  const disabling=!s.disabled;
+  if(!confirm((disabling?'Disable ':'Enable ')+(s.fullName||'this user')+'?'))return;
+  try{
+    await api('/api/cbe/people/'+encodeURIComponent(uid),{method:'PATCH',body:JSON.stringify({status:disabling?'suspended':'active'})});
+    toast(disabling?'Disabled':'Enabled');
+    await loadTeachers();
+  }catch(e){toast('Update failed: '+e.message,'err');}
 }
-async function resendStaffEmail(uid){
-  const s=allStaff.find(x=>x.uid===uid);if(!s||!s.email)return;
-  const r=await _idt('sendOobCode',{requestType:'PASSWORD_RESET',email:s.email});
-  if(r.error)toast('Failed: '+r.error.message,'err');else toast('Setup email sent to '+s.email);
+function _randomPassword(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#';
+  const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);
+  return Array.from(bytes,b=>chars[b%chars.length]).join('');
 }
-
+async function resetStaffPassword(uid){
+  const p=allStaff.find(x=>x.uid===uid)||allTeachers.find(x=>x.uid===uid);if(!p)return;
+  const pass=_randomPassword();
+  if(!confirm('Set a new password for '+(p.fullName||p.email)+'? Their current password will stop working.'))return;
+  try{
+    await api('/api/cbe/people/'+encodeURIComponent(uid)+'/password',{method:'POST',body:JSON.stringify({password:pass})});
+    window.prompt('New password for '+(p.fullName||p.email)+' — copy it now and share it securely:',pass);
+  }catch(e){toast('Failed: '+e.message,'err');}
+}
 // ══ SESSION TRACKING ══
 async function _trackSession(user,profile){
   let ip='—';
