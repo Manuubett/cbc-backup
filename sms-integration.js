@@ -77,8 +77,18 @@ window.CBE_SMS = (() => {
   //  1. WALLET HELPERS
   // ════════════════════════════════════════════════════════════
 
+  // Adds the signed-in user's token so the server can tell who is calling.
+  async function authHeaders(extra) {
+    const h = Object.assign({}, extra || {});
+    try {
+      const u = window.firebase && firebase.auth && firebase.auth().currentUser;
+      if (u) h.Authorization = 'Bearer ' + await u.getIdToken();
+    } catch (_) { /* the server decides what to do without a token */ }
+    return h;
+  }
+
   async function getWalletBalance(schoolId) {
-    const r = await fetch(WALLET_BALANCE(schoolId));
+    const r = await fetch(WALLET_BALANCE(schoolId), { headers: await authHeaders() });
     if (!r.ok) throw new Error('Could not load wallet balance');
     return await r.json();
   }
@@ -86,7 +96,7 @@ window.CBE_SMS = (() => {
   async function initiateTopup(schoolId, amount, phone) {
     const r = await fetch(WALLET_TOPUP, {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders({ 'Content-Type': 'application/json' }),
       body:    JSON.stringify({ schoolId, amount, phone }),
     });
     const data = await r.json();
@@ -151,7 +161,7 @@ window.CBE_SMS = (() => {
     setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
     const r = await fetch(`${BACKEND}/api/sms/send-school`, {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders({ 'Content-Type': 'application/json' }),
       body:    JSON.stringify({ schoolId, to, message, from }),
       signal:  controller.signal,
     });
@@ -168,7 +178,7 @@ window.CBE_SMS = (() => {
     try {
       res = await fetch(SMS_PROXY_LEGACY, {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await authHeaders({ 'Content-Type': 'application/json' }),
         body:    JSON.stringify({ apiKey, username, to, message, from }),
         signal:  controller.signal,
       });
@@ -241,7 +251,7 @@ window.CBE_SMS = (() => {
 
     const r = await fetch(SMS_SEND_SCHOOL, {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders({ 'Content-Type': 'application/json' }),
       body:    JSON.stringify({ schoolId, recipients: payload, type: 'results' }),
       signal:  controller.signal,
     });
@@ -872,7 +882,7 @@ window.CBE_SMS = (() => {
 
     const r = await fetch(SMS_SEND_SCHOOL, {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders({ 'Content-Type': 'application/json' }),
       body:    JSON.stringify({ schoolId, recipients: payload, type: 'announcement' }),
       signal:  controller.signal,
     });
