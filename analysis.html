@@ -699,6 +699,12 @@ const db=firebase.firestore();
 
 // ══ API (students and results now live in Supabase) ══
 const CBE_API='https://cbe-analytics-api.onrender.com';
+// Adds the signed-in user's token so the server accepts the request.
+async function authHeaders(extra){
+  const h=Object.assign({},extra||{});
+  try{ const u=firebase.auth().currentUser; if(u) h.Authorization='Bearer '+await u.getIdToken(); }catch(_){}
+  return h;
+}
 async function api(path,options={}){
   const user=firebase.auth().currentUser;
   if(!user) throw new Error('Not signed in');
@@ -1374,7 +1380,7 @@ window.generateAIRemark=async function(){
   btn.disabled=true; btn.innerHTML='<span class="spin" style="display:inline-block;vertical-align:middle;margin-right:4px"></span> Generating...';
   out.innerHTML=`<span style="color:var(--text3);font-style:italic;font-size:11.5px">Writing personalised remark...</span>`;
   try{
-    const response=await fetch('https://instasend-backend.onrender.com/api/ai-remark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:`You are a Kenyan primary school teacher writing a CBC report card remark. Be warm, specific, and encouraging.\nStudent first name: ${firstName}\nOverall Average: ${avg}% — CBC Level: ${lv.l} (${lv.p} points)\nClass Position: ${rank} of ${ranked.length} students\nStrongest subjects: ${best||'N/A'}\nNeeds improvement in: ${weak||'N/A'}\n\nWrite ONE remark of 2-3 sentences. Use CBC language (Exceeding/Meeting/Approaching/Below Expectation). Address the student by first name. Do not use bullet points. Do not add a heading. Output the remark only.`})});
+    const response=await fetch('https://instasend-backend.onrender.com/api/ai-remark',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({prompt:`You are a Kenyan primary school teacher writing a CBC report card remark. Be warm, specific, and encouraging.\nStudent first name: ${firstName}\nOverall Average: ${avg}% — CBC Level: ${lv.l} (${lv.p} points)\nClass Position: ${rank} of ${ranked.length} students\nStrongest subjects: ${best||'N/A'}\nNeeds improvement in: ${weak||'N/A'}\n\nWrite ONE remark of 2-3 sentences. Use CBC language (Exceeding/Meeting/Approaching/Below Expectation). Address the student by first name. Do not use bullet points. Do not add a heading. Output the remark only.`})});
     const data=await response.json(); if(data.error) throw new Error(data.error);
     const text=data.text?.trim()||''; if(!text) throw new Error('No remark returned');
     out.style.color='var(--text)'; out.textContent=text; textarea.value=text;
@@ -1422,7 +1428,7 @@ async function fetchRemarkWithRetry(prompt,attempts=3){
   for(let a=1;a<=attempts&&!_remarkStop;a++){
     const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),30000);
     try{
-      const res=await fetch('https://instasend-backend.onrender.com/api/ai-remark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:ctrl.signal});
+      const res=await fetch('https://instasend-backend.onrender.com/api/ai-remark',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({prompt}),signal:ctrl.signal});
       clearTimeout(t);
       if(!res.ok) throw new Error('HTTP '+res.status);
       const data=await res.json(); const text=((data&&data.text)||'').trim();
